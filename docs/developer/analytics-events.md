@@ -41,3 +41,24 @@ HEAD requests and playback streams do not create download events. Disabling the 
 ## External embeds (0.15.0)
 
 `audio.embed` records successful Copy embed code actions. `audio.play_embedded` records actual iframe playback, updating the clip play total without dispatching `audio.play`. Both use the existing clip identity/title payload and `onPungaAnalyticsRecord` bridge. They recheck current embedding eligibility. Preview frames do not count. Play-count configuration also controls embedded playback events. Event signatures bind clip, purpose and expiry, without requiring third-party cookies. Source-site cookies permit the existing short playback throttle; otherwise deduplication is per frame load. See [external embeds](../user/external-embeds.md).
+
+## Rating clicks (0.18.6)
+
+`audio.like` and `audio.dislike` identify the clicked button. They are dispatched server-side only after a successful vote commit, with the standard clip payload. A click that withdraws a vote counts as another click on that button. Switching votes records the button clicked, not two events. These are interaction counts, not current vote totals or net score; no historical votes are backfilled. Synchronization, migration, rejected requests and failed saves do not emit events. An analytics listener failure never fails the vote.
+
+In **Punga Analytics → Custom events** (under Options in older versions), create these definitions:
+
+| Setting | Like clicks | Dislike clicks |
+| --- | --- | --- |
+| Event identifier | `audio.like` | `audio.dislike` |
+| Display title | Like clicks | Dislike clicks |
+| Required source component | `com_audioarchive` | `com_audioarchive` |
+| Record this event | Yes | Yes |
+| Show overview total | Yes | Yes |
+| Show in activity trend | Yes | Yes |
+| Show in hour and weekday reports | Optional | Optional |
+| Show item ranking | Yes | Yes |
+| Ranking card title | Clips by Like clicks | Clips by Dislike clicks |
+| Full report title | Clip Like clicks | Clip Dislike clicks |
+
+Chart colour and summary icon are presentation choices. Keep the system plugin enabled; normal Analytics exclusions still apply. With **Record configured events only**, both identifiers must be defined and enabled to be collected.

@@ -456,14 +456,16 @@ class ArchiveModel extends ListModel
 			}
 		}
 
+		$includeDislikes = (int) ComponentHelper::getParams('com_audioarchive')->get('show_dislike_buttons', 1) === 1;
 		$orderMap = [
 			'title' => $db->quoteName('a.title'),
 			'duration' => $db->quoteName('a.duration_ms'),
 			'recorded' => $db->quoteName('a.recorded_at'),
 			'uploaded' => $db->quoteName('a.uploaded_at'),
-			'rating' => '(SELECT COUNT(*) FROM ' . $db->quoteName('#__audioarchive_ratings', 'rs')
+			'rating' => '(SELECT COALESCE(SUM(' . $db->quoteName('rs.vote') . '), 0) FROM ' . $db->quoteName('#__audioarchive_ratings', 'rs')
 				. ' WHERE ' . $db->quoteName('rs.clip_id') . ' = ' . $db->quoteName('a.id')
-				. ' AND ' . $db->quoteName('rs.vote') . ' = 1)',
+				. ($includeDislikes ? '' : ' AND ' . $db->quoteName('rs.vote') . ' = 1')
+				. ')',
 		];
 		$sort = (string) $this->getState('list.ordering', 'uploaded');
 		$direction = strtoupper((string) $this->getState('list.direction', 'DESC')) === 'ASC' ? 'ASC' : 'DESC';

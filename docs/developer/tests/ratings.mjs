@@ -46,6 +46,31 @@ assert.equal(counts.up.textContent,'3');
 assert.equal(requests[0].get('operation'),'sync');
 await click({target:{closest:()=>buttons[0]}});
 assert.equal(requests[1].get('vote'),'0');
+assert.equal(requests[1].get('button_vote'), '1');
 assert.equal(buttons[0].attributes['aria-pressed'],'false');
 assert.equal(writes.length,1,'Only the consumed guest cache is cleared; account votes never enter it');
 console.log('Rating UI: authoritative selection, toggle removal and browser-cache isolation passed.');
+
+// Repeat synchronization and toggling with the Dislike button absent.
+buttons.splice(1, 1);
+counts.down = null;
+requests.length = 0;
+writes.length = 0;
+await vm.runInContext('initialiseRatings()', context);
+assert.equal(buttons[0].disabled, false);
+assert.equal(buttons[0].attributes['aria-pressed'], 'true');
+await click({target: {closest: () => buttons[0]}});
+assert.equal(requests[1].get('vote'), '0');
+assert.equal(buttons[0].attributes['aria-pressed'], 'false');
+assert.equal(buttons[0].disabled, false);
+console.log('Likes-only UI: synchronization and toggle removal passed.');
+
+// A new Dislike sends the clicked button separately from the resulting vote.
+buttons[0].dataset.audioarchiveRatingVote = '-1';
+await click({target: {closest: () => buttons[0]}});
+assert.equal(requests[2].get('vote'), '-1');
+assert.equal(requests[2].get('button_vote'), '-1');
+await click({target: {closest: () => buttons[0]}});
+assert.equal(requests[3].get('vote'), '0');
+assert.equal(requests[3].get('button_vote'), '-1');
+console.log('Rating clicks: Like/Dislike selection and withdrawal identify the clicked button.');

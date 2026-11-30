@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.18.6
+
+- Ignore stored dislikes in archive Rating sorting when Dislike buttons are hidden; retain net-score sorting when shown.
+- Dispatch audio.like and audio.dislike after successful rating-button actions, including vote withdrawal. Isolate optional analytics failures.
+- Document event definitions and distinguish click counts from current vote totals.
+
+## 0.18.5
+
+- Add Ratings > Show Dislike buttons, preserving existing votes when hidden.
+- Sort archive ratings by likes minus dislikes, including zero for unrated clips.
+- Keep rating synchronization and Like toggling working without a Dislike button.
+
 ## 0.18.4
 
 - Unify collection menu icons, icon/label spacing and menu-item typography. Keep destructive actions red and popup items borderless, including compact playlist row actions.

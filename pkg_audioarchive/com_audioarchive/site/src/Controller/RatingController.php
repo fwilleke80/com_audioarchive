@@ -4,6 +4,7 @@ namespace Punga\Component\Audioarchive\Site\Controller;
 
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Event\GenericEvent;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Session\Session;
 use Joomla\Database\DatabaseInterface;
@@ -58,7 +59,9 @@ class RatingController extends BaseController
 			}
 		}
 
-		if ($mediaService->getPublicClip($clipId, false) === null)
+		$clip = $mediaService->getPublicClip($clipId, false);
+
+		if ($clip === null)
 		{
 			$this->sendJson(404, ['success' => false]);
 		}
@@ -67,6 +70,13 @@ class RatingController extends BaseController
 		{
 			$ratingService = new RatingService($database, $params, $application->getIdentity());
 			$result = $ratingService->storeVote($clipId, $clientId, $vote);
+			$buttonVote = $application->getInput()->post->getInt('button_vote', $vote);
+
+			if (in_array($buttonVote, [-1, 1], true) && ($vote === 0 || $vote === $buttonVote))
+			{
+				$this->recordRatingClick($buttonVote, $clip);
+			}
+
 			$this->sendJson(200, ['success' => true] + $result);
 		}
 		catch (\InvalidArgumentException)
@@ -80,6 +90,38 @@ class RatingController extends BaseController
 		catch (\Throwable)
 		{
 			$this->sendJson(500, ['success' => false]);
+		}
+	}
+
+	/**
+	 * @brief Record an accepted rating-button click after the vote has committed.
+	 *
+	 * @param int $buttonVote Clicked button: 1 for Like, -1 for Dislike.
+	 * @param object $clip Accessible clip associated with this vote.
+	 * @return void
+	 */
+	protected function recordRatingClick(int $buttonVote, object $clip): void
+	{
+		$eventName = 'onPungaAnalyticsRecord';
+
+		try
+		{
+			Factory::getApplication()->getDispatcher()->dispatch(
+				$eventName,
+				new GenericEvent($eventName, [
+					'subject' => $this,
+					'event_type' => $buttonVote === 1 ? 'audio.like' : 'audio.dislike',
+					'component' => 'com_audioarchive',
+					'view_name' => 'clip',
+					'item_type' => 'audioarchive.clip',
+					'item_id' => (string) $clip->id,
+					'item_title' => (string) $clip->title,
+				])
+			);
+		}
+		catch (\Throwable)
+		{
+			// Optional analytics must not turn a committed vote into a failed request.
 		}
 	}
 

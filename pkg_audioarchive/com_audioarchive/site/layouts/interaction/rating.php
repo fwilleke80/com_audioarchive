@@ -8,6 +8,7 @@ $clipId = (int) ($displayData['clipId'] ?? 0);
 $up = max(0, (int) ($displayData['up'] ?? 0));
 $down = max(0, (int) ($displayData['down'] ?? 0));
 $canVote = (bool) ($displayData['canVote'] ?? false);
+$showDislikes = (int) \Joomla\CMS\Component\ComponentHelper::getParams('com_audioarchive')->get('show_dislike_buttons', 1) === 1;
 $title = (string) ($displayData['title'] ?? '');
 ?>
 <div
@@ -29,6 +30,7 @@ $title = (string) ($displayData['title'] ?? '');
 		</svg>
 		<span data-audioarchive-rating-up><?php echo $up; ?></span>
 	</button>
+	<?php if ($showDislikes) : ?>
 	<button
 		type="button"
 		class="com-audioarchive-rating-button"
@@ -42,5 +44,6 @@ $title = (string) ($displayData['title'] ?? '');
 		</svg>
 		<span data-audioarchive-rating-down><?php echo $down; ?></span>
 	</button>
+	<?php endif; ?>
 	<span class="visually-hidden" aria-live="polite" data-audioarchive-rating-status></span>
 </div>

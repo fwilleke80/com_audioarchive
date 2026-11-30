@@ -17,4 +17,10 @@ Archive and Clip Detail display can be enabled independently and overridden by A
 
 Rating requests use Joomla session and CSRF protection. Guest voting does not require a Joomla account when it is permitted by configuration.
 
-Ratings are separate from aggregate play and download counters. Punga Analytics rating events are not currently documented as part of the standard event bridge.
+Ratings are separate from aggregate play and download counters. Successful Like and Dislike button actions dispatch `audio.like` and `audio.dislike` through `onPungaAnalyticsRecord`. See [analytics events](../developer/analytics-events.md#rating-clicks-0186) for setup and counting rules.
+
+## Display and sorting
+
+In component options > Ratings, disable **Show Dislike buttons** to show only Like buttons in archive tables, cards and clip details. Existing dislikes remain stored but are ignored by archive Rating sorting while Dislike buttons are hidden. This does not change voting permissions.
+
+Archive Rating sorting uses **likes minus dislikes** when Dislike buttons are shown, and **likes only** when they are hidden. Descending order runs from positive scores through zero (including unrated clips) to increasingly negative scores. Equal scores use clip ID as a stable tie-breaker.

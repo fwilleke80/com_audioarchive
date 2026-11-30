@@ -66,6 +66,10 @@
             <option value="0">JNO</option>
             <option value="1">JYES</option>
         </field>
+        <field name="show_dislike_buttons" type="radio" layout="joomla.form.field.radio.switcher" label="COM_AUDIOARCHIVE_CONFIG_SHOW_DISLIKE_BUTTONS_LABEL" description="COM_AUDIOARCHIVE_CONFIG_SHOW_DISLIKE_BUTTONS_DESC" default="1" showon="enable_ratings:1">
+            <option value="0">JHIDE</option>
+            <option value="1">JSHOW</option>
+        </field>
         <field name="rating_permission" type="list" label="COM_AUDIOARCHIVE_CONFIG_RATING_PERMISSION_LABEL" description="COM_AUDIOARCHIVE_CONFIG_RATING_PERMISSION_DESC" default="all" validate="options" showon="enable_ratings:1">
             <option value="all">COM_AUDIOARCHIVE_RATING_PERMISSION_ALL</option>
             <option value="registered">COM_AUDIOARCHIVE_RATING_PERMISSION_REGISTERED</option>

@@ -1,4 +1,4 @@
-import {Collections} from './collections.js?v=0.18.4';
+import {Collections} from './collections.js?v=0.18.6';
 
 /** @brief Present explicit account destinations using native keyboard-accessible buttons. */
 export function openSoundboardChooser(button, clip, capacity, replace = null)

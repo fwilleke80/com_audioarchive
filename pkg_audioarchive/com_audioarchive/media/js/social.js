@@ -1,10 +1,10 @@
-import {initialiseCollectionMenus} from './collection-ui.js?v=0.18.4';
-import {RecordingEditor, recordingSeekState, cloneRecording} from './recording-editor.js?v=0.18.4';
+import {initialiseCollectionMenus} from './collection-ui.js?v=0.18.6';
+import {RecordingEditor, recordingSeekState, cloneRecording} from './recording-editor.js?v=0.18.6';
 import {BoardPreloader} from './board-preload.js?v=0.13.7.1';
-import {openSoundboardChooser} from './board-chooser.js?v=0.18.4';
+import {openSoundboardChooser} from './board-chooser.js?v=0.18.6';
 import {acquirePlaybackSession, releasePlaybackSession} from './audio-session.js?v=0.13.2.7';
 import {playbackFor, prepareNormalization, releaseNormalization, validGain} from './normalization.js?v=0.13.2.7';
-import {Collections} from './collections.js?v=0.18.4';
+import {Collections} from './collections.js?v=0.18.6';
 const BOARD_STORAGE_KEY = 'com_audioarchive.soundboard.v1';
 const SAMPLER_POLYPHONY_STORAGE_KEY = 'com_audioarchive.soundboard.sampler_polyphony.v1';
 const SOUNDBOARD_RECORDINGS_STORAGE_KEY = 'com_audioarchive.soundboard.recordings.v1';
@@ -4967,7 +4967,11 @@ async function initialiseRatings()
 			const rating = data.ratings[widget.dataset.clipId];
 			if (!rating) return;
 			widget.querySelector('[data-audioarchive-rating-up]').textContent = String(rating.up);
-			widget.querySelector('[data-audioarchive-rating-down]').textContent = String(rating.down);
+			const downCount = widget.querySelector('[data-audioarchive-rating-down]');
+			if (downCount)
+			{
+				downCount.textContent = String(rating.down);
+			}
 			widget.querySelectorAll('[data-audioarchive-rating-vote]').forEach((button) =>
 			{
 				button.disabled = widget.dataset.audioarchiveRatingCanVote !== '1';
@@ -5012,6 +5016,7 @@ async function initialiseRatings()
 		const form = new FormData();
 		form.set('id', String(clipId));
 		form.set('vote', String(vote));
+		form.set('button_vote', String(requestedVote));
 		form.set('client_id', getRatingClientId());
 		form.set(tokenName, '1');
 		ratingWidgets.forEach((widget) => widget.querySelectorAll('[data-audioarchive-rating-vote]').forEach((choice) => { choice.disabled = true; }));
@@ -5036,7 +5041,11 @@ async function initialiseRatings()
 			ratingWidgets.forEach((widget) =>
 			{
 				widget.querySelector('[data-audioarchive-rating-up]').textContent = String(data.up);
-				widget.querySelector('[data-audioarchive-rating-down]').textContent = String(data.down);
+				const downCount = widget.querySelector('[data-audioarchive-rating-down]');
+				if (downCount)
+				{
+					downCount.textContent = String(data.down);
+				}
 				widget.querySelectorAll('[data-audioarchive-rating-vote]').forEach((choice) =>
 				{
 					const value = Number.parseInt(choice.dataset.audioarchiveRatingVote || '0', 10);
