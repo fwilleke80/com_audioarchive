@@ -209,6 +209,7 @@ class ImportController extends BaseController
 			$effectivePolicy = $importModel->resolveDuplicatePolicy((string) ($data['duplicate_policy'] ?? 'component'));
 			$preparedResult = $importModel->prepareInboxFile($relativePath, $effectivePolicy);
 			$prepared = $preparedResult['prepared'];
+			$prepared['retention'] = $app->getInput()->post->getCmd('audio_retention', 'inherit');
 			$data['id'] = 0;
 			$data['catid'] = $categoryId;
 			$data['title'] = '';
@@ -356,6 +357,7 @@ class ImportController extends BaseController
 				throw new \RuntimeException(Text::_('COM_AUDIOARCHIVE_REPLACEMENT_NOT_PREPARED'), 400);
 			}
 
+			$prepared['retention'] = $app->getInput()->post->getCmd('audio_retention', 'inherit');
 			$prepared['retain_previous_original'] = $app->getInput()->post->getBool(
 				'retain_previous_original',
 				true

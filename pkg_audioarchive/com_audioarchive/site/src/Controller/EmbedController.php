@@ -41,7 +41,7 @@ class EmbedController extends StreamController
 		$appearance = EmbedService::appearance(['link_title' => $app->getInput()->getInt('link_title', 1), 'title' => $app->getInput()->getInt('title', 1), 'links' => $app->getInput()->getInt('links', 1)]);
 		$presentation = EmbedService::presentation($app->getInput()->getCmd('presentation', 'default'));
 		$data = [
-			'audioId' => 'audioarchive-embed-' . $id, 'clipId' => $id, 'title' => (string) $clip->title,
+			'embedded' => true, 'audioId' => 'audioarchive-embed-' . $id, 'clipId' => $id, 'title' => (string) $clip->title,
 			'streamUrl' => EmbedService::url('play', $id), 'presentation' => $presentation,
 			'mime' => (string) $clip->mime_type, 'durationMs' => (int) $clip->duration_ms, 'params' => $params,
 		];

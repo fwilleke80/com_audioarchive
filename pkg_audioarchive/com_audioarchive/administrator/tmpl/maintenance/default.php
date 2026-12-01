@@ -87,7 +87,16 @@ $checkUrl = static fn(string $check): string => Route::_('index.php?option=com_a
 									</select>
 									<div class="form-text"><?php echo Text::_('COM_AUDIOARCHIVE_ARCHIVE_EXPORT_SCOPE_DESC'); ?></div>
 								</div>
-								<input type="hidden" name="task" value="maintenance.exportArchive">
+								<div class="mb-3">
+                                    <label class="form-label" for="archive-previews"><?php echo Text::_('COM_AUDIOARCHIVE_EXPORT_PREVIEWS'); ?></label>
+                                    <select class="form-select" name="archive_previews" id="archive-previews" aria-describedby="archive-previews-help">
+                                        <option value="default"><?php echo Text::_('COM_AUDIOARCHIVE_EXPORT_PREVIEWS_DEFAULT'); ?></option>
+                                        <option value="include"><?php echo Text::_('JYES'); ?></option>
+                                        <option value="exclude"><?php echo Text::_('JNO'); ?></option>
+                                    </select>
+                                    <div id="archive-previews-help" class="form-text"><?php echo Text::_('COM_AUDIOARCHIVE_EXPORT_PREVIEWS_HELP'); ?></div>
+                                </div>
+                                <input type="hidden" name="task" value="maintenance.exportArchive">
 								<button type="submit" class="btn btn-primary">
 									<span class="icon-download" aria-hidden="true"></span>
 									<?php echo Text::_('COM_AUDIOARCHIVE_ARCHIVE_EXPORT_BUTTON'); ?>
@@ -151,7 +160,8 @@ $checkUrl = static fn(string $check): string => Route::_('index.php?option=com_a
 									[Text::_('COM_AUDIOARCHIVE_ARCHIVE_IMPORT_COMPONENT_VERSION'), (string) ($archiveManifest['component_version'] ?? '—')],
 									[Text::_('COM_AUDIOARCHIVE_ARCHIVE_IMPORT_SCOPE'), Text::_('COM_AUDIOARCHIVE_ARCHIVE_EXPORT_SCOPE_' . strtoupper((string) ($archiveInspection['scope'] ?? 'metadata')))],
 									[Text::_('COM_AUDIOARCHIVE_ARCHIVE_IMPORT_CLIPS'), (string) (int) ($archiveCounts['clips'] ?? 0)],
-									[Text::_('COM_AUDIOARCHIVE_ARCHIVE_IMPORT_ARCHIVE_SIZE'), $formatBytes((int) ($archiveInspection['archive_size'] ?? 0))],
+									[Text::_('COM_AUDIOARCHIVE_EXPORT_PREVIEWS'), Text::_(!empty($archiveManifest['includes']['preview_files']) ? 'JYES' : 'JNO')],
+                                    [Text::_('COM_AUDIOARCHIVE_ARCHIVE_IMPORT_ARCHIVE_SIZE'), $formatBytes((int) ($archiveInspection['archive_size'] ?? 0))],
 									[Text::_('COM_AUDIOARCHIVE_ARCHIVE_IMPORT_UNCOMPRESSED_SIZE'), $formatBytes((int) ($archiveInspection['uncompressed_size'] ?? 0))],
 								] as [$label, $value]) : ?>
 									<div class="col-6 col-lg-4 col-xxl-2">
@@ -235,6 +245,28 @@ $checkUrl = static fn(string $check): string => Route::_('index.php?option=com_a
 			<p class="mb-0 text-body-secondary"><?php echo Text::_('COM_AUDIOARCHIVE_ANALYSIS_MAINTENANCE_TEXT'); ?></p>
 		</div>
 		<div class="card-body">
+            <?php if ((int) \Joomla\CMS\Component\ComponentHelper::getParams('com_audioarchive')->get('enable_mp3_preview', 0)) : ?>
+                <form method="post" action="<?php echo Route::_('index.php?option=com_audioarchive'); ?>" class="mb-4">
+                    <h3 class="h5"><?php echo Text::_('COM_AUDIOARCHIVE_MP3_TITLE'); ?></h3>
+                    <p><?php $counts = $this->report['audio_files']; echo Text::sprintf('COM_AUDIOARCHIVE_FILE_COUNTS', (int) $counts->originals, (int) $counts->previews, (int) $counts->sole_mp3); ?></p>
+                    <input type="hidden" name="task" value="maintenance.queuePreviews">
+                    <button class="btn btn-secondary" name="preview_mode" value="missing"><?php echo Text::_('COM_AUDIOARCHIVE_MP3_MISSING'); ?></button>
+                    <button class="btn btn-outline-secondary" name="preview_mode" value="all"><?php echo Text::_('COM_AUDIOARCHIVE_MP3_REBUILD'); ?></button>
+                    <?php echo HTMLHelper::_('form.token'); ?>
+                </form>
+                <?php if ($canManageFiles) : ?>
+                <form method="post" action="<?php echo Route::_('index.php?option=com_audioarchive'); ?>" class="mb-4">
+                <input type="hidden" name="task" value="maintenance.queueFileCleanup"><label class="form-label"><?php echo Text::_('COM_AUDIOARCHIVE_FILE_ACTION'); ?>
+<select class="form-select" name="batch[file_action]">
+<option value="">—</option>
+<option value="remove_original"><?php echo Text::_('COM_AUDIOARCHIVE_REMOVE_ORIGINAL'); ?></option>
+<option value="remove_preview"><?php echo Text::_('COM_AUDIOARCHIVE_REMOVE_PREVIEW'); ?></option>
+</select></label>
+<label class="d-block"><input type="checkbox" name="batch[confirm_files]" value="1"> <?php echo Text::_('COM_AUDIOARCHIVE_FILES_CONFIRM'); ?></label>
+                <button type="submit" class="btn btn-outline-danger"><?php echo Text::_('COM_AUDIOARCHIVE_QUEUE_CLEANUP'); ?></button>
+                <?php echo HTMLHelper::_('form.token'); ?></form>
+                <?php endif; ?>
+            <?php endif; ?>
 			<?php foreach ([
 				[
 					'type' => 'waveform',
@@ -416,7 +448,10 @@ $checkUrl = static fn(string $check): string => Route::_('index.php?option=com_a
 									$state = strtolower((string) ($job['state'] ?? 'pending'));
 									$analysisLabel = match ($analysisType)
 									{
-										'waveform' => Text::_('COM_AUDIOARCHIVE_ANALYSIS_QUEUE_TYPE_WAVEFORM'),
+										'preview' => Text::_('COM_AUDIOARCHIVE_MP3_TITLE'),
+										'remove_original' => Text::_('COM_AUDIOARCHIVE_REMOVE_ORIGINAL'),
+										'remove_preview' => Text::_('COM_AUDIOARCHIVE_REMOVE_PREVIEW'),
+                                        'waveform' => Text::_('COM_AUDIOARCHIVE_ANALYSIS_QUEUE_TYPE_WAVEFORM'),
 										'spectrogram' => Text::_('COM_AUDIOARCHIVE_ANALYSIS_QUEUE_TYPE_SPECTROGRAM'),
 										'frequency_profile' => Text::_('COM_AUDIOARCHIVE_ANALYSIS_QUEUE_TYPE_FREQUENCY_PROFILE'),
 										default => $analysisType !== '' ? $analysisType : Text::_('COM_AUDIOARCHIVE_ANALYSIS_QUEUE_TYPE_UNKNOWN'),

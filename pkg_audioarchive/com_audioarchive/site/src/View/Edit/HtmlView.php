@@ -106,6 +106,7 @@ class HtmlView extends BaseHtmlView
 			$player = [
 				'audioId' => 'audioarchive-edit-' . (int) $item->id,
 				'clipId' => (int) $item->id,
+				'durationMs' => (int) ($item->duration_ms ?? 0),
 				'title' => (string) $item->title,
 				'streamUrl' => Route::_(RouteHelper::getPlaybackRoute((int) $item->id, $this->itemId)),
 				'mime' => (string) ($playable->mime_type ?? ''),

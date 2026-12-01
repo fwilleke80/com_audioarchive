@@ -55,7 +55,10 @@ class MediaController extends BaseController
 
 		try
 		{
-			$path = $this->resolveOriginalPath((string) $clip->storage_key);
+			$media = new \Punga\Component\Audioarchive\Site\Service\PublicMediaService(
+                Factory::getContainer()->get(DatabaseInterface::class), ComponentHelper::getParams('com_audioarchive'), $application->getIdentity()
+            );
+            $path = $media->deliveryPath($clip, false);
 		}
 		catch (\Throwable)
 		{
@@ -137,7 +140,9 @@ class MediaController extends BaseController
 				$database->quoteName('a.created_by'),
 				$database->quoteName('a.visibility_mode'),
 				$database->quoteName('a.original_filename'),
-				$database->quoteName('f.storage_key'),
+				$database->quoteName('a.preview_status'),
+                $database->quoteName('f.preview_quality'),
+                $database->quoteName('f.storage_key'),
 				$database->quoteName('f.mime_type'),
 				$database->quoteName('f.checksum_sha256'),
 				$database->quoteName('f.is_available'),
@@ -209,43 +214,6 @@ class MediaController extends BaseController
 		return (new \Punga\Component\Audioarchive\Administrator\Service\ClipAccessService(
 			Factory::getContainer()->get(DatabaseInterface::class), Factory::getApplication()->getIdentity()
 		))->canEdit($clip);
-	}
-
-	/**
-	 * @brief Resolve one managed original without allowing path or symlink escapes.
-	 *
-	 * @param string $storageKey Managed storage key.
-	 *
-	 * @return string Validated absolute path.
-	 */
-	private function resolveOriginalPath(string $storageKey): string
-	{
-		$storage = new ManagedStorageService(ComponentHelper::getParams('com_audioarchive'));
-		$root = realpath($storage->getRoot('original'));
-		$candidate = $storage->resolveManagedPath('original', $storageKey);
-		$realPath = realpath($candidate);
-
-		if (
-			$root === false
-			|| $realPath === false
-			|| !is_dir($root)
-			|| !is_file($realPath)
-			|| is_link($candidate)
-			|| !is_readable($realPath)
-		)
-		{
-			throw new \RuntimeException('Stored original is unavailable.');
-		}
-
-		$root = rtrim(Path::clean($root), DIRECTORY_SEPARATOR);
-		$realPath = Path::clean($realPath);
-
-		if (!str_starts_with($realPath . DIRECTORY_SEPARATOR, $root . DIRECTORY_SEPARATOR))
-		{
-			throw new \RuntimeException('Stored original escaped its configured root.');
-		}
-
-		return $realPath;
 	}
 
 	/**

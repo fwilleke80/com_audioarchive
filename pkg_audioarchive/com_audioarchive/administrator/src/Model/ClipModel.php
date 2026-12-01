@@ -353,6 +353,10 @@ class ClipModel extends AdminModel
 
         if ($preparedUpload !== null)
         {
+            if ($app->isClient('administrator'))
+            {
+                $preparedUpload['retention'] = $app->getInput()->post->getCmd('audio_retention', 'inherit');
+            }
             if ($this->savingCover)
             {
                 $preparedUpload['retain_previous_original'] = true;
@@ -700,7 +704,15 @@ class ClipModel extends AdminModel
             return false;
         }
 
-		if (!$ids || ($categoryId <= 0 && !$applyTags && !$replaceTitles && !$changeOwner && !$metadata))
+		$action = (string) ($batch['file_action'] ?? '');
+		if ($action !== '' && (!$this->getCurrentUser()->authorise('audioarchive.process', 'com_audioarchive')
+			|| !in_array($action, ['preview', 'remove_original', 'remove_preview'], true)
+			|| ($action !== 'preview' && (!$this->getCurrentUser()->authorise('audioarchive.managefiles', 'com_audioarchive') || empty($batch['confirm_files'])))))
+		{
+			$this->setError(Text::_('COM_AUDIOARCHIVE_FILES_CONFIRM'));
+			return false;
+		}
+		if (!$ids || ($categoryId <= 0 && !$applyTags && !$replaceTitles && !$changeOwner && !$metadata && !$action))
 		{
 			$this->setError(Text::_('COM_AUDIOARCHIVE_BATCH_NOTHING_TO_APPLY'));
 			return false;
@@ -842,6 +854,11 @@ class ClipModel extends AdminModel
 				$changedIds[] = $id;
 			}
 
+			if ($action !== '')
+			{
+				$jobs = new \Punga\Component\Audioarchive\Administrator\Service\Analysis\AnalysisJobService($db, ComponentHelper::getParams('com_audioarchive'), $this->getCurrentUser());
+				$queued = $jobs->queueFileActions($action, $ids);
+			}
 			$db->transactionCommit();
 		}
 		catch (\Throwable $exception)
@@ -856,6 +873,11 @@ class ClipModel extends AdminModel
 		foreach ($changedIds as $id)
 		{
 			$this->notifyFinderAfterSave($id);
+		}
+
+		if (isset($queued))
+		{
+			Factory::getApplication()->enqueueMessage(Text::sprintf('COM_AUDIOARCHIVE_FILES_QUEUED', $queued));
 		}
 
 		return true;

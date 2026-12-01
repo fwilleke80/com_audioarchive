@@ -19,6 +19,7 @@ $title = (string) $this->item->title;
 		[
 			'audioId' => $playerId,
 			'clipId' => (int) $this->item->id,
+			'durationMs' => (int) ($this->item->duration_ms ?? 0),
 			'title' => $title,
 			'streamUrl' => $this->streamUrl,
 			'waveformUrl' => $this->waveformUrl,

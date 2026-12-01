@@ -22,6 +22,8 @@ for (const root of document.querySelectorAll('[data-cover-form]'))
         release();
         preview.removeAttribute('src');
         const selected = file.files?.[0];
+        const stored = root.querySelector('[data-cover-stored]');
+        if (stored) stored.style.display = selected || remove.checked ? 'none' : 'block';
         preview.hidden = !selected;
         if (selected)
         {

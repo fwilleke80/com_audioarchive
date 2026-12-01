@@ -18,6 +18,50 @@ use Punga\Component\Audioarchive\Administrator\Service\Analysis\AnalysisManagerS
  */
 class ClipController extends FormController
 {
+    /** @brief Capture pending job IDs only after Joomla successfully saves uploaded audio. */
+    protected function postSaveHook($model, $validData = [])
+    {
+        if (!$model->getLastPreparedUpload())
+        {
+            return;
+        }
+        $this->captureEditorJobs((int) $model->getState('clip.id'));
+    }
+
+    /** @brief Bind this editor operation to its queue entries in the current session. */
+    private function captureEditorJobs(int $id): void
+    {
+        $app = Factory::getApplication();
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $jobs = $db->setQuery("SELECT id FROM #__audioarchive_jobs WHERE state='pending' AND job_type LIKE 'generate_analysis_%' AND clip_id=" . $id)->loadColumn();
+        if ($jobs)
+        {
+            $key = 'com_audioarchive.editor.jobs';
+            $grants = (array) $app->getUserState($key, []);
+            $grants[$id] = ['user' => (int) $app->getIdentity()->id, 'jobs' => array_map('intval', $jobs)];
+            $app->setUserState($key, $grants);
+        }
+    }
+
+    /** @brief Schedule a preview rebuild from the retained upload and resume the editor progress panel. */
+    public function rebuildPreview(): void
+    {
+        Session::checkToken('post') or jexit(Text::_('JINVALID_TOKEN'));
+        $app = Factory::getApplication();
+        $id = $this->getPostedClipId();
+        if (!$app->getIdentity()->authorise('audioarchive.process', 'com_audioarchive') || !$this->allowEdit(['id' => $id]))
+        {
+            throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $jobs = new \Punga\Component\Audioarchive\Administrator\Service\Analysis\AnalysisJobService(
+            $db, ComponentHelper::getParams('com_audioarchive'), $app->getIdentity()
+        );
+        $jobs->queueAnalysis('preview', $id);
+        $this->captureEditorJobs($id);
+        $this->setRedirect($this->getEditRedirect($id));
+    }
+
     /** @var string */
     protected $view_list = 'clips';
 

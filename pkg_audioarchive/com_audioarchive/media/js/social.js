@@ -3,7 +3,7 @@ import {RecordingEditor, recordingSeekState, cloneRecording} from './recording-e
 import {BoardPreloader} from './board-preload.js?v=0.13.7.1';
 import {openSoundboardChooser} from './board-chooser.js?v=0.18.6';
 import {acquirePlaybackSession, releasePlaybackSession} from './audio-session.js?v=0.13.2.7';
-import {playbackFor, prepareNormalization, releaseNormalization, validGain} from './normalization.js?v=0.13.2.7';
+import {playbackFor, prepareNormalization, releaseNormalization, validGain} from './page-playback.js?v=0.19.2';
 import {Collections} from './collections.js?v=0.18.6';
 const BOARD_STORAGE_KEY = 'com_audioarchive.soundboard.v1';
 const SAMPLER_POLYPHONY_STORAGE_KEY = 'com_audioarchive.soundboard.sampler_polyphony.v1';
@@ -653,7 +653,7 @@ function initialiseShareButtons()
 				const audio = playbackFor(player?.querySelector('[data-audioarchive-custom-audio]'));
 				const pitchRange = player?.querySelector('[data-audioarchive-varispeed-range]');
 
-				if (audio instanceof HTMLAudioElement && Number.isFinite(audio.currentTime) && audio.currentTime > 0.0005)
+				if (audio && Number.isFinite(audio.currentTime) && audio.currentTime > 0.0005)
 				{
 					url.searchParams.set('start', formatStateNumber(audio.currentTime));
 				}
@@ -713,7 +713,7 @@ function initialiseShareButtons()
 			if (!dialog) return;
 			capturedUrl = getShareUrl();
 			const clipId = Number.parseInt(menu.dataset.shareClipId || '0', 10);
-			const element = clipId > 0 ? document.querySelector(`audio[data-clip-id="${clipId}"]`) : null;
+			const element = clipId > 0 ? document.querySelector(`[data-audioarchive-custom-audio][data-clip-id="${clipId}"]`) : null;
 			const audio = element ? playbackFor(element) : null;
 			capturedTime = Number.isFinite(audio?.currentTime) ? Math.max(0, audio.currentTime) : 0;
 			startOption.checked = false;

@@ -394,6 +394,15 @@ return new class () implements InstallerScriptInterface
 				$this->executeSchemaFile($database);
 			}
 
+            $files = $database->getTableColumns('#__audioarchive_files', false);
+            foreach (['preview_quality' => 'tinyint NOT NULL DEFAULT -1', 'retire_mask' => 'tinyint NOT NULL DEFAULT -1',
+                'source_sha256' => "char(64) NOT NULL DEFAULT ''"] as $column => $definition)
+            {
+                if (!isset($files[$column]))
+                {
+                    $database->setQuery('ALTER TABLE #__audioarchive_files ADD COLUMN ' . $database->quoteName($column) . ' ' . $definition)->execute();
+                }
+            }
 			$this->repairAnalysisSchema($database);
 			$this->ensureSpectrogramStatusColumn($database);
 			$this->ensureFrequencyProfileStatusColumn($database);

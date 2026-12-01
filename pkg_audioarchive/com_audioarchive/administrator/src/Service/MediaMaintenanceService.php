@@ -837,13 +837,7 @@ class MediaMaintenanceService
 			return true;
 		}
 
-		$codec = strtoupper((string) $row->audio_codec);
-		$container = strtoupper((string) $row->container_format);
-
-		return str_contains($codec, 'ALAC')
-			|| str_contains($codec, 'AC-3')
-			|| $container === 'ADTS'
-			|| $codec === 'FLAC';
+		return AudioUploadService::requiresCompatibilityPreview((array) $row);
 	}
 
 	/**

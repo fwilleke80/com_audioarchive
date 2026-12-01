@@ -204,7 +204,7 @@ final class Audioarchive extends CMSPlugin implements SubscriberInterface
 
 		if ($mode === 'list')
 		{
-			$allowed = ['search', 'category', 'owner', 'length_min', 'length_max', 'duration_min', 'duration_max', 'tags', 'tag_mode', 'recorded_from', 'recorded_to', 'uploaded_from', 'uploaded_to', 'maxresults', 'perpage', 'sort', 'direction'];
+			$allowed = ['global_bar', 'show_seek', 'show_mute', 'show_speed', 'show_title', 'tight_spacing', 'search', 'category', 'owner', 'length_min', 'length_max', 'duration_min', 'duration_max', 'tags', 'tag_mode', 'recorded_from', 'recorded_to', 'uploaded_from', 'uploaded_to', 'maxresults', 'perpage', 'sort', 'direction'];
 			if (array_diff(array_keys($attributes), $allowed) !== [])
 			{
 				return null;
@@ -218,7 +218,7 @@ final class Audioarchive extends CMSPlugin implements SubscriberInterface
 			? ['category']
 			: ($orderedMode ? ['layout', 'count', 'dataview'] : ['clip', 'layout', 'dataview']);
 
-		$allowed[] = 'pause';
+		array_push($allowed, 'pause', 'global_bar', 'show_seek', 'show_mute', 'show_speed', 'show_title', 'tight_spacing');
 
 		foreach (array_keys($attributes) as $key)
 		{
@@ -314,6 +314,12 @@ final class Audioarchive extends CMSPlugin implements SubscriberInterface
 			'mode' => $mode,
 			'clip' => $clip,
 			'layout' => $layout,
+			'player_global_bar' => $attributes['global_bar'] ?? $this->params->get('player_global_bar', ''),
+			'player_show_seek' => $attributes['show_seek'] ?? $this->params->get('player_show_seek', ''),
+			'player_show_mute' => $attributes['show_mute'] ?? $this->params->get('player_show_mute', ''),
+			'player_show_speed' => $attributes['show_speed'] ?? $this->params->get('player_show_speed', ''),
+			'player_tight_spacing' => $attributes['tight_spacing'] ?? $this->params->get('player_tight_spacing', ''),
+			'player_show_title' => $attributes['show_title'] ?? $this->params->get('player_show_title', ''),
 			'pauseBehavior' => in_array(($attributes['pause'] ?? $this->params->get('player_pause_behavior', '')), ['pause', 'stop'], true) ? ($attributes['pause'] ?? $this->params->get('player_pause_behavior', '')) : '',
 			'dataView' => $dataView,
 			'categories' => [],
@@ -344,7 +350,19 @@ final class Audioarchive extends CMSPlugin implements SubscriberInterface
 		$model->setUseExceptions(true);
 		try
 		{
+			$overrides = [];
+			foreach (['global_bar', 'show_seek', 'show_mute', 'show_speed', 'show_title', 'tight_spacing'] as $control)
+			{
+				$name = 'player_' . $control;
+				$value = (string) ($filters[$control] ?? $this->params->get($name, ''));
+				unset($filters[$control]);
+				if (in_array($value, ['0', '1'], true)) $overrides[$name] = $value;
+			}
 			$model->configureEmbed($filters);
+			foreach ($overrides as $name => $value)
+			{
+				$model->getResolvedParams()->set($name, $value);
+			}
 		}
 		catch (\InvalidArgumentException $exception)
 		{
@@ -628,6 +646,12 @@ final class Audioarchive extends CMSPlugin implements SubscriberInterface
 			'specific_clip' => 0,
 			'presentation' => 'default',
 			'player_presentation' => $options['layout'],
+			'player_global_bar' => $options['player_global_bar'] ?? '',
+			'player_show_seek' => $options['player_show_seek'] ?? '',
+			'player_show_mute' => $options['player_show_mute'] ?? '',
+			'player_show_speed' => $options['player_show_speed'] ?? '',
+			'player_tight_spacing' => $options['player_tight_spacing'] ?? '',
+			'player_show_title' => $options['player_show_title'] ?? '',
 			'player_pause_behavior' => $options['pauseBehavior'] ?? '',
 			'preferred_data_view' => $options['dataView'],
 			'show_title' => (int) $this->params->get('show_title', 1),

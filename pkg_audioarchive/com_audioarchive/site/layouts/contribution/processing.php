@@ -12,8 +12,9 @@ if ($ids === [])
 $return = (string) ($displayData['return'] ?? '');
 ?>
 <div class="alert alert-info" data-audioarchive-upload-analysis
+	data-stay="<?php echo \Joomla\CMS\Factory::getApplication()->isClient('administrator') ? '1' : '0'; ?>"
 	data-ids="<?php echo $escape(json_encode($ids)); ?>"
-	data-endpoint="<?php echo $escape(Route::_('index.php?option=com_audioarchive&task=upload.processAnalysis&format=json', false)); ?>"
+	data-endpoint="<?php echo $escape($displayData['endpoint'] ?? Route::_('index.php?option=com_audioarchive&task=upload.processAnalysis&format=json', false)); ?>"
 	data-token="<?php echo $escape(Session::getFormToken()); ?>"
 	data-return="<?php echo $escape($return); ?>"
 	data-error="<?php echo $escape(Text::_('COM_AUDIOARCHIVE_UPLOAD_ANALYSIS_ERROR')); ?>"

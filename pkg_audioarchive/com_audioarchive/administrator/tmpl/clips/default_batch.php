@@ -215,6 +215,18 @@ use Joomla\CMS\Language\Text;
             </div>
         </details>
 
+        <?php if ((int) \Joomla\CMS\Component\ComponentHelper::getParams('com_audioarchive')->get('enable_mp3_preview', 0) && $this->getCurrentUser()->authorise('audioarchive.process', 'com_audioarchive')) : ?>
+        <details class="com-audioarchive-batch-section"><summary><?php echo Text::_('COM_AUDIOARCHIVE_MP3_TITLE'); ?></summary>
+        <div class="com-audioarchive-batch-section-body"><label class="form-label"><?php echo Text::_('COM_AUDIOARCHIVE_FILE_ACTION'); ?>
+<select class="form-select" name="batch[file_action]">
+<option value="">—</option><option value="preview"><?php echo Text::_('COM_AUDIOARCHIVE_REGENERATE'); ?></option>
+<?php if (\Joomla\CMS\Factory::getApplication()->getIdentity()->authorise('audioarchive.managefiles', 'com_audioarchive')) : ?>
+<option value="remove_original"><?php echo Text::_('COM_AUDIOARCHIVE_REMOVE_ORIGINAL'); ?></option>
+<option value="remove_preview"><?php echo Text::_('COM_AUDIOARCHIVE_REMOVE_PREVIEW'); ?></option>
+<?php endif; ?>
+</select></label>
+<label class="d-block"><input type="checkbox" name="batch[confirm_files]" value="1"> <?php echo Text::_('COM_AUDIOARCHIVE_FILES_CONFIRM'); ?></label></div></details>
+        <?php endif; ?>
         <div class="d-flex justify-content-end gap-2 mt-3 com-audioarchive-batch-footer">
             <button type="button" class="btn btn-secondary" data-joomla-dialog-close data-audioarchive-batch-cancel><?php echo Text::_('JCANCEL'); ?></button>
             <button type="button" class="btn btn-primary" onclick="Joomla.submitbutton('clips.batch')"><?php echo Text::_('JGLOBAL_BATCH_PROCESS'); ?></button>

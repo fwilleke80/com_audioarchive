@@ -36,6 +36,20 @@ $isPlaylist = $presentation === 'playlist';
 $showMute = in_array($presentation, ['default', 'featured', 'playlist'], true);
 $showAnalysis = $presentation === 'featured';
 $showVarispeed = $presentation === 'featured' && (int) $params->get('player_featured_varispeed', 0) === 1;
+/** @brief Resolve explicit presentation overrides against the component defaults. */
+$defaults = \Joomla\CMS\Component\ComponentHelper::getParams('com_audioarchive');
+$option = static function (string $name, bool $fallback) use ($params, $defaults): bool
+{
+	$value = $params->get($name, '');
+	if ($value === '' || $value === null)
+	{
+		$value = $defaults->get($name, '');
+	}
+	return in_array((string) $value, ['0', '1'], true) ? (bool) $value : $fallback;
+};
+$showSeek = $option('player_show_seek', $showSeek);
+$showMute = $option('player_show_mute', $showMute);
+$showVarispeed = $option('player_show_speed', $showVarispeed);
 $audioId = trim((string) ($data['audioId'] ?? 'audioarchive-player'));
 $seekId = $audioId . '-seek';
 $varispeedId = $audioId . '-varispeed';
@@ -64,7 +78,6 @@ $initialAnalysisView = match (true)
 	$hasFrequencyProfile => 'frequency_profile',
 	default => '',
 };
-$mime = trim((string) ($data['mime'] ?? '')) ?: 'application/octet-stream';
 $clipId = max(0, (int) ($data['clipId'] ?? 0));
 $normalizationGain = \Punga\Component\Audioarchive\Administrator\Service\PlaybackNormalizationService::forClip((int) ($data['normalizationClipId'] ?? $clipId));
 $labels = is_array($data['labels'] ?? null) ? $data['labels'] : [];
@@ -112,6 +125,7 @@ $className = trim(
 	'audioarchive-custom-player audioarchive-custom-player--' . $presentation . ' '
 	. (string) ($data['class'] ?? '')
 );
+$className .= $option('player_tight_spacing', false) ? ' audioarchive-player-tight' : '';
 $className .= $hasAnalysis ? ' has-analysis' : ' no-analysis';
 $className .= $hasWaveform ? ' has-waveform' : ' no-waveform';
 $className .= $hasSpectrogram ? ' has-spectrogram' : ' no-spectrogram';
@@ -135,6 +149,15 @@ $style = implode(';', [
 	class="<?php echo $escape($className); ?>"
 	style="<?php echo $escape($style); ?>"
 	data-audioarchive-custom-player
+	data-bar-label="<?php echo $escape(\Joomla\CMS\Language\Text::_('COM_AUDIOARCHIVE_GLOBAL_PLAYER')); ?>"
+	data-show-volume="<?php echo (int) $defaults->get('bar_volume', 0); ?>"
+	data-show-rewind="<?php echo (int) $defaults->get('bar_rewind', 0); ?>"
+	data-bar-rewind="<?php echo $escape(\Joomla\CMS\Language\Text::_('COM_AUDIOARCHIVE_PLAYER_REWIND')); ?>"
+	data-bar-volume="<?php echo $escape(\Joomla\CMS\Language\Text::_('COM_AUDIOARCHIVE_PLAYER_VOLUME')); ?>"
+	data-bar-play="<?php echo $escape(\Joomla\CMS\Language\Text::_('COM_AUDIOARCHIVE_PLAYER_PLAY')); ?>"
+	data-bar-pause="<?php echo $escape(\Joomla\CMS\Language\Text::_('COM_AUDIOARCHIVE_PLAYER_PAUSE')); ?>"
+	data-bar-seek="<?php echo $escape($seekLabel); ?>" data-bar-speed="<?php echo $escape(\Joomla\CMS\Language\Text::_('COM_AUDIOARCHIVE_BAR_PITCH')); ?>"
+	data-global-bar="<?php echo empty($data['embedded']) && $option('player_global_bar', true) ? '1' : '0'; ?>"
 	data-defer-initialization="<?php echo !empty($data['deferInitialization']) ? '1' : '0'; ?>"
 	data-duration-seconds="<?php echo max(0, (int) ($data['durationMs'] ?? 0)) / 1000; ?>"
 	data-pause-behavior="<?php echo $stopOnPause ? 'stop' : 'pause'; ?>"
@@ -142,22 +165,17 @@ $style = implode(';', [
 	data-player-presentation="<?php echo $escape($presentation); ?>"
 	data-preferred-analysis-view="<?php echo $escape($initialAnalysisView); ?>"
 >
-	<audio
-		id="<?php echo $escape($audioId); ?>"
-		class="audioarchive-custom-player-native"
-		controls
-		preload="<?php echo $presentation === 'minimal' ? 'none' : 'metadata'; ?>"
-		data-audioarchive-custom-audio
-		data-clip-id="<?php echo $clipId; ?>"
-		data-clip-title="<?php echo $escape($title); ?>"
-	>
-		<?php if ($streamUrl !== '') : ?>
-			<source src="<?php echo $escape($streamUrl); ?>" type="<?php echo $escape($mime); ?>">
-		<?php endif; ?>
-		<?php echo $escape($fallbackLabel); ?>
-	</audio>
+	<span hidden id="<?php echo $escape($audioId); ?>" data-audioarchive-custom-audio
+		data-stream="<?php echo $escape($streamUrl); ?>" data-clip-id="<?php echo $clipId; ?>"
+		data-detail-url="<?php echo $clipId ? $escape(\Joomla\CMS\Router\Route::_(\Punga\Component\Audioarchive\Site\Helper\RouteHelper::getClipRoute($clipId), false)) : ''; ?>" data-clip-title="<?php echo $escape($title); ?>" data-cover-base="<?php echo empty($data['embedded']) && (int) $defaults->get('player_clip_artwork', 0) ? $escape(\Joomla\CMS\Uri\Uri::root() . 'index.php?option=com_audioarchive&task=stream.cover&format=raw&id=') : ''; ?>"></span>
+	<?php if ($streamUrl !== '') : ?>
+	<noscript><audio controls preload="none" src="<?php echo $escape($streamUrl); ?>"><?php echo $escape($fallbackLabel); ?></audio></noscript>
+	<?php endif; ?>
 
 	<div class="audioarchive-custom-player-ui" data-audioarchive-custom-ui hidden>
+		<?php if (!$isPlaylist && $title !== '' && $option('player_show_title', false)) : ?>
+			<strong class="audioarchive-controller-title"><?php echo $escape($title); ?></strong>
+		<?php endif; ?>
 		<?php if ($isPlaylist) : ?>
 			<div class="audioarchive-custom-player-playlist-meta">
 				<strong data-audioarchive-playlist-player-title><?php echo $escape($title); ?></strong>

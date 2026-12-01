@@ -98,6 +98,8 @@ class PublicMediaService
 				$database->quoteName('c.title', 'category_title'),
 				$database->quoteName('c.alias', 'category_alias'),
 				$database->quoteName('f.id', 'file_id'),
+                $database->quoteName('f.preview_quality'),
+                $database->quoteName('a.preview_status'),
 				$database->quoteName('f.storage_key'),
 				$database->quoteName('f.file_extension'),
 				$database->quoteName('f.mime_type'),
@@ -337,6 +339,49 @@ class PublicMediaService
 			(string) $this->params->get('waveform_directory', 'audioarchive/waveforms')
 		);
 	}
+
+    /** @brief Select the requested media role after clip access has been verified. */
+    public function deliveryPath(object $clip, bool $download): string
+    {
+        $generatedPrimary = (int) ($clip->preview_quality ?? -1) >= 0;
+        $choice = (string) $this->params->get('download_asset', 'original');
+        $mp3Download = $download && (int) $this->params->get('enable_mp3_preview', 0)
+            && in_array($choice, ['preview', 'prefer_preview'], true);
+        if ($generatedPrimary)
+        {
+            $clip->original_filename = pathinfo($clip->original_filename, PATHINFO_FILENAME) . '.mp3';
+        }
+        elseif (!$download || $mp3Download)
+        {
+            $preview = $clip->preview_status === 'available'
+                ? $this->database->setQuery("SELECT * FROM #__audioarchive_files WHERE file_role='preview' AND is_available=1 AND clip_id=" . (int) $clip->id)->loadObject()
+                : null;
+            if ($preview && (int) $preview->preview_quality >= 0 && $preview->source_sha256 === $clip->checksum_sha256)
+            {
+                try
+                {
+                    $path = $this->resolveProtectedPath($preview->storage_key, (string) $this->params->get('preview_directory', 'audioarchive/previews'));
+                }
+                catch (\RuntimeException $error)
+                {
+                    if ($mp3Download && $choice === 'preview')
+                    {
+                        throw new \RuntimeException('MP3 unavailable', 409, $error);
+                    }
+                    return $this->resolveOriginalPath($clip);
+                }
+                $clip->mime_type = 'audio/mpeg';
+                $clip->original_filename = pathinfo($clip->original_filename, PATHINFO_FILENAME) . '.mp3';
+                $clip->checksum_sha256 = $preview->checksum_sha256;
+                return $path;
+            }
+            if ($mp3Download && $choice === 'preview')
+            {
+                throw new \RuntimeException('MP3 unavailable', 409);
+            }
+        }
+        return $this->resolveOriginalPath($clip);
+    }
 
 	/**
 	 * @brief Resolve the absolute original-file path without allowing an escape.

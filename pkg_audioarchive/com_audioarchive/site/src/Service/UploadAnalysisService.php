@@ -22,7 +22,7 @@ final class UploadAnalysisService
 	{
 		$this->assertOwner($clipId);
 		$jobs = $this->db->setQuery('SELECT id FROM ' . $this->db->quoteName('#__audioarchive_jobs')
-			. ' WHERE clip_id=' . $clipId . " AND state='pending' AND job_type IN ('generate_analysis_waveform','generate_analysis_spectrogram','generate_analysis_frequency_profile') ORDER BY id")->loadColumn() ?: [];
+			. ' WHERE clip_id=' . $clipId . " AND state='pending' AND job_type IN ('generate_analysis_waveform','generate_analysis_spectrogram','generate_analysis_frequency_profile','generate_analysis_preview') ORDER BY id")->loadColumn() ?: [];
 		return ['user' => (int) $this->user->id, 'clip' => $clipId, 'jobs' => array_map('intval', $jobs), 'expires' => time() + 86400, 'return' => $return];
 	}
 

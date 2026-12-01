@@ -122,7 +122,7 @@ abstract class ClipSelectionService
 				$database->quoteName('a.language'), $database->quoteName('a.play_count'),
 				$database->quoteName('a.download_count'), $database->quoteName('c.title', 'category_title'),
 				$database->quoteName('c.lft', 'category_lft'), $database->quoteName('c.rgt', 'category_rgt'),
-				$database->quoteName('f.mime_type'), $database->quoteName('f.file_extension'),
+				$database->quoteName('a.preview_status'), $database->quoteName('f.preview_quality'), $database->quoteName('f.mime_type'), $database->quoteName('f.file_extension'),
 			])
 			->from($database->quoteName('#__audioarchive_clips', 'a'))
 			->innerJoin($database->quoteName('#__categories', 'c') . ' ON ' . $database->quoteName('c.id') . ' = ' . $database->quoteName('a.catid'))

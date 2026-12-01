@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.19.2 — Bottom player and editor refinements
+
+- Preserve bottom-player pitch across clips, animate seek progress, link the title and add optional rewind and volume controls.
+- Group playback options by scope, translate automatic encoder settings, show saved clip artwork in the editor and finish backend processing in place.
+
+## 0.19.1 — Shared playback and preview management
+
+- Control one page-local transport from clip presentations, playlists and the bottom player.
+- Override seek, mute, pitch/speed and bottom-player visibility in player settings.
+- Configure MP3 bitrate mode, channels, stereo coding, sample rate and optional filters.
+- Select download preferences independently of retention. Queue preview rebuilds and verified file cleanup for selected clips or the entire archive.
+
+## 0.19.0 — MP3 playback previews
+
+- Generate full-length MP3s at the configured VBR quality from new uploads, including MP3 originals.
+- Include or exclude playback preview files in portable backups, with sole audio preserved in complete archives.
+- Choose the download asset and original retention policy. Queue existing clips from Maintenance.
+- Run enabled analyses automatically after saving audio in the backend clip editor.
+
 ## 0.18.6
 
 - Ignore stored dislikes in archive Rating sorting when Dislike buttons are hidden; retain net-score sorting when shown.

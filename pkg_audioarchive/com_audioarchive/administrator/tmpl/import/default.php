@@ -55,7 +55,8 @@ $tokenName = Session::getFormToken();
 	class="form-validate"
 	data-scan-endpoint="<?php echo htmlspecialchars($scanEndpoint, ENT_QUOTES, 'UTF-8'); ?>"
 	data-inspect-endpoint="<?php echo htmlspecialchars($inspectEndpoint, ENT_QUOTES, 'UTF-8'); ?>"
-	data-import-endpoint="<?php echo htmlspecialchars($importEndpoint, ENT_QUOTES, 'UTF-8'); ?>"
+	data-process-endpoint="<?php echo \Joomla\CMS\Factory::getApplication()->getIdentity()->authorise('audioarchive.process', 'com_audioarchive') ? htmlspecialchars(Route::_('index.php?option=com_audioarchive&task=upload.processAnalysisJob&format=json', false), ENT_QUOTES, 'UTF-8') : ''; ?>"
+    data-import-endpoint="<?php echo htmlspecialchars($importEndpoint, ENT_QUOTES, 'UTF-8'); ?>"
 	data-replacement-endpoint="<?php echo htmlspecialchars($replacementEndpoint, ENT_QUOTES, 'UTF-8'); ?>"
 	data-token-name="<?php echo htmlspecialchars($tokenName, ENT_QUOTES, 'UTF-8'); ?>"
 >
@@ -97,6 +98,7 @@ $tokenName = Session::getFormToken();
 							<?php echo $this->form->renderField('access'); ?>
 							<?php echo $this->form->renderField('state'); ?>
 							<?php echo $this->form->renderField('recorded_at'); ?>
+                    <?php echo \Joomla\CMS\Layout\LayoutHelper::render('contribution.retention', [], JPATH_SITE . '/components/com_audioarchive/layouts'); ?>
 						</div>
 					</div>
 				</div>

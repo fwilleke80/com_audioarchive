@@ -160,6 +160,32 @@ class UploadController extends BaseController
         }
     }
 
+    /** @brief Run one exact job granted by a successful backend clip save. */
+    public function processEditorJob(): void
+    {
+        $app = Factory::getApplication();
+        $id = $app->getInput()->post->getInt('id');
+        $key = 'com_audioarchive.editor.jobs';
+        $grants = (array) $app->getUserState($key, []);
+        $grant = $grants[$id] ?? [];
+        $user = $app->getIdentity();
+        if (!Session::checkToken('post') || !$user->id || (int) ($grant['user'] ?? 0) !== (int) $user->id)
+        {
+            $this->sendJson(null, Text::_('JERROR_ALERTNOAUTHOR'), true, 403);
+        }
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $jobs = new AnalysisJobService($db, ComponentHelper::getParams('com_audioarchive'), $user);
+        $result = $jobs->processGrantedForClip($id, $grant['jobs']);
+        $states = $db->setQuery('SELECT state FROM #__audioarchive_jobs WHERE id IN (' . implode(',', array_map('intval', $grant['jobs'])) . ')')->loadColumn();
+        $done = !array_intersect(['pending', 'running'], $states);
+        if ($done)
+        {
+            unset($grants[$id]);
+            $app->setUserState($key, $grants);
+        }
+        $this->sendJson(['done' => $done, 'processed' => $result['processed'], 'failed' => in_array('failed', $states, true)], '', false, 200);
+    }
+
     /**
      * @brief Process one queued analysis job for a newly uploaded clip.
      *

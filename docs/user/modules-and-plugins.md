@@ -83,3 +83,5 @@ The Quick Icons plugin adds an Audio Archive shortcut to the administrator Home 
 ## Version 0.14 additions
 
 See [the 0.14 guide](whats-new-0.14.md) for current list placeholders, selection menu items and the integrated bulk-upload queue.
+
+The module and content plugin inherit the component’s bottom player, controller title, seek, mute, speed and spacing settings. A clip or list placeholder can override them with `global_bar`, `show_title`, `show_seek`, `show_mute`, `show_speed` or `tight_spacing`. Use 1 to enable and 0 to disable.

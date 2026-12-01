@@ -163,7 +163,8 @@ final class SpectrogramGeneratorService implements AnalysisGeneratorInterface
 				'png-spectrogram-v1',
 				[
 					'detail' => $detail,
-					'width' => $width,
+					'source_checksum' => $source->checksum_sha256,
+                    'width' => $width,
 					'height' => $height,
 					'colour_mode' => 'intensity',
 					'amplitude_scale' => $generation['intensity_scale'],
@@ -280,6 +281,7 @@ final class SpectrogramGeneratorService implements AnalysisGeneratorInterface
 				$this->database->quoteName('a.uuid'),
 				$this->database->quoteName('a.duration_ms'),
 				$this->database->quoteName('f.storage_key'),
+                $this->database->quoteName('f.checksum_sha256'),
 			])
 			->from($this->database->quoteName('#__audioarchive_clips', 'a'))
 			->innerJoin(

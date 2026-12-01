@@ -12,7 +12,7 @@ Punga Audio Archive requires:
 
 Optional requirements:
 
-- FFmpeg for waveform, spectrogram, and frequency-profile generation
+- FFmpeg for waveform, spectrogram and frequency-profile generation. MP3 previews require the libmp3lame encoder and FFprobe
 - `proc_open()` for launching FFmpeg and diagnostic FFprobe checks
 - PHP `ZipArchive` for archive export and restore
 

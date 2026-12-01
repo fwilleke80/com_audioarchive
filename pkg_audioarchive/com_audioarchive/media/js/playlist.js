@@ -1,6 +1,6 @@
 import {mountPlaylistCovers} from './playlist-covers.js?v=0.18.6';
 import {openSoundboardChooser, renderSoundboardChoices} from './board-chooser.js?v=0.18.6';
-import {playbackFor, playNormalized, updateNormalization} from './normalization.js?v=0.13.2.7';
+import {playbackFor, playNormalized, updateNormalization} from './page-playback.js?v=0.19.2';
 import {Collections} from './collections.js?v=0.18.6';
 const PLAYLIST_STORAGE_KEY = 'com_audioarchive.playlists.v1';
 const PLAYLIST_STORAGE_VERSION = 1;
@@ -1674,14 +1674,14 @@ async function initialisePlaylistPage()
 
 	const setPlayerMetadata = (item, index, total) =>
 	{
-		if (!(audio instanceof HTMLAudioElement) || !(player instanceof HTMLElement))
+		if (!audio || !(player instanceof HTMLElement))
 		{
 			return;
 		}
 
 		if (!item)
 		{
-			audio.pause();
+			if (audio.isPlaybackOwner) audio.pause();
 			audio.removeAttribute('src');
 			audio.dataset.clipId = '0';
 			audio.dataset.clipTitle = '';
@@ -1709,12 +1709,14 @@ async function initialisePlaylistPage()
 			return;
 		}
 
-		audio.pause();
+		if (audio.isPlaybackOwner) audio.pause();
 		player.dataset.normalizationGain = String(item.normalization_gain ?? 1);
 		updateNormalization(audio, item.normalization_gain ?? 1);
 		audio.src = item.stream_url;
 		audio.dataset.clipId = String(item.id);
 		audio.dataset.clipTitle = item.title;
+		audio.dataset.detailUrl = item.detail_url;
+		player.dataset.durationSeconds = String(Number(item.duration_ms || 0) / 1000);
 		audio.load();
 		player.classList.remove('has-error');
 		currentIndex = index;
@@ -1755,7 +1757,7 @@ async function initialisePlaylistPage()
 	{
 		const playlist = getCurrentPlaylist();
 
-		if (!playlist || !(audio instanceof HTMLAudioElement))
+		if (!playlist || !audio)
 		{
 			return;
 		}
@@ -1862,7 +1864,7 @@ async function initialisePlaylistPage()
 		const title = item?.title || entry.title || root.dataset.audioarchiveLabelUnavailable || 'Unavailable clip';
 		const playLabel = root.dataset.audioarchiveLabelPlay || 'Play';
 		const pauseLabel = root.dataset.audioarchiveLabelPause || 'Pause';
-		const isPlaying = entry.uuid === currentUuid && audio instanceof HTMLAudioElement && !audio.paused;
+		const isPlaying = entry.uuid === currentUuid && Boolean(audio) && !audio.paused;
 
 		if (rowPlayerTemplate instanceof HTMLTemplateElement)
 		{
@@ -1886,7 +1888,7 @@ async function initialisePlaylistPage()
 				toggle.dataset.action = 'play';
 				toggle.dataset.index = String(index);
 				toggle.disabled = item === null;
-				toggle.setAttribute('aria-controls', audio instanceof HTMLAudioElement ? audio.id : '');
+				toggle.setAttribute('aria-controls', Boolean(audio) ? audio.id : '');
 				toggle.setAttribute('aria-label', `${isPlaying ? pauseLabel : playLabel}: ${title}`);
 				toggle.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
 				toggle.title = `${isPlaying ? pauseLabel : playLabel}: ${title}`;
@@ -1913,7 +1915,7 @@ async function initialisePlaylistPage()
 		fallback.dataset.action = 'play';
 		fallback.dataset.index = String(index);
 		fallback.disabled = item === null;
-		fallback.setAttribute('aria-controls', audio instanceof HTMLAudioElement ? audio.id : '');
+		fallback.setAttribute('aria-controls', Boolean(audio) ? audio.id : '');
 		fallback.setAttribute('aria-label', `${isPlaying ? pauseLabel : playLabel}: ${title}`);
 		fallback.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
 		fallback.title = `${isPlaying ? pauseLabel : playLabel}: ${title}`;
@@ -2460,7 +2462,7 @@ async function initialisePlaylistPage()
 		}
 		else if (button.dataset.action === 'play')
 		{
-			if (index === currentIndex && audio instanceof HTMLAudioElement)
+			if (index === currentIndex && Boolean(audio))
 			{
 				if (!audio.paused)
 				{
@@ -2503,11 +2505,11 @@ async function initialisePlaylistPage()
 		}
 	});
 
-	if (audio instanceof HTMLAudioElement)
+	if (Boolean(audio))
 	{
 		audio.addEventListener('play', () =>
 		{
-			if (currentUuid !== '' && startedUuid !== currentUuid)
+			if (audio.isPlaybackOwner && currentUuid !== '' && startedUuid !== currentUuid)
 			{
 				startedUuid = currentUuid;
 				const playlist = getCurrentPlaylist();
@@ -2524,6 +2526,7 @@ async function initialisePlaylistPage()
 		audio.addEventListener('pause', renderRows);
 		audio.addEventListener('ended', () =>
 		{
+			if (!audio.isPlaybackOwner) return;
 			const index = findPlayableIndex(currentIndex + 1, 1);
 			if (index >= 0)
 			{

@@ -10,8 +10,7 @@ for (const supported of [true,false])
  class Element {}
  class Audio extends Element
  {
-  controls = true;
-  hidden = false;
+  dataset = {stream: '/clip'};
   getAttribute() {return null;}
   querySelector() {return {};}
  }
@@ -36,8 +35,6 @@ for (const supported of [true,false])
   assert.equal(initialized.size,1);
   for (const player of players.slice(0,2))
   {
-   assert.equal(player.audio.hidden,true);
-   assert.equal(player.audio.controls,false);
    assert.equal(player.ui.hidden,false);
    assert.equal(player.toggle.disabled,false);
   }

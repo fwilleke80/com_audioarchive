@@ -13,6 +13,22 @@ $escapeDownload = static fn(string $value): string => htmlspecialchars($value, E
 $downloadData = is_array($displayData ?? null) ? $displayData : [];
 $downloadId = (int) ($downloadData['clipId'] ?? 0);
 $downloadLabel = (string) ($downloadData['label'] ?? Text::_('COM_AUDIOARCHIVE_DOWNLOAD_ORIGINAL'));
+$asset = $downloadData['clip'] ?? null;
+if ($asset)
+{
+    $settings = \Joomla\CMS\Component\ComponentHelper::getParams('com_audioarchive');
+    $primaryMp3 = (int) ($asset->preview_quality ?? -1) >= 0;
+    if ($primaryMp3 || ((int) $settings->get('enable_mp3_preview', 0) && ($settings->get('download_asset', 'original') === 'preview'
+        || ($settings->get('download_asset') === 'prefer_preview' && ($asset->preview_status ?? '') === 'available'))))
+    {
+        if (!$primaryMp3 && ($asset->preview_status ?? '') !== 'available')
+        {
+            echo '<span role="status">' . $escapeDownload(Text::_(($asset->preview_status ?? '') === 'pending' ? 'COM_AUDIOARCHIVE_MP3_PENDING' : 'COM_AUDIOARCHIVE_MP3_WAIT')) . '</span>';
+            return;
+        }
+        $downloadLabel = Text::_('COM_AUDIOARCHIVE_MP3_GET');
+    }
+}
 $downloadClass = (string) ($downloadData['class'] ?? 'com-audioarchive-download-link');
 $downloadContext = ($downloadData['context'] ?? 'site') === 'embed' ? 'embed' : 'site';
 $ticketed = DownloadTicketService::enabled();

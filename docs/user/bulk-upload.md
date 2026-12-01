@@ -27,3 +27,5 @@ Browser uploads remain subject to PHP and web-server settings such as `upload_ma
 ## Version 0.14 additions
 
 See [the 0.14 guide](whats-new-0.14.md) for current list placeholders, selection menu items and the integrated bulk-upload queue.
+
+When MP3 preview generation is enabled, **Keep original in the archive** applies to this batch. Choose the component default, Yes or No before starting the queue. See [MP3 playback previews](analyses.md#mp3-playback-previews) for the checks performed before deleting an upload.

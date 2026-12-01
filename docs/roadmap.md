@@ -2,6 +2,24 @@
 
 Agreed with Frank on 15 November 2026. This is the active roadmap and supersedes the priorities in the historical project specification and earlier planning documents.
 
+## Delivered in 0.19.2
+
+- Fix the visible `JAUTO` translation key in Component Options → Processing for MP3 encoder effort, sample rate, channels and joint stereo. Verify that each dropdown shows “Auto” in English and “Automatisch” in German.
+
+### Bottom player and component options
+
+- Keep the selected pitch on the page across archive selections and playlist advancement. Label the bottom control “Pitch”.
+- Drive the bottom seek slider from the shared media clock on animation frames. Show the end position at natural completion and keep playlist advancement gapless where possible.
+- Reuse the inline player's play/pause icons and accessible state labels. Link the current title to the clip detail page, including after automatic track changes.
+- Add independent bottom-player switches for a volume slider and rewind-to-start button. Give the pitch slider more usable width and constrain the seek slider on wide screens.
+- Reserve the current artwork height even for clips without covers. Strengthen the upward shadow slightly. If straightforward, slide in on first appearance and respect reduced-motion preferences.
+- Group component options by shared playback behaviour, in-page presentation, bottom player and downloads. Identify affected presentations and support Joomla's inline help toggle for field descriptions.
+
+### Backend clip editor
+
+- Show the saved cover image to authorised editors when reopening a clip.
+- Give a new single-file upload one Save or Apply navigation. Start preview generation and enabled analyses automatically, show completion or failure in place and preserve queue recovery for long-running jobs.
+
 | Order | Milestone | Scope |
 | --- | --- | --- |
 | 1 — 0.15.0 | External embeds | Public clips only; global enable switch and per-clip owner control; Minimal, Compact, Default and Featured players; Share → Embed with preview and copyable iframe code. Dispatch `audio.embed` on successful copying and `audio.play_embedded` on actual embedded playback, without also dispatching `audio.play`. |

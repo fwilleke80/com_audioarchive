@@ -66,6 +66,7 @@ class MaintenanceModel extends BaseDatabaseModel
 			'codec_filter' => $codecFilter,
 			'codec_clips' => [],
 			'stale_items' => [],
+			 'audio_files' => $this->getDatabase()->setQuery("SELECT SUM(file_role='original' AND preview_quality < 0) AS originals, SUM(file_role='preview' AND preview_quality >= 0) AS previews, SUM(file_role='original' AND preview_quality >= 0) AS sole_mp3 FROM #__audioarchive_files WHERE is_available=1")->loadObject(),
 			'waveforms' => $analysisJobs->getWaveformSummary(),
 			'spectrograms' => $analysisJobs->getSpectrogramSummary(),
 			'frequency_profiles' => $analysisJobs->getFrequencyProfileSummary(),
@@ -113,13 +114,19 @@ class MaintenanceModel extends BaseDatabaseModel
 	}
 
 	/**
-	 * @brief Queue waveform jobs for one status group or every eligible clip.
+	 * @brief Queue preview jobs for one status group or every eligible clip.
 	 *
 	 * @param string $mode Missing, stale, failed, or all.
 	 *
 	 * @return int Number of newly queued jobs.
 	 */
-	public function queueWaveforms(string $mode): int
+	public function queuePreviews(string $mode): int
+    {
+        return $this->queueAnalysis('preview', $mode);
+    }
+
+    /** @brief Queue waveform jobs. */
+    public function queueWaveforms(string $mode): int
 	{
 		return $this->queueAnalysis('waveform', $mode);
 	}
@@ -279,7 +286,7 @@ class MaintenanceModel extends BaseDatabaseModel
 
 		$statuses = match ($mode)
 		{
-			'missing' => ['missing'],
+			'missing' => $analysisType === 'preview' ? ['missing', 'not_required', 'unavailable', 'failed', 'stale', 'pending'] : ['missing'],
 			'stale' => ['stale'],
 			'failed' => ['failed'],
 			default => [],

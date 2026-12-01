@@ -44,7 +44,7 @@ export async function processUploads(root)
 		}
 		status.textContent = failed ? root.dataset.failed : root.dataset.complete;
 		root.classList.toggle('alert-warning', Boolean(failed));
-		if (!failed)
+		if (!failed && root.dataset.stay !== '1')
 		{
 			if (root.dataset.return)
 			{

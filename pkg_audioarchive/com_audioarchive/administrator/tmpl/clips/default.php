@@ -12,6 +12,17 @@ $user = $this->getCurrentUser();
 $listOrder = $this->escape($this->state->get('list.ordering'));
 $listDirn = $this->escape($this->state->get('list.direction'));
 ?>
+<?php
+$grants = (array) \Joomla\CMS\Factory::getApplication()->getUserState('com_audioarchive.editor.jobs', []);
+if ($grants)
+{
+    $this->getDocument()->getWebAssetManager()->useScript('com_audioarchive.upload-analysis');
+    echo \Joomla\CMS\Layout\LayoutHelper::render('contribution.processing', [
+        'ids' => array_keys($grants),
+        'endpoint' => Route::_('index.php?option=com_audioarchive&task=upload.processEditorJob&format=json', false),
+    ], JPATH_SITE . '/components/com_audioarchive/layouts');
+}
+?>
 <form action="<?php echo Route::_('index.php?option=com_audioarchive&view=clips'); ?>" method="post" name="adminForm" id="adminForm">
     <?php echo LayoutHelper::render('joomla.searchtools.default', ['view' => $this]); ?>
 

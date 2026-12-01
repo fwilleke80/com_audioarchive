@@ -15,7 +15,13 @@
 			/>
 			<field name="show_page_heading" type="list" label="JGLOBAL_SHOW_PAGE_HEADING_LABEL" default="1"><option value="0">JHIDE</option><option value="1">JSHOW</option></field>
 			<field name="page_heading" type="text" label="JGLOBAL_PAGE_HEADING_LABEL" />
-		<field name="player_pause_behavior" type="list" label="COM_AUDIOARCHIVE_PAUSE_BEHAVIOR_LABEL" description="COM_AUDIOARCHIVE_PAUSE_BEHAVIOR_DESC" default="">
+		<field name="player_global_bar" type="list" label="COM_AUDIOARCHIVE_GLOBAL_PLAYER" default=""><option value="">JGLOBAL_USE_GLOBAL</option><option value="1">JYES</option><option value="0">JNO</option></field>
+            <field name="player_show_seek" type="list" label="COM_AUDIOARCHIVE_SHOW_SEEK" default=""><option value="">JGLOBAL_USE_GLOBAL</option><option value="1">JYES</option><option value="0">JNO</option></field>
+            <field name="player_show_mute" type="list" label="COM_AUDIOARCHIVE_SHOW_MUTE" default=""><option value="">JGLOBAL_USE_GLOBAL</option><option value="1">JYES</option><option value="0">JNO</option></field>
+            <field name="player_show_speed" type="list" label="COM_AUDIOARCHIVE_SHOW_SPEED" default=""><option value="">JGLOBAL_USE_GLOBAL</option><option value="1">JYES</option><option value="0">JNO</option></field>
+            <field name="player_tight_spacing" type="list" label="COM_AUDIOARCHIVE_TIGHT_SPACING" default=""><option value="">JGLOBAL_USE_GLOBAL</option><option value="1">JYES</option><option value="0">JNO</option></field>
+            <field name="player_show_title" type="list" label="COM_AUDIOARCHIVE_SHOW_TITLE" default=""><option value="">JGLOBAL_USE_GLOBAL</option><option value="1">JYES</option><option value="0">JNO</option></field>
+            <field name="player_pause_behavior" type="list" label="COM_AUDIOARCHIVE_PAUSE_BEHAVIOR_LABEL" description="COM_AUDIOARCHIVE_PAUSE_BEHAVIOR_DESC" default="">
  <option value="">JGLOBAL_USE_GLOBAL</option>
  <option value="pause">COM_AUDIOARCHIVE_PAUSE_BEHAVIOR_PAUSE</option>
  <option value="stop">COM_AUDIOARCHIVE_PAUSE_BEHAVIOR_STOP</option>

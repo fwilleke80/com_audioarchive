@@ -48,6 +48,11 @@ class HtmlView extends BaseHtmlView
 		if (($menu->query['view'] ?? '') === 'myclips')
 		{
 			$this->params->set('player_pause_behavior', $menu->getParams()->get('player_pause_behavior', '') ?: $this->params->get('player_pause_behavior', 'pause'));
+			foreach (['player_global_bar', 'player_show_seek', 'player_show_mute', 'player_show_speed', 'player_show_title', 'player_tight_spacing'] as $key)
+			{
+				$value = $menu->getParams()->get($key, '');
+				if ((string) $value !== '') $this->params->set($key, $value);
+			}
 			$this->params->set('myclips_show_quota', $menu->getParams()->get('myclips_show_quota', 1));
 		}
 		$model = $this->getModel();

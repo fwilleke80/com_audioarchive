@@ -65,6 +65,9 @@ CREATE TABLE IF NOT EXISTS `#__audioarchive_clips` (
 CREATE TABLE IF NOT EXISTS `#__audioarchive_files` (
     `id` int unsigned NOT NULL AUTO_INCREMENT,
     `clip_id` int unsigned NOT NULL,
+    `preview_quality` tinyint NOT NULL DEFAULT -1,
+    `source_sha256` char(64) NOT NULL DEFAULT '',
+    `retire_mask` tinyint NOT NULL DEFAULT -1,
     `file_role` varchar(16) NOT NULL,
     `storage_key` varchar(512) NOT NULL,
     `file_extension` varchar(16) NOT NULL DEFAULT '',

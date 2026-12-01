@@ -286,6 +286,7 @@ class AudioUploadService
         $file = (object) [
             'clip_id' => $clipId,
             'file_role' => 'original',
+            'retire_mask' => Mp3PreviewService::retirementMask($this->params, (string) ($prepared['retention'] ?? 'inherit')),
             'storage_key' => (string) $stored['storage_key'],
             'file_extension' => (string) $prepared['extension'],
             'mime_type' => (string) ($metadata['mime_type'] ?? ''),
@@ -300,7 +301,7 @@ class AudioUploadService
             'processing_error' => '',
         ];
         $technicalMetadata = $this->technicalMetadataJson($metadata);
-        $previewStatus = $this->requiresCompatibilityPreview($metadata) ? 'unavailable' : 'not_required';
+        $previewStatus = self::requiresCompatibilityPreview($metadata) ? 'unavailable' : 'not_required';
         $originalFilename = (string) $prepared['original_filename'];
         $duration = (int) $file->duration_ms;
         $metadataStatus = 'available';
@@ -418,7 +419,7 @@ class AudioUploadService
         $hasFrequencyProfile = $this->hasAnalysis($clipId, 'frequency_profile');
         $previewStatus = $hasPreview
             ? 'stale'
-            : ($this->requiresCompatibilityPreview($metadata) ? 'unavailable' : 'not_required');
+            : (self::requiresCompatibilityPreview($metadata) ? 'unavailable' : 'not_required');
         $waveformStatus = $hasWaveform ? 'stale' : 'missing';
         $spectrogramStatus = $hasSpectrogram ? 'stale' : 'missing';
         $frequencyProfileStatus = $hasFrequencyProfile ? 'stale' : 'missing';
@@ -443,6 +444,9 @@ class AudioUploadService
         {
             $fileQuery = $this->database->getQuery(true)
                 ->update($this->database->quoteName('#__audioarchive_files'))
+                ->set('preview_quality = -1')
+                ->set("source_sha256 = ''")
+                ->set('retire_mask = ' . Mp3PreviewService::retirementMask($this->params, (string) ($prepared['retention'] ?? 'inherit')))
                 ->set($this->database->quoteName('storage_key') . ' = :storageKey')
                 ->set($this->database->quoteName('file_extension') . ' = :extension')
                 ->set($this->database->quoteName('mime_type') . ' = :mimeType')
@@ -532,6 +536,8 @@ class AudioUploadService
             }
         }
 
+        $current->preview_quality = -1;
+        $current->retire_mask = Mp3PreviewService::retirementMask($this->params, (string) ($prepared['retention'] ?? 'inherit'));
         $current->storage_key = $storageKey;
         $current->file_extension = $extension;
         $current->mime_type = $mimeType;
@@ -601,7 +607,7 @@ class AudioUploadService
         $contentChanged = !hash_equals((string) $file->checksum_sha256, $checksum);
         $previewStatus = $this->hasFileRole($clipId, 'preview')
             ? 'stale'
-            : ($this->requiresCompatibilityPreview($metadata) ? 'unavailable' : 'not_required');
+            : (self::requiresCompatibilityPreview($metadata) ? 'unavailable' : 'not_required');
         $waveformStatus = $this->hasAnalysis($clipId, 'waveform') ? 'stale' : 'missing';
         $spectrogramStatus = $this->hasAnalysis($clipId, 'spectrogram') ? 'stale' : 'missing';
         $frequencyProfileStatus = $this->hasAnalysis($clipId, 'frequency_profile') ? 'stale' : 'missing';
@@ -1016,6 +1022,18 @@ class AudioUploadService
         catch (\Throwable)
         {
         }
+        if ((int) $this->params->get('enable_mp3_preview', 0))
+        {
+            try
+            {
+                $jobs->queueAnalysis('preview', $clipId, [], -1);
+            }
+            catch (\Throwable $error)
+            {
+                // Storage has already committed. Retain the upload for a maintenance retry.
+                Factory::getApplication()->enqueueMessage(Text::sprintf('COM_AUDIOARCHIVE_MP3_QUEUE_FAILED', $error->getMessage()), 'warning');
+            }
+        }
     }
 
     /**
@@ -1262,7 +1280,8 @@ class AudioUploadService
             ->join('INNER', $this->database->quoteName('#__audioarchive_clips', 'c'), $this->database->quoteName('c.id') . ' = ' . $this->database->quoteName('f.clip_id'))
             ->join('LEFT', $this->database->quoteName('#__categories', 'cat'), $this->database->quoteName('cat.id') . ' = ' . $this->database->quoteName('c.catid'))
             ->where($this->database->quoteName('f.file_role') . ' = :role')
-            ->where($this->database->quoteName('f.checksum_sha256') . ' = :checksum')
+            ->where('(f.checksum_sha256 = :checksum OR f.source_sha256 = :sourceChecksum)')
+            ->bind(':sourceChecksum', $checksum, ParameterType::STRING)
             ->bind(':role', $role, ParameterType::STRING)
             ->bind(':checksum', $checksum, ParameterType::STRING);
 
@@ -1335,7 +1354,7 @@ class AudioUploadService
      *
      * @return bool True when direct browser compatibility is uncertain.
      */
-    private function requiresCompatibilityPreview(array $metadata): bool
+    public static function requiresCompatibilityPreview(array $metadata): bool
     {
         $codec = strtoupper((string) ($metadata['audio_codec'] ?? ''));
         $container = strtoupper((string) ($metadata['container_format'] ?? ''));

@@ -45,6 +45,13 @@ $descriptionLength = max(20, (int) $params->get('description_length', 160));
 $displayDate = (string) $params->get('display_date', 'uploaded');
 $widePlayer = $playerPresentation !== 'minimal';
 $componentParams = clone ComponentHelper::getParams('com_audioarchive');
+foreach (['player_global_bar', 'player_show_seek', 'player_show_mute', 'player_show_speed', 'player_show_title', 'player_tight_spacing'] as $key)
+{
+	if ((string) $params->get($key, '') !== '')
+	{
+		$componentParams->set($key, $params->get($key));
+	}
+}
 if (in_array((string) $params->get('player_pause_behavior', ''), ['pause', 'stop'], true))
 {
 	$componentParams->set('player_pause_behavior', $params->get('player_pause_behavior'));
@@ -97,6 +104,7 @@ if (in_array((string) $params->get('player_pause_behavior', ''), ['pause', 'stop
 							[
 								'audioId' => $audioId,
 								'clipId' => (int) $item->id,
+								'durationMs' => (int) ($item->duration_ms ?? 0),
 								'title' => (string) $item->title,
 								'streamUrl' => (string) $item->stream_url,
 								'waveformUrl' => (string) ($item->waveform_url ?? ''),
@@ -162,7 +170,7 @@ if (in_array((string) $params->get('player_pause_behavior', ''), ['pause', 'stop
 				<?php if ($showDetailLink || $itemShowDownload) : ?>
 					<div class="mod-audioarchive-actions">
 						<?php if ($showDetailLink) : ?><a data-audioarchive-detail-link href="<?php echo $item->detail_url; ?>"><?php echo Text::_('MOD_AUDIOARCHIVE_OPEN_CLIP'); ?></a><?php endif; ?>
-						<?php if ($itemShowDownload) : ?><?php echo LayoutHelper::render('interaction.download', ['clipId' => (int) $item->id, 'url' => (string) $item->download_url, 'label' => Text::_('MOD_AUDIOARCHIVE_DOWNLOAD')], null, ['component' => 'com_audioarchive', 'client' => 0]); ?><?php endif; ?>
+						<?php if ($itemShowDownload) : ?><?php echo LayoutHelper::render('interaction.download', ['clip' => $item, 'clipId' => (int) $item->id, 'url' => (string) $item->download_url, 'label' => Text::_('MOD_AUDIOARCHIVE_DOWNLOAD')], null, ['component' => 'com_audioarchive', 'client' => 0]); ?><?php endif; ?>
 					</div>
 				<?php endif; ?>
 			</article>

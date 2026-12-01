@@ -63,16 +63,18 @@ final class ArchiveExportService
 	 *
 	 * @param string $scope Metadata, analyses, or complete.
 	 * @param string $componentVersion Installed component version.
+	 * @param bool|null $includePreviews Include separate preview media, defaulting to complete exports.
 	 *
 	 * @return array{path:string,filename:string,manifest:array<string,mixed>}
 	 */
-	public function create(string $scope, string $componentVersion): array
+	public function create(string $scope, string $componentVersion, ?bool $includePreviews = null): array
 	{
 		if (!$this->user->authorise('audioarchive.manage.private', 'com_audioarchive'))
 		{
 			throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
 		}
 		$scope = strtolower(trim($scope));
+        $includePreviews ??= $scope === 'complete';
 
 		if (!in_array($scope, self::SCOPES, true))
 		{
@@ -160,7 +162,7 @@ final class ArchiveExportService
 			$this->addJson($zip, 'data/custom-field-values.json', $customFields['values'], $checksums);
 			$this->addJson($zip, 'data/custom-field-categories.json', $customFields['categories'], $checksums);
 
-			$fileRows = $this->loadFiles($clipUuidById, $scope, $zip, $storage, $checksums);
+			$fileRows = $this->loadFiles($clipUuidById, $scope, $includePreviews, $zip, $storage, $checksums);
 			$this->addJson($zip, 'data/files.json', $fileRows, $checksums);
 
 			$analysisRows = $this->loadAnalyses($clipUuidById, $scope, $zip, $storage, $checksums);
@@ -179,7 +181,7 @@ final class ArchiveExportService
 					'metadata' => true,
 					'analysis_files' => in_array($scope, ['analyses', 'complete'], true),
 					'original_files' => $scope === 'complete',
-					'preview_files' => $scope === 'complete',
+					'preview_files' => $includePreviews,
 					'configuration' => true,
 					'custom_fields' => true,
 					'ratings' => true,
@@ -657,11 +659,22 @@ final class ArchiveExportService
 		];
 	}
 
+    /** @brief Choose portable audio bytes while preserving the only primary copy in a complete backup. */
+    public static function includeAudioFile(string $scope, bool $includePreviews, array $row): bool
+    {
+        if ($row['file_role'] === 'original')
+        {
+            return $scope === 'complete' || ($includePreviews && (int) ($row['preview_quality'] ?? -1) >= 0);
+        }
+        return $includePreviews && $row['file_role'] === 'preview';
+    }
+
 	/**
 	 * @brief Load file rows and optionally add physical originals and previews.
 	 *
 	 * @param array<int, string> $clipUuidById Clip UUID by source ID.
 	 * @param string $scope Export scope.
+	 * @param bool $includePreviews Include separate preview media.
 	 * @param \ZipArchive $zip Destination archive.
 	 * @param ManagedStorageService $storage Managed storage service.
 	 * @param array<string, string> $checksums Checksum map.
@@ -671,6 +684,7 @@ final class ArchiveExportService
 	private function loadFiles(
 		array $clipUuidById,
 		string $scope,
+        bool $includePreviews,
 		\ZipArchive $zip,
 		ManagedStorageService $storage,
 		array &$checksums
@@ -696,7 +710,7 @@ final class ArchiveExportService
 			$archivePath = '';
 			$included = false;
 
-			if ($scope === 'complete' && in_array($role, ['original', 'preview'], true) && trim((string) $row['storage_key']) !== '')
+			if (self::includeAudioFile($scope, $includePreviews, $row) && trim((string) $row['storage_key']) !== '')
 			{
 				try
 				{

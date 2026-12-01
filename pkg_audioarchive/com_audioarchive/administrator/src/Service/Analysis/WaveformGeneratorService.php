@@ -182,7 +182,8 @@ final class WaveformGeneratorService implements AnalysisGeneratorInterface
 				(string) $stored['storage_key'],
 				'json-peaks-v1',
 				[
-					'point_count' => $actualPointCount,
+					'source_checksum' => $source->checksum_sha256,
+                    'point_count' => $actualPointCount,
 					'requested_point_count' => $pointCount,
 					'sample_rate' => self::SAMPLE_RATE,
 					'channel_mode' => 'mono',
@@ -227,6 +228,7 @@ final class WaveformGeneratorService implements AnalysisGeneratorInterface
 				$this->database->quoteName('a.uuid'),
 				$this->database->quoteName('a.duration_ms'),
 				$this->database->quoteName('f.storage_key'),
+                $this->database->quoteName('f.checksum_sha256'),
 			])
 			->from($this->database->quoteName('#__audioarchive_clips', 'a'))
 			->innerJoin(

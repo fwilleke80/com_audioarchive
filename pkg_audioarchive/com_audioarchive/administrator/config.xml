@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <config addruleprefix="Punga\Component\Audioarchive\Administrator\Rule">
+<inlinehelp button="show"/>
 <fieldset name="frontend_contribution" label="COM_AUDIOARCHIVE_FRONTEND_CONTRIBUTION">
 <field name="frontend_upload_enabled" type="radio" layout="joomla.form.field.radio.switcher" label="COM_AUDIOARCHIVE_FRONTEND_UPLOAD_ENABLED" default="1"><option value="0">JNO</option><option value="1">JYES</option></field>
 <field name="frontend_editing_enabled" type="radio" layout="joomla.form.field.radio.switcher" label="COM_AUDIOARCHIVE_FRONTEND_EDITING_ENABLED" default="1"><option value="0">JNO</option><option value="1">JYES</option></field>
@@ -317,7 +318,12 @@
         <field name="normalize_playback" type="radio" layout="joomla.form.field.radio.switcher" label="COM_AUDIOARCHIVE_NORMALIZE_PLAYBACK" description="COM_AUDIOARCHIVE_NORMALIZATION_HELP" default="0"><option value="0">JNO</option><option value="1">JYES</option></field>
 <field name="normalization_target_dbfs" validate="normalizationtarget" type="number" label="COM_AUDIOARCHIVE_NORMALIZATION_TARGET" description="COM_AUDIOARCHIVE_NORMALIZATION_HELP" default="-1.0" min="-60" max="0" step="0.1" filter="float" />
         </fieldset>
-        <fieldset name="player_style" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_STYLE_SECTION_LABEL">
+        <fieldset name="playback_colors" label="COM_AUDIOARCHIVE_SETTINGS_COLORS">
+            <field name="player_background_color" type="color" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_BACKGROUND_COLOR_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_BACKGROUND_COLOR_DESC" default="#f8f9fa" />
+            <field name="player_text_color" type="color" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_TEXT_COLOR_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_TEXT_COLOR_DESC" default="#212529" />
+            <field name="player_control_color" type="color" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_CONTROL_COLOR_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_CONTROL_COLOR_DESC" default="#0d6efd" />
+        </fieldset>
+        <fieldset name="playback_inline" label="COM_AUDIOARCHIVE_SETTINGS_INLINE">
             <field
                 name="default_embed_presentation"
                 type="list"
@@ -356,9 +362,6 @@
                 <option value="default">COM_AUDIOARCHIVE_PRESENTATION_DEFAULT</option>
                 <option value="featured">COM_AUDIOARCHIVE_PRESENTATION_FEATURED</option>
             </field>
-            <field name="player_background_color" type="color" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_BACKGROUND_COLOR_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_BACKGROUND_COLOR_DESC" default="#f8f9fa" />
-            <field name="player_text_color" type="color" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_TEXT_COLOR_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_TEXT_COLOR_DESC" default="#212529" />
-            <field name="player_control_color" type="color" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_CONTROL_COLOR_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_CONTROL_COLOR_DESC" default="#0d6efd" />
             <field name="player_waveform_unplayed_color" type="color" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_WAVEFORM_UNPLAYED_COLOR_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_WAVEFORM_UNPLAYED_COLOR_DESC" default="#6c757d" />
             <field name="player_waveform_played_color" type="color" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_WAVEFORM_PLAYED_COLOR_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_WAVEFORM_PLAYED_COLOR_DESC" default="#0d6efd" />
             <field name="player_border_radius" type="number" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_BORDER_RADIUS_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_BORDER_RADIUS_DESC" default="14" min="0" max="40" step="1" />
@@ -367,11 +370,22 @@
             <field name="player_default_button_size" type="number" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_DEFAULT_BUTTON_SIZE_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_BUTTON_SIZE_DESC" default="54" min="32" max="88" step="1" />
             <field name="player_featured_button_size" type="number" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_FEATURED_BUTTON_SIZE_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_BUTTON_SIZE_DESC" default="54" min="32" max="88" step="1" />
             <field name="player_featured_waveform_height" type="number" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_FEATURED_WAVEFORM_HEIGHT_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_FEATURED_WAVEFORM_HEIGHT_DESC" default="100" min="48" max="240" step="1" />
+            <field name="player_show_seek" type="list" label="COM_AUDIOARCHIVE_SHOW_SEEK" default=""><option value="">COM_AUDIOARCHIVE_PRESENTATION_DEFAULT</option><option value="1">JYES</option><option value="0">JNO</option></field>
+            <field name="player_show_mute" type="list" label="COM_AUDIOARCHIVE_SHOW_MUTE" default=""><option value="">COM_AUDIOARCHIVE_PRESENTATION_DEFAULT</option><option value="1">JYES</option><option value="0">JNO</option></field>
+            <field name="player_show_speed" type="list" label="COM_AUDIOARCHIVE_SHOW_SPEED" default=""><option value="">COM_AUDIOARCHIVE_PRESENTATION_DEFAULT</option><option value="1">JYES</option><option value="0">JNO</option></field>
+            <field name="player_tight_spacing" type="list" label="COM_AUDIOARCHIVE_TIGHT_SPACING" default=""><option value="">COM_AUDIOARCHIVE_PRESENTATION_DEFAULT</option><option value="1">JYES</option><option value="0">JNO</option></field>
+            <field name="player_show_title" type="list" label="COM_AUDIOARCHIVE_SHOW_TITLE" default=""><option value="">COM_AUDIOARCHIVE_PRESENTATION_DEFAULT</option><option value="1">JYES</option><option value="0">JNO</option></field>
             <field name="player_pause_behavior" type="list" label="COM_AUDIOARCHIVE_PAUSE_BEHAVIOR_LABEL" description="COM_AUDIOARCHIVE_PAUSE_BEHAVIOR_DESC" default="pause">
  <option value="pause">COM_AUDIOARCHIVE_PAUSE_BEHAVIOR_PAUSE</option>
  <option value="stop">COM_AUDIOARCHIVE_PAUSE_BEHAVIOR_STOP</option>
 </field>
-<field name="player_featured_varispeed" type="radio" layout="joomla.form.field.radio.switcher" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_FEATURED_VARISPEED_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_FEATURED_VARISPEED_DESC" default="0"><option value="0">JNO</option><option value="1">JYES</option></field>
+            <field name="player_featured_varispeed" type="radio" layout="joomla.form.field.radio.switcher" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_FEATURED_VARISPEED_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_FEATURED_VARISPEED_DESC" default="0"><option value="0">JNO</option><option value="1">JYES</option></field>
+        </fieldset>
+        <fieldset name="playback_bar" label="COM_AUDIOARCHIVE_SETTINGS_BAR">
+            <field name="player_clip_artwork" type="list" label="COM_AUDIOARCHIVE_COVER_PLAYER" default="0"><option value="0">JNO</option><option value="1">JYES</option></field>
+            <field name="player_global_bar" type="list" label="COM_AUDIOARCHIVE_GLOBAL_PLAYER" default="1"><option value="">COM_AUDIOARCHIVE_PRESENTATION_DEFAULT</option><option value="1">JYES</option><option value="0">JNO</option></field>
+            <field name="bar_volume" type="radio" layout="joomla.form.field.radio.switcher" label="COM_AUDIOARCHIVE_BAR_VOLUME" description="COM_AUDIOARCHIVE_BAR_VOLUME_HELP" default="0"><option value="0">JNO</option><option value="1">JYES</option></field>
+            <field name="bar_rewind" type="radio" layout="joomla.form.field.radio.switcher" label="COM_AUDIOARCHIVE_BAR_REWIND" description="COM_AUDIOARCHIVE_BAR_REWIND_HELP" default="0"><option value="0">JNO</option><option value="1">JYES</option></field>
         </fieldset>
 
 		<fieldset name="frequency_profile_style" label="COM_AUDIOARCHIVE_CONFIG_FREQUENCY_PROFILE_STYLE_SECTION_LABEL">
@@ -382,6 +396,7 @@
 		</fieldset>
 
         <fieldset name="downloads" label="COM_AUDIOARCHIVE_CONFIG_DOWNLOADS_SECTION_LABEL">
+
             <field name="allow_original_downloads" type="radio" layout="joomla.form.field.radio.switcher" label="COM_AUDIOARCHIVE_CONFIG_ALLOW_DOWNLOADS_LABEL" description="COM_AUDIOARCHIVE_CONFIG_ALLOW_DOWNLOADS_DESC" default="1"><option value="0">JNO</option><option value="1">JYES</option></field>
             <field name="download_mode" type="list" label="COM_AUDIOARCHIVE_DOWNLOAD_MODE" description="COM_AUDIOARCHIVE_DOWNLOAD_MODE_DESC" default="direct" validate="options" showon="allow_original_downloads:1">
                 <option value="direct">COM_AUDIOARCHIVE_DOWNLOAD_MODE_DIRECT</option>
@@ -445,6 +460,20 @@
     </fieldset>
 
     <fieldset name="processing" label="COM_AUDIOARCHIVE_CONFIG_PROCESSING_LABEL">
+        <fieldset name="mp3_preview" label="COM_AUDIOARCHIVE_MP3_TITLE">
+            <field name="enable_mp3_preview" type="radio" layout="joomla.form.field.radio.switcher" label="COM_AUDIOARCHIVE_MP3_ENABLE" default="0"><option value="0">JNO</option><option value="1">JYES</option></field>
+            <field name="mp3_mode" type="list" label="COM_AUDIOARCHIVE_ENC_MODE" default="vbr" showon="enable_mp3_preview:1"><option value="vbr">VBR</option><option value="cbr">CBR</option><option value="abr">ABR</option></field>
+            <field name="mp3_quality" type="list" label="COM_AUDIOARCHIVE_ENC_QUALITY" default="2" showon="enable_mp3_preview:1[AND]mp3_mode:vbr"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option></field>
+            <field name="mp3_bitrate" type="list" label="COM_AUDIOARCHIVE_ENC_BITRATE" default="192" showon="enable_mp3_preview:1[AND]mp3_mode:cbr,abr"><option value="8">8</option><option value="16">16</option><option value="24">24</option><option value="32">32</option><option value="40">40</option><option value="48">48</option><option value="56">56</option><option value="64">64</option><option value="80">80</option><option value="96">96</option><option value="112">112</option><option value="128">128</option><option value="160">160</option><option value="192">192</option><option value="224">224</option><option value="256">256</option><option value="320">320</option></field>
+            <field name="mp3_effort" type="list" default="" label="COM_AUDIOARCHIVE_ENC_EFFORT" showon="enable_mp3_preview:1"><option value="">COM_AUDIOARCHIVE_AUTO</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option></field>
+            <field name="mp3_rate" type="list" label="COM_AUDIOARCHIVE_ENC_RATE" default="0" showon="enable_mp3_preview:1"><option value="0">COM_AUDIOARCHIVE_AUTO</option><option value="8000">8000</option><option value="11025">11025</option><option value="12000">12000</option><option value="16000">16000</option><option value="22050">22050</option><option value="24000">24000</option><option value="32000">32000</option><option value="44100">44100</option><option value="48000">48000</option></field>
+            <field name="mp3_channels" type="list" label="COM_AUDIOARCHIVE_ENC_CHANNELS" default="0" showon="enable_mp3_preview:1"><option value="0">COM_AUDIOARCHIVE_AUTO</option><option value="1">Mono</option><option value="2">Stereo</option></field>
+            <field name="mp3_joint" type="list" label="COM_AUDIOARCHIVE_ENC_JOINT" default="" showon="enable_mp3_preview:1"><option value="">COM_AUDIOARCHIVE_AUTO</option><option value="1">JYES</option><option value="0">JNO</option></field>
+            <field name="mp3_highpass" type="number" min="0" max="24000" default="0" label="COM_AUDIOARCHIVE_ENC_HIGHPASS" showon="enable_mp3_preview:1" />
+            <field name="mp3_lowpass" type="number" min="0" max="24000" default="0" label="COM_AUDIOARCHIVE_ENC_LOWPASS" showon="enable_mp3_preview:1" />
+            <field name="download_asset" type="Downloadasset" addfieldprefix="Punga\Component\Audioarchive\Administrator\Field" label="COM_AUDIOARCHIVE_MP3_DOWNLOAD" default="original" showon="enable_mp3_preview:1"><option value="original">COM_AUDIOARCHIVE_MP3_ORIGINAL</option><option value="prefer_preview">COM_AUDIOARCHIVE_PREFER_MP3</option><option value="preview">COM_AUDIOARCHIVE_ONLY_MP3</option></field>
+            <field name="keep_upload" type="radio" layout="joomla.form.field.radio.switcher" label="COM_AUDIOARCHIVE_MP3_KEEP" default="1" showon="enable_mp3_preview:1"><option value="0">JNO</option><option value="1">JYES</option></field>
+        </fieldset>
         <fieldset name="clip_analysis" label="COM_AUDIOARCHIVE_CONFIG_CLIP_ANALYSIS_SECTION_LABEL">
             <field name="enable_waveform_generation" type="radio" layout="joomla.form.field.radio.switcher" label="COM_AUDIOARCHIVE_CONFIG_ENABLE_WAVEFORMS_LABEL" description="COM_AUDIOARCHIVE_CONFIG_ENABLE_WAVEFORMS_DESC" default="1">
                 <option value="0">JNO</option>

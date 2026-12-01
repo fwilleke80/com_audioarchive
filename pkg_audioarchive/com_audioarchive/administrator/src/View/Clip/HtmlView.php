@@ -22,6 +22,7 @@ class HtmlView extends BaseHtmlView
     protected $item;
     protected $state;
     protected $originalFile;
+    protected ?object $previewFile = null;
     protected bool $canManageFiles = false;
     protected bool $canProcess = false;
     protected string $playbackUrl = '';
@@ -56,6 +57,10 @@ class HtmlView extends BaseHtmlView
             && (int) ($this->originalFile->is_available ?? 0) === 1
         )
         {
+            $this->previewFile = (int) $this->originalFile->preview_quality >= 0 ? $this->originalFile
+                : (new \Punga\Component\Audioarchive\Administrator\Service\Mp3PreviewService(
+                    Factory::getContainer()->get(DatabaseInterface::class), \Joomla\CMS\Component\ComponentHelper::getParams('com_audioarchive')
+                ))->preview((int) $this->item->id);
             $this->playbackUrl = Route::_(
                 'index.php?option=com_audioarchive&task=media.play&id=' . (int) $this->item->id
                 . '&' . Session::getFormToken() . '=1',

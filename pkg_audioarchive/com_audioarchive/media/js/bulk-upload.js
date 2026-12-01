@@ -386,6 +386,7 @@
             tags,
             access: document.getElementById('jform_access')?.value || '1',
             state: document.getElementById('jform_state')?.value || '0',
+            retention: document.getElementById('audio-retention')?.value || 'inherit',
             recordedAt: document.getElementById('jform_recorded_at')?.value || '',
         };
     };
@@ -400,6 +401,7 @@
     {
         const data = new FormData();
 		data.append('quota_override_confirm', document.querySelector('input[name="quota_override_confirm"]')?.checked ? '1' : '0');
+        data.append('audio_retention', batchMetadata.retention);
         data.append('jform[catid]', batchMetadata.catid);
         data.append('jform[access]', batchMetadata.access);
         data.append('jform[state]', batchMetadata.state);

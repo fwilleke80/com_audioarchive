@@ -172,7 +172,8 @@ namespace
 			$db->pdo->exec("INSERT INTO t_contentitem_tag_map VALUES($id,'$type',$tag)");
 		}
 	}
-	$db->pdo->exec("UPDATE t_audioarchive_clips SET visibility_mode='private' WHERE id=5; UPDATE t_audioarchive_clips SET state=0 WHERE id=6; UPDATE t_audioarchive_clips SET access=2 WHERE id=7;");
+	$db->pdo->exec("ALTER TABLE t_audioarchive_clips ADD COLUMN preview_status TEXT DEFAULT 'not_required'; ALTER TABLE t_audioarchive_files ADD COLUMN preview_quality INTEGER DEFAULT -1;");
+    $db->pdo->exec("UPDATE t_audioarchive_clips SET visibility_mode='private' WHERE id=5; UPDATE t_audioarchive_clips SET state=0 WHERE id=6; UPDATE t_audioarchive_clips SET access=2 WHERE id=7;");
 	$method = new ReflectionMethod(\Punga\Component\Audioarchive\Site\Service\ClipSelectionService::class, 'getEligibleQuery');
 	$checks = 0;
 	foreach ([['all',[1,2],[3,4]],['any',[1,2],[1,2,3,4]],['all',range(1,7),[4]],['any',range(1,7),[1,2,3,4]],['all',[1,99],[]],['any',[99],[]],['all',[1,1,2],[3,4]]] as [$mode,$tags,$expected])

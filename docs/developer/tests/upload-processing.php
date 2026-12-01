@@ -41,6 +41,7 @@ namespace Punga\Component\Audioarchive\Administrator\Service\Analysis
 namespace
 {
 	require __DIR__ . '/module-tags.php';
+    require __DIR__ . '/../../../pkg_audioarchive/com_audioarchive/administrator/src/Service/Mp3PreviewService.php';
 	require __DIR__ . '/../../../pkg_audioarchive/com_audioarchive/administrator/src/Service/Analysis/AnalysisJobService.php';
 	require __DIR__ . '/../../../pkg_audioarchive/com_audioarchive/site/src/Service/UploadAnalysisService.php';
 	require __DIR__ . '/../../../pkg_audioarchive/com_audioarchive/site/src/Service/ProcessingStatusService.php';

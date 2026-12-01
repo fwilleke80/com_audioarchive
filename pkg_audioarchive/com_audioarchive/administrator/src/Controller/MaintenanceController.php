@@ -182,11 +182,66 @@ class MaintenanceController extends BaseController
         $application->close();
     }
 
+    /** @brief Schedule confirmed archive-wide file cleanup using the per-clip processing queue. */
+    public function queueFileCleanup(): void
+    {
+        Session::checkToken('post') or jexit(Text::_('JINVALID_TOKEN'));
+        $this->assertArchivePermission();
+        $this->assertProcessPermission();
+        $app = Factory::getApplication();
+        $batch = $app->getInput()->post->get('batch', [], 'array');
+        $action = (string) ($batch['file_action'] ?? '');
+        if (empty($batch['confirm_files']) || !in_array($action, ['remove_original', 'remove_preview'], true))
+        {
+            $app->enqueueMessage(Text::_('COM_AUDIOARCHIVE_FILES_CONFIRM'), 'warning');
+        }
+        else
+        {
+            $db = Factory::getContainer()->get(DatabaseInterface::class);
+            $jobs = new \Punga\Component\Audioarchive\Administrator\Service\Analysis\AnalysisJobService($db, ComponentHelper::getParams('com_audioarchive'), $app->getIdentity());
+            $app->enqueueMessage(Text::sprintf('COM_AUDIOARCHIVE_FILES_QUEUED', $jobs->queueFileActions($action, null)));
+        }
+        $this->setRedirect(Route::_('index.php?option=com_audioarchive&view=maintenance', false));
+    }
+
     /**
-     * @brief Queue waveform jobs for one maintenance status group.
+     * @brief Queue playback previews for the selected maintenance scope.
      *
      * @return void
      */
+    public function queuePreviews(): void
+    {
+        Session::checkToken() or jexit(Text::_('JINVALID_TOKEN'));
+        $this->assertProcessPermission();
+        $application = Factory::getApplication();
+        $mode = $application->getInput()->post->getCmd('preview_mode', '');
+        $model = $this->getModel('Maintenance');
+
+        if (!$model instanceof MaintenanceModel)
+        {
+            throw new \RuntimeException(Text::_('COM_AUDIOARCHIVE_MAINTENANCE_ERROR_MODEL'), 500);
+        }
+
+        try
+        {
+            $queued = $model->queuePreviews($mode);
+            $application->enqueueMessage(
+                Text::sprintf('COM_AUDIOARCHIVE_MP3_QUEUE_COMPLETE', $queued),
+                $queued > 0 ? 'success' : 'info'
+            );
+        }
+        catch (\Throwable $exception)
+        {
+            $application->enqueueMessage(
+                Text::sprintf('COM_AUDIOARCHIVE_MP3_QUEUE_FAILED', $exception->getMessage()),
+                'error'
+            );
+        }
+
+        $this->setRedirect($this->maintenanceUrl());
+    }
+
+    /** @brief Queue waveform jobs. */
     public function queueWaveforms(): void
     {
         Session::checkToken() or jexit(Text::_('JINVALID_TOKEN'));
@@ -484,7 +539,14 @@ class MaintenanceController extends BaseController
                 @set_time_limit(0);
             }
 
-            $export = $service->create($scope, $this->getInstalledComponentVersion());
+            $selection = $application->getInput()->post->getCmd('archive_previews', 'default');
+            $includePreviews = match ($selection)
+            {
+                'include' => true,
+                'exclude' => false,
+                default => null,
+            };
+            $export = $service->create($scope, $this->getInstalledComponentVersion(), $includePreviews);
             $path = (string) $export['path'];
             $filename = (string) $export['filename'];
             clearstatcache(true, $path);

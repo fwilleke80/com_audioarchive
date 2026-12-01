@@ -30,3 +30,5 @@ A successful replacement preserves the clip ID, public URL, metadata, category, 
 The old original can be removed or retained for later cleanup. Retained files appear as unreferenced candidates in [Integrity and maintenance](maintenance.md).
 
 Punga Audio Archive does not transcode originals. Conversion is performed externally before placing replacement files in the inbox.
+
+The original retention selector applies to both import and replacement jobs. It controls the new managed archive copy. The inbox cleanup option controls the incoming file separately.

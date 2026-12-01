@@ -37,6 +37,32 @@ class StreamController extends BaseController
 		return $this->downloadContext() === 'embed' ? new User() : Factory::getApplication()->getIdentity();
 	}
 
+	/** @brief Deliver clip artwork only when enabled and the viewer can access the clip. */
+	public function cover(): void
+	{
+		$app = Factory::getApplication();
+		$params = ComponentHelper::getParams('com_audioarchive');
+		$db = Factory::getContainer()->get(DatabaseInterface::class);
+		$id = $app->getInput()->getInt('id');
+		$media = new PublicMediaService($db, $params, $app->getIdentity());
+		if ($this->downloadContext() !== 'site' || !(int) $params->get('player_clip_artwork', 0) || !$media->getPublicClip($id, false))
+		{
+			$this->sendError(404, Text::_('JERROR_LAYOUT_PAGE_NOT_FOUND'));
+		}
+		$row = $db->setQuery("SELECT mime_type, image_data FROM #__audioarchive_covers WHERE entity_type='clip' AND entity_id=" . $id)->loadObject();
+		$image = $row ? base64_decode($row->image_data, true) : false;
+		if (!$image || !in_array($row->mime_type, ['image/jpeg', 'image/png', 'image/webp'], true))
+		{
+			$this->sendError(404, Text::_('JERROR_LAYOUT_PAGE_NOT_FOUND'));
+		}
+		$this->clearOutputBuffers();
+		header('Content-Type: ' . $row->mime_type);
+		header('Cache-Control: private, no-store');
+		header('X-Content-Type-Options: nosniff');
+		echo $image;
+		$app->close();
+	}
+
 	/** @brief Issue a download URL only after an explicit signed POST and current access checks. */
 	public function downloadTicket(): void
 	{
@@ -71,7 +97,7 @@ class StreamController extends BaseController
 		}
 		try
 		{
-			$path = $media->resolveOriginalPath($clip);
+			$path = $media->deliveryPath($clip, true);
 		}
 		catch (\Throwable)
 		{
@@ -262,11 +288,15 @@ class StreamController extends BaseController
 
 		try
 		{
-			$path = $service->resolveOriginalPath($clip);
-		}
-		catch (\Throwable)
-		{
-			$this->sendError(404, Text::_('COM_AUDIOARCHIVE_STREAM_NOT_FOUND'));
+			$path = $service->deliveryPath($clip, $download);
+        }
+        catch (\Throwable $error)
+        {
+            if ($error->getCode() === 409)
+            {
+                $this->sendError(409, Text::_('COM_AUDIOARCHIVE_MP3_WAIT'));
+            }
+            $this->sendError(404, Text::_('COM_AUDIOARCHIVE_STREAM_NOT_FOUND'));
 		}
 
 		$this->sendFile($path, $clip, $download, $method === 'HEAD');

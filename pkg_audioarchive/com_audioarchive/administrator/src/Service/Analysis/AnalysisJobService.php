@@ -3,6 +3,8 @@
 namespace Punga\Component\Audioarchive\Administrator\Service\Analysis;
 
 use Joomla\CMS\Factory;
+use Punga\Component\Audioarchive\Administrator\Service\Mp3PreviewService;
+use Punga\Component\Audioarchive\Administrator\Service\ClipAccessService;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\User\User;
 use Joomla\Database\DatabaseInterface;
@@ -115,6 +117,45 @@ final class AnalysisJobService
 		return $this->queue($analysisType, $clipId, $options, $priority);
 	}
 
+	/** @brief Queue file operations against retained uploads. Capture the source identity for deferred removal. */
+	public function queueFileActions(string $action, ?array $ids): int
+	{
+		if (!in_array($action, ['preview', 'remove_original', 'remove_preview'], true) || !(int) $this->params->get('enable_mp3_preview', 0))
+		{
+			return 0;
+		}
+		$sql = "SELECT a.id, a.created_by, a.visibility_mode, f.storage_key, f.checksum_sha256, p.storage_key AS preview_key
+			FROM #__audioarchive_files f JOIN #__audioarchive_clips a ON a.id=f.clip_id
+			LEFT JOIN #__audioarchive_files p ON p.clip_id=a.id AND p.file_role='preview' AND p.preview_quality >= 0
+			AND p.is_available=1 AND p.source_sha256=f.checksum_sha256
+			WHERE f.file_role='original' AND f.is_available=1 AND f.preview_quality < 0";
+		if ($ids !== null)
+		{
+			if (!$ids) return 0;
+			$sql .= ' AND a.id IN (' . implode(',', array_map('intval', $ids)) . ')';
+		}
+		if ($action !== 'preview')
+		{
+			$sql .= ' AND p.id IS NOT NULL';
+		}
+		if ($action === 'remove_preview')
+		{
+			if ($this->params->get('download_asset') === 'preview') return 0;
+			$sql .= ' AND f.retire_mask < 0';
+		}
+		$count = 0;
+		$access = new ClipAccessService($this->database, $this->user);
+		foreach ($this->database->setQuery($sql)->loadObjectList() as $source)
+		{
+			if ($access->canEdit($source))
+			{
+				$options = ['source_key' => $source->storage_key, 'source_hash' => $source->checksum_sha256, 'preview_key' => $source->preview_key];
+				$count += (int) $this->queue($action, (int) $source->id, $options);
+			}
+		}
+		return $count;
+	}
+
 	/**
 	 * @brief Queue analyses for all clips whose denormalised status matches.
 	 *
@@ -127,7 +168,7 @@ final class AnalysisJobService
 	{
 		$analysisType = strtolower(trim($analysisType));
 
-		if (!in_array($analysisType, ['waveform', 'spectrogram', 'frequency_profile'], true))
+		if (!in_array($analysisType, ['waveform', 'spectrogram', 'frequency_profile', 'preview'], true))
 		{
 			throw new \InvalidArgumentException(Text::_('COM_AUDIOARCHIVE_ANALYSIS_ERROR_UNSUPPORTED_BULK_TYPE'));
 		}
@@ -141,6 +182,7 @@ final class AnalysisJobService
 
 		$statusField = match ($analysisType)
 		{
+			'preview' => 'preview_status',
 			'waveform' => 'waveform_status',
 			'spectrogram' => 'spectrogram_status',
 			'frequency_profile' => 'frequency_profile_status',
@@ -154,9 +196,19 @@ final class AnalysisJobService
 				. ' AND ' . $this->database->quoteName('f.file_role') . ' = ' . $this->database->quote('original')
 				. ' AND ' . $this->database->quoteName('f.is_available') . ' = 1'
 			)
-			->whereIn($this->database->quoteName('a.' . $statusField), $statuses, ParameterType::STRING)
 			->order($this->database->quoteName('a.id') . ' ASC');
-		$clipIds = array_map('intval', $this->database->setQuery($query)->loadColumn() ?: []);
+		if ($analysisType === 'preview')
+        {
+            $query->where('f.preview_quality < 0')
+                ->where("(a.preview_status <> 'available' OR NOT EXISTS (SELECT 1 FROM #__audioarchive_files AS p
+                    WHERE p.clip_id = a.id AND p.file_role = 'preview' AND p.is_available = 1
+                    AND p.preview_quality >= 0 AND p.source_sha256 = f.checksum_sha256))");
+        }
+        else
+        {
+            $query->whereIn($this->database->quoteName('a.' . $statusField), $statuses, ParameterType::STRING);
+        }
+        $clipIds = array_map('intval', $this->database->setQuery($query)->loadColumn() ?: []);
 		$queued = 0;
 
 		foreach ($clipIds as $clipId)
@@ -184,7 +236,7 @@ final class AnalysisJobService
 	{
 		$analysisType = strtolower(trim($analysisType));
 
-		if (!in_array($analysisType, ['waveform', 'spectrogram', 'frequency_profile'], true))
+		if (!in_array($analysisType, ['waveform', 'spectrogram', 'frequency_profile', 'preview'], true))
 		{
 			throw new \InvalidArgumentException(Text::_('COM_AUDIOARCHIVE_ANALYSIS_ERROR_UNSUPPORTED_BULK_TYPE'));
 		}
@@ -199,7 +251,11 @@ final class AnalysisJobService
 					. ' AND ' . $this->database->quoteName('f.is_available') . ' = 1'
 			)
 			->order($this->database->quoteName('a.id') . ' ASC');
-		$clipIds = array_map('intval', $this->database->setQuery($query)->loadColumn() ?: []);
+		if ($analysisType === 'preview')
+        {
+            $query->where('f.preview_quality < 0');
+        }
+        $clipIds = array_map('intval', $this->database->setQuery($query)->loadColumn() ?: []);
 		$queued = 0;
 
 		foreach ($clipIds as $clipId)
@@ -353,7 +409,7 @@ final class AnalysisJobService
 	{
 		$analysisType = strtolower(trim($analysisType));
 
-		if (!in_array($analysisType, ['waveform', 'spectrogram', 'frequency_profile'], true))
+		if (!in_array($analysisType, ['waveform', 'spectrogram', 'frequency_profile', 'preview'], true))
 		{
 			throw new \InvalidArgumentException(Text::_('COM_AUDIOARCHIVE_ANALYSIS_ERROR_UNSUPPORTED_BULK_TYPE'));
 		}
@@ -473,11 +529,32 @@ final class AnalysisJobService
 
 		try
 		{
-			$result = (new AnalysisManagerService($this->database, $this->params, $this->user))
+			$previews = new Mp3PreviewService($this->database, $this->params);
+            if ($analysisType === 'remove_original' || $analysisType === 'remove_preview')
+            {
+                $sourceKey = (string) ($options['source_key'] ?? '');
+                $done = $analysisType === 'remove_original'
+                    ? $previews->retireIfReady((int) $job->clip_id, $sourceKey, (string) ($options['source_hash'] ?? ''))
+                    : $previews->removeDuplicate((int) $job->clip_id, $sourceKey, (string) ($options['preview_key'] ?? ''));
+                if (!$done)
+                {
+                    throw new \RuntimeException(Text::_('COM_AUDIOARCHIVE_FILES_SKIPPED'));
+                }
+            }
+            elseif ($analysisType === 'preview')
+            {
+                $previews->generate((int) $job->clip_id);
+            }
+            else
+            {
+                $result = (new AnalysisManagerService($this->database, $this->params, $this->user))
 				->generate($analysisType, (int) $job->clip_id, $options);
+            }
 			$success = true;
 			$message = match ($analysisType)
 			{
+				'remove_original', 'remove_preview' => Text::_('COM_AUDIOARCHIVE_FILES_REMOVED'),
+                'preview' => Text::_('COM_AUDIOARCHIVE_MP3_READY'),
 				'waveform' => Text::sprintf(
 					'COM_AUDIOARCHIVE_WAVEFORM_JOB_SUCCESS',
 					(int) ($result->parameters['point_count'] ?? 0)
@@ -493,7 +570,16 @@ final class AnalysisJobService
 				),
 				default => Text::sprintf('COM_AUDIOARCHIVE_ANALYSIS_JOB_SUCCESS', $analysisType),
 			};
-			$this->finishJob((int) $job->id, 'completed', '');
+			try
+            {
+                $previews->retireIfReady((int) $job->clip_id);
+            }
+            catch (\Throwable $retirementError)
+            {
+                $success = false;
+                $message = $retirementError->getMessage();
+            }
+            $this->finishJob((int) $job->id, $success ? 'completed' : 'failed', $success ? '' : $message);
 		}
 		catch (\Throwable $exception)
 		{
@@ -503,7 +589,7 @@ final class AnalysisJobService
 			{
 				try
 				{
-					$this->repository->markFailed((int) $job->clip_id, $analysisType, $message, $options);
+					$this->markJobFailed((int) $job->clip_id, $analysisType, $message, $options);
 				}
 				catch (\Throwable)
 				{
@@ -543,7 +629,8 @@ final class AnalysisJobService
 		}
 
 		if (
-			($analysisType === 'waveform' && (int) $this->params->get('enable_waveform_generation', 1) !== 1)
+			($analysisType === 'preview' && !(int) $this->params->get('enable_mp3_preview', 0))
+            || ($analysisType === 'waveform' && (int) $this->params->get('enable_waveform_generation', 1) !== 1)
 			|| ($analysisType === 'spectrogram' && (int) $this->params->get('enable_spectrogram_generation', 1) !== 1)
 			|| ($analysisType === 'frequency_profile' && (int) $this->params->get('enable_frequency_profile_generation', 1) !== 1)
 		)
@@ -588,17 +675,24 @@ final class AnalysisJobService
 			'locked_by' => '',
 			'locked_until' => null,
 		];
-		$this->database->transactionStart();
+		$this->database->transactionStart(true);
 
 		try
 		{
 			$this->database->insertObject('#__audioarchive_jobs', $row, 'id');
-			$this->repository->markPending($clipId, $analysisType, $options);
-			$this->database->transactionCommit();
+			if ($analysisType === 'preview')
+            {
+                $this->database->setQuery("UPDATE #__audioarchive_clips SET preview_status='pending' WHERE preview_status <> 'available' AND id=" . $clipId)->execute();
+            }
+            elseif (!in_array($analysisType, ['remove_original', 'remove_preview'], true))
+            {
+                $this->repository->markPending($clipId, $analysisType, $options);
+            }
+			$this->database->transactionCommit(true);
 		}
 		catch (\Throwable $exception)
 		{
-			$this->database->transactionRollback();
+			$this->database->transactionRollback(true);
 			throw $exception;
 		}
 
@@ -661,7 +755,7 @@ final class AnalysisJobService
 
 			if ($analysisType !== '' && (int) ($exhaustedJob->clip_id ?? 0) > 0)
 			{
-				$this->repository->markFailed(
+				$this->markJobFailed(
 					(int) $exhaustedJob->clip_id,
 					$analysisType,
 					$failureMessage
@@ -777,6 +871,18 @@ final class AnalysisJobService
 			throw $exception;
 		}
 	}
+
+    /** @brief Update the catalogue state for a failed render or analysis job. */
+    private function markJobFailed(int $clipId, string $type, string $message, array $options = []): void
+    {
+        if (in_array($type, ['remove_original', 'remove_preview'], true)) return;
+        if ($type === 'preview')
+        {
+            $this->database->setQuery("UPDATE #__audioarchive_clips SET preview_status='failed' WHERE preview_status <> 'available' AND id=" . $clipId)->execute();
+            return;
+        }
+        $this->repository->markFailed($clipId, $type, $message, $options);
+    }
 
 	/**
 	 * @brief Mark one claimed job finished.

@@ -1,4 +1,4 @@
-import {playbackFor, playNormalized, updateNormalization, validGain} from './normalization.js?v=0.13.2.7';
+import {playbackFor, playNormalized, updateNormalization, validGain} from './page-playback.js?v=0.19.2';
 /**
  * @brief Manage all shared Punga Audio Archive player presentations and legacy play buttons.
  */
@@ -141,7 +141,7 @@ const initialiseAudioArchivePlayers = () =>
 		const normalLabel = range.dataset.normalLabel || 'Normal';
 		const octaveLabel = range.dataset.octaveLabel || 'oct';
 
-		const apply = (requestedOctaves) =>
+		const apply = (requestedOctaves, write = true) =>
 		{
 			let octaves = Math.max(-2, Math.min(2, requestedOctaves));
 
@@ -153,7 +153,7 @@ const initialiseAudioArchivePlayers = () =>
 			const rate = 2 ** octaves;
 			range.value = octaves.toFixed(3);
 			configureVarispeedPitch(audio);
-			audio.playbackRate = rate;
+			if (write) audio.playbackRate = rate;
 
 			if (octaves === 0)
 			{
@@ -176,7 +176,8 @@ const initialiseAudioArchivePlayers = () =>
 		});
 
 		reset.addEventListener('click', () => apply(0));
-		apply(initialOctaves);
+		audio.addEventListener('ratechange', () => apply(Math.log2(audio.playbackRate), false));
+		apply(audio.isSelected ? Math.log2(audio.playbackRate) : initialOctaves, !audio.isSelected);
 	};
 
 	const getClipDetailUrlState = () =>
@@ -213,7 +214,7 @@ const initialiseAudioArchivePlayers = () =>
 			audio.currentTime = Math.min(start, maximum);
 		};
 
-		if (audio.readyState >= 1)
+		if (audio.dataset.stream || audio.readyState >= 1)
 		{
 			apply();
 		}
@@ -291,7 +292,7 @@ const initialiseAudioArchivePlayers = () =>
 				const waveform = player.querySelector('[data-audioarchive-player-waveform]');
 				const state = waveform instanceof HTMLElement ? waveformStates.get(waveform) : null;
 
-				if (!(audio instanceof HTMLAudioElement) || !state)
+				if (!audio || !state)
 				{
 					return;
 				}
@@ -1154,6 +1155,7 @@ const initialiseAudioArchivePlayers = () =>
 
 	const stopActive = (exceptAudio = null) =>
 	{
+		if (exceptAudio?.hasAttribute('data-audioarchive-custom-audio') && activeAudio?.hasAttribute('data-audioarchive-custom-audio')) return;
 		if (activeAudio && activeAudio !== exceptAudio)
 		{
 			activeAudio.pause();
@@ -1175,7 +1177,7 @@ const initialiseAudioArchivePlayers = () =>
 				setCustomPlayerState(activeCustomPlayer, false);
 				stopProgressAnimation(activeCustomPlayer);
 
-				if (customAudio instanceof HTMLAudioElement)
+				if (customAudio)
 				{
 					updateCustomPlayerProgress(activeCustomPlayer, customAudio);
 				}
@@ -1284,17 +1286,15 @@ const initialiseAudioArchivePlayers = () =>
 		const seek = player.querySelector('[data-audioarchive-custom-seek]');
 		const mute = player.querySelector('[data-audioarchive-custom-mute]');
 
-		if (!(audio instanceof HTMLAudioElement) || !(ui instanceof HTMLElement) || !(toggle instanceof HTMLButtonElement))
+		if (!audio || !(ui instanceof HTMLElement) || !(toggle instanceof HTMLButtonElement))
 		{
 			player.classList.add('has-error');
 			return;
 		}
 
-		audio.controls = false;
-		audio.hidden = true;
 		ui.hidden = false;
 		player.classList.add('is-enhanced');
-		toggle.disabled = !audio.getAttribute('src') && audio.querySelector('source[src]') === null;
+		toggle.disabled = !audio.dataset.stream;
 		const getTitle = () => audio.dataset.clipTitle || '';
 		const getClipId = () => audio.dataset.clipId || '';
 		updateCustomPlayerProgress(player, audio);
@@ -1303,8 +1303,14 @@ const initialiseAudioArchivePlayers = () =>
 		initialisePlayerSpectrogram(player, audio);
 		initialisePlayerFrequencyProfile(player);
 		initialiseAnalysisSwitcher(player);
-		initialisePlayerVarispeed(player, audio, clipDetailUrlState.pitch ?? 0);
-		applyInitialStartTime(audio, clipDetailUrlState.start);
+		const detail = player.closest('.com-audioarchive-detail-player');
+		initialisePlayerVarispeed(player, audio, detail ? clipDetailUrlState.pitch ?? 0 : 0);
+		if (detail) applyInitialStartTime(audio, clipDetailUrlState.start);
+		if (!audio.paused)
+		{
+			setCustomPlayerState(player, true);
+			startProgressAnimation(player, audio);
+		}
 
 		// @brief Rewind without changing the current playing/paused state.
 		player.querySelector('[data-audioarchive-rewind]')?.addEventListener('click', () =>
@@ -1386,7 +1392,7 @@ const initialiseAudioArchivePlayers = () =>
 			setCustomPlayerState(player, false);
 			player.classList.remove('has-error');
 			updateCustomPlayerProgress(player, audio);
-			toggle.disabled = !audio.getAttribute('src') && audio.querySelector('source[src]') === null;
+			toggle.disabled = !audio.dataset.stream;
 		});
 
 		audio.addEventListener('loadedmetadata', () => updateCustomPlayerProgress(player, audio));
@@ -1418,7 +1424,10 @@ const initialiseAudioArchivePlayers = () =>
 			activeCustomPlayer = player;
 			player.classList.remove('has-error');
 			setCustomPlayerState(player, true);
-			recordPlay(player, getClipId());
+			if (audio.isPlaybackOwner)
+			{
+				recordPlay(player, getClipId());
+			}
 			announce(player, 'Playing', getTitle());
 		});
 
@@ -1467,7 +1476,6 @@ const initialiseAudioArchivePlayers = () =>
 		audio.addEventListener('ended', () =>
 		{
 			stopProgressAnimation(player);
-			audio.currentTime = 0;
 			setCustomPlayerState(player, false);
 			updateCustomPlayerProgress(player, audio);
 			activeAudio = null;
@@ -1492,12 +1500,10 @@ const initialiseAudioArchivePlayers = () =>
 		const audio = getCustomPlayerAudio(player);
 		const ui = player.querySelector('[data-audioarchive-custom-ui]');
 		const toggle = player.querySelector('[data-audioarchive-custom-toggle]');
-		if (!(audio instanceof HTMLAudioElement) || !(ui instanceof HTMLElement) || !(toggle instanceof HTMLButtonElement)) return;
-		audio.controls = false;
-		audio.hidden = true;
+		if (!audio || !(ui instanceof HTMLElement) || !(toggle instanceof HTMLButtonElement)) return;
 		ui.hidden = false;
 		player.classList.add('is-enhanced');
-		toggle.disabled = !audio.getAttribute('src') && audio.querySelector('source[src]') === null;
+		toggle.disabled = !audio.dataset.stream;
 	};
 
 	/** @brief Defer expensive player setup; native controls remain available when JavaScript is unavailable. */

@@ -62,6 +62,7 @@ $tokenName = Session::getFormToken();
                     <?php echo $this->form->renderField('access'); ?>
                     <?php echo $this->form->renderField('state'); ?>
                     <?php echo $this->form->renderField('recorded_at'); ?>
+                    <?php echo \Joomla\CMS\Layout\LayoutHelper::render('contribution.retention', [], JPATH_SITE . '/components/com_audioarchive/layouts'); ?>
                 </div>
             </div>
         </div>

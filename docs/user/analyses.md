@@ -47,3 +47,17 @@ The upload or import request does not synchronously generate the derivative.
 The Clip editor can generate or regenerate one clip. The maintenance page can queue missing or stale analyses, retry failures, regenerate all eligible clips, or delete all data of one analysis type.
 
 Continue with [Integrity and maintenance](maintenance.md) for queue processing.
+
+## MP3 playback previews
+
+In **Component Options → Processing → MP3 playback preview**, enable generation and choose VBR quality, CBR or ABR target bitrate. Automatic channel selection retains mono input. An explicit stereo setting upmixes mono. You can also select a sample rate, joint stereo and optional high-pass or low-pass filters. Lower VBR numbers give higher quality. The encoder requires FFmpeg with libmp3lame, FFprobe, and write access to the configured preview directory. Previews cover the entire clip. An uploaded MP3 is encoded separately, just like M4A, WAV, or FLAC.
+
+The MP3 settings in **Processing** group download preference and original retention together. Original downloads automatically fall back to the generated MP3 after the original is discarded. Prefer MP3 allows fallback to the upload while MP3 only waits for conversion. Keep originals by default or change the default and override it on individual uploads, replacements, bulk uploads and folder imports. Deleting an inbox file is a separate folder-import option.
+
+Saving an audio upload from the clip editor starts the enabled analyses and preview on the destination page. Keep the page open during processing. If you leave, unfinished jobs can be resumed in Maintenance. Playback can use the upload while the preview is pending. MP3 downloads become available when the preview is ready. Use **Generate MP3 preview** in the clip editor to retry an individual conversion.
+
+Removing an original requires a verified MP3 and successful completion of the analyses requested for that upload. After removal, the generated MP3 is the primary audio file for playback, downloads, analysis, and complete archive exports. Rebuilding at a different quality requires uploading a source again. If you switch to original downloads later, clips with only a generated MP3 display **Download MP3**.
+
+Existing clips are processed on request under **Integrity & Maintenance**. Queue missing previews, or queue all previews to rebuild from retained uploads at the current quality. Run the processing queue to start encoding. Changing the global retention default applies to future uploads.
+
+In **Clips → Batch**, select clips to regenerate previews or queue file removal. Maintenance offers the same cleanup archive-wide. Confirm the file type, then run the queue. Removing originals requires the enabled analyses to match the upload. Preview cleanup retains derivatives when the original requires a compatibility preview or downloads require MP3.

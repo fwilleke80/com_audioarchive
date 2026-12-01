@@ -49,6 +49,7 @@ class UploadController extends BaseController
 			(new UserQuotaService($db, ComponentHelper::getParams('com_audioarchive'), $user))->assertIncrease((int) $user->id, (int) filesize($file['tmp_name']), 1);
 			$upload = new AudioUploadService($db, ComponentHelper::getParams('com_audioarchive'), $user);
 			$prepared = $upload->prepare($file);
+            $prepared['retention'] = $app->getInput()->post->getCmd('audio_retention', 'inherit');
 			if (!$model->savePreparedFile($filtered, $prepared))
 			{
 				throw new \RuntimeException($model->getError());

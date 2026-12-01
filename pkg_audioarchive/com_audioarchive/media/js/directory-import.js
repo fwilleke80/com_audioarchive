@@ -502,7 +502,8 @@
 		tags: Array.from(document.querySelectorAll('#jform_tags option:checked')).map((option) => option.value).filter(Boolean),
 		access: document.getElementById('jform_access')?.value || '1',
 		state: document.getElementById('jform_state')?.value || '0',
-		recordedAt: document.getElementById('jform_recorded_at')?.value || '',
+		retention: document.getElementById('audio-retention')?.value || 'inherit',
+            recordedAt: document.getElementById('jform_recorded_at')?.value || '',
 		duplicatePolicy: document.getElementById('jform_duplicate_policy')?.value || 'component',
 		deleteSource: document.querySelector('input[name="jform[delete_source]"]:checked')?.value || '0',
 		retainPreviousOriginal: document.querySelector('input[name="jform[retain_previous_original]"]:checked')?.value || '1',
@@ -522,7 +523,8 @@
 		renderJob(job);
 		const data = new FormData();
 		data.append('quota_override_confirm', document.querySelector('input[name="quota_override_confirm"]')?.checked ? '1' : '0');
-		data.append('path', job.path);
+		data.append('audio_retention', batchMetadata.retention);
+        data.append('path', job.path);
 		let endpoint = importEndpoint;
 
 		if (batchMetadata.mode === 'replace')
@@ -552,18 +554,44 @@
 			job.state = 'complete';
 			job.selected = false;
 			job.result = response.data || {};
-			job.message = '';
+            if (form.dataset.processEndpoint && job.result.clip_id)
+            {
+                let remaining;
+                do
+                {
+                    const step = new FormData();
+                    step.append('clip_id', String(job.result.clip_id));
+                    const result = (await request(form.dataset.processEndpoint, step)).data;
+                    if (result.success === false)
+                    {
+                        job.result.warnings ||= [];
+                        job.result.warnings.push(result.message);
+                    }
+                    remaining = result.processed && result.remaining > 0;
+                }
+                while (remaining);
+            }
+            job.message = '';
 		}
 		catch (error)
 		{
-			job.state = 'failed';
-			job.message = error.message;
-		}
+			if (job.result?.clip_id)
+            {
+                job.state = 'complete';
+                job.result.warnings ||= [];
+                job.result.warnings.push(error.message);
+            }
+            else
+            {
+                job.state = 'failed';
+                job.message = error.message;
+            }
+        }
 
-		renderJob(job);
-	};
+        renderJob(job);
+    };
 
-	scanButton.addEventListener('click', async () =>
+    scanButton.addEventListener('click', async () =>
 	{
 		running = true;
 		stopRequested = false;

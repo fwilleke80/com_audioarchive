@@ -17,6 +17,7 @@ use Joomla\CMS\Router\Route;
 <?php foreach ($this->form->getFieldsets() as $fieldset) : ?>
 <fieldset class="mb-4"><legend class="h4"><?php echo Text::_($fieldset->label ?: $fieldset->name); ?></legend><?php echo $this->form->renderFieldset($fieldset->name); ?></fieldset>
 <?php endforeach; ?>
+                    <?php echo \Joomla\CMS\Layout\LayoutHelper::render('contribution.retention', [], JPATH_SITE . '/components/com_audioarchive/layouts'); ?>
 <p class="text-muted"><?php echo Text::_('COM_AUDIOARCHIVE_FRONTEND_MODERATION_HINT'); ?></p>
 <button class="btn btn-primary" type="submit"><?php echo Text::_('COM_AUDIOARCHIVE_FRONTEND_UPLOAD'); ?></button>
 <a class="btn btn-secondary" href="<?php echo Route::_($this->workspace); ?>"><?php echo Text::_('JCANCEL'); ?></a>

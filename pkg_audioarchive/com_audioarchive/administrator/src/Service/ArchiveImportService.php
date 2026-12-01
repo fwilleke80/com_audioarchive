@@ -1137,6 +1137,25 @@ final class ArchiveImportService
 			$newStorageKey = '';
 			$included = $archivePath !== '' && $zip->locateName($archivePath) !== false;
 
+            // Rows are exported primary-first. A partial export may supply only the playback bytes.
+            if ($included && (int) ($row['preview_quality'] ?? -1) >= 0)
+            {
+                $primary = $this->loadFileRow($clipId, 'original');
+                if ($role === 'preview' && (!$primary || !(int) $primary->is_available)
+                    && (!$primary || $primary->checksum_sha256 === ($row['source_sha256'] ?? '')))
+                {
+                    $role = 'original';
+                    $existing = $primary;
+                }
+                elseif ($role === 'original' && $primary && (int) $primary->is_available && (int) $primary->preview_quality < 0
+                    && $primary->checksum_sha256 === ($row['source_sha256'] ?? ''))
+                {
+                    // A merge can restore this preview alongside the exact retained upload.
+                    $role = 'preview';
+                    $existing = $this->loadFileRow($clipId, $role);
+                }
+            }
+
 			if ($included)
 			{
 				$temporaryPath = $this->extractEntryToTemporaryFile($zip, $archivePath);
@@ -1180,6 +1199,9 @@ final class ArchiveImportService
 			$record = $this->normalisePortableRow($row);
 			$record['clip_id'] = $clipId;
 			$record['file_role'] = $role;
+            $record['preview_quality'] = (int) ($row['preview_quality'] ?? -1);
+            $record['retire_mask'] = -1;
+            $record['source_sha256'] = (string) ($row['source_sha256'] ?? '');
 			$record['storage_key'] = $newStorageKey;
 			$record['is_available'] = $newStorageKey !== '' ? 1 : 0;
 			$record['processing_error'] = $newStorageKey !== ''
@@ -1198,9 +1220,31 @@ final class ArchiveImportService
 				$quota->assertIncrease($owner, max(0, (int) $record['file_size'] - (int) ($existing->file_size ?? 0)), 0,
 					Factory::getApplication()->getInput()->post->getInt('quota_override_confirm', 0) === 1);
 			}
-			$this->upsertById('#__audioarchive_files', $record, $existing?->id ?? 0);
-		}
-	}
+            $this->upsertById('#__audioarchive_files', $record, $existing?->id ?? 0);
+        }
+
+        foreach ($clipResult['allow_files'] as $uuid => $allowed)
+        {
+            if (!$allowed)
+            {
+                continue;
+            }
+            $id = (int) $clipResult['uuid_to_id'][$uuid];
+            $primary = $this->loadFileRow($id, 'original');
+            $preview = $this->loadFileRow($id, 'preview');
+            if (!$preview && (int) ($primary->preview_quality ?? -1) < 0)
+            {
+                // There are no preview records. An interrupted job is not part of an export.
+                $this->database->setQuery("UPDATE #__audioarchive_clips SET preview_status='missing' WHERE preview_status IN ('pending','available') AND id=" . $id)->execute();
+                continue;
+            }
+            $ready = $primary && (int) $primary->is_available && ((int) $primary->preview_quality >= 0
+                || ($preview && (int) $preview->is_available && $preview->source_sha256 === $primary->checksum_sha256));
+            $status = $ready ? 'available' : 'missing';
+            $this->database->setQuery('UPDATE #__audioarchive_clips SET preview_status=' . $this->database->quote($status)
+                . ' WHERE id=' . $id)->execute();
+        }
+    }
 
 	/**
 	 * @brief Restore generic analysis records and included data files.

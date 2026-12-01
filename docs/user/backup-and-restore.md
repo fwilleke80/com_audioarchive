@@ -8,7 +8,11 @@ Archive export and restore are available on **Integrity & Maintenance** and requ
 | --- | --- |
 | Metadata only | Clips, categories, tags, relations, ACL data, Custom Fields, counters, file/analysis records, and portable configuration |
 | Metadata and analyses | Metadata plus generated waveform, spectrogram, and frequency-profile files |
-| Complete archive | Metadata, analyses, originals, and any legacy compatibility-preview files |
+| Complete archive | Metadata, analyses, all primary audio files, and separate previews by default |
+
+**Include playback previews** applies to all three scopes. The default includes previews for complete archives. Choose **Yes** to include previews with metadata or analyses, or **No** to omit separate previews from a complete backup. A complete backup always includes the only remaining MP3 for a clip whose upload was discarded.
+
+A restore can use an included preview as the primary audio when the archive omits the upload. When merging into an archive that still has the matching original, the preview can be restored alongside it. After restoring a complete backup that excluded separate previews, use **Queue missing or failed MP3 previews** to rebuild them from retained uploads.
 
 Exports use a versioned manifest and SHA-256 checksums. Requested files are not silently omitted: an export fails when required managed files cannot be included.
 

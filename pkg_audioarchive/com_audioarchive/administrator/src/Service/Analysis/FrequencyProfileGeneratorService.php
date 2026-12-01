@@ -190,7 +190,8 @@ final class FrequencyProfileGeneratorService implements AnalysisGeneratorInterfa
 				'json-frequency-profile-v1',
 				[
 					'detail' => $settings['detail'],
-					'bin_count' => count($profile['frequencies']),
+					'source_checksum' => $source->checksum_sha256,
+                    'bin_count' => count($profile['frequencies']),
 					'source_width' => $settings['source_width'],
 					'frequency_scale' => $settings['frequency_scale'],
 					'start_frequency_hz' => $settings['start_frequency'],
@@ -393,6 +394,7 @@ final class FrequencyProfileGeneratorService implements AnalysisGeneratorInterfa
 				$this->database->quoteName('a.uuid'),
 				$this->database->quoteName('a.duration_ms'),
 				$this->database->quoteName('f.storage_key'),
+                $this->database->quoteName('f.checksum_sha256'),
 			])
 			->from($this->database->quoteName('#__audioarchive_clips', 'a'))
 			->innerJoin(

@@ -24,6 +24,12 @@
                 <option value="all">COM_AUDIOARCHIVE_MENU_CLIP_TAG_ALL</option>
                 <option value="any">COM_AUDIOARCHIVE_MENU_CLIP_TAG_ANY</option>
             </field>
+            <field name="player_global_bar" type="list" label="COM_AUDIOARCHIVE_GLOBAL_PLAYER" default=""><option value="">JGLOBAL_USE_GLOBAL</option><option value="1">JYES</option><option value="0">JNO</option></field>
+            <field name="player_show_seek" type="list" label="COM_AUDIOARCHIVE_SHOW_SEEK" default=""><option value="">JGLOBAL_USE_GLOBAL</option><option value="1">JYES</option><option value="0">JNO</option></field>
+            <field name="player_show_mute" type="list" label="COM_AUDIOARCHIVE_SHOW_MUTE" default=""><option value="">JGLOBAL_USE_GLOBAL</option><option value="1">JYES</option><option value="0">JNO</option></field>
+            <field name="player_show_speed" type="list" label="COM_AUDIOARCHIVE_SHOW_SPEED" default=""><option value="">JGLOBAL_USE_GLOBAL</option><option value="1">JYES</option><option value="0">JNO</option></field>
+            <field name="player_tight_spacing" type="list" label="COM_AUDIOARCHIVE_TIGHT_SPACING" default=""><option value="">JGLOBAL_USE_GLOBAL</option><option value="1">JYES</option><option value="0">JNO</option></field>
+            <field name="player_show_title" type="list" label="COM_AUDIOARCHIVE_SHOW_TITLE" default=""><option value="">JGLOBAL_USE_GLOBAL</option><option value="1">JYES</option><option value="0">JNO</option></field>
             <field name="detail_presentation" type="list" default="" label="COM_AUDIOARCHIVE_MENU_CLIP_PRESENTATION">
                 <option value="">JGLOBAL_USE_GLOBAL</option>
                 <option value="minimal">COM_AUDIOARCHIVE_MENU_CLIP_MINIMAL</option>

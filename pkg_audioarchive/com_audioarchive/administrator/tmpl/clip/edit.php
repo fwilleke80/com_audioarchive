@@ -77,6 +77,17 @@ $renderAudioPreview = function (string $headingId): void
 	<?php
 };
 ?>
+<?php
+$grants = (array) \Joomla\CMS\Factory::getApplication()->getUserState('com_audioarchive.editor.jobs', []);
+if ($grants)
+{
+    $this->getDocument()->getWebAssetManager()->useScript('com_audioarchive.upload-analysis');
+    echo \Joomla\CMS\Layout\LayoutHelper::render('contribution.processing', [
+        'ids' => array_keys($grants),
+        'endpoint' => Route::_('index.php?option=com_audioarchive&task=upload.processEditorJob&format=json', false),
+    ], JPATH_SITE . '/components/com_audioarchive/layouts');
+}
+?>
 <form action="<?php echo Route::_('index.php?option=com_audioarchive&view=clip&layout=edit&id=' . (int) $this->item->id); ?>" method="post" enctype="multipart/form-data" name="adminForm" id="clip-form" class="form-validate">
     <?php echo LayoutHelper::render('joomla.edit.title_alias', $this); ?>
 
@@ -108,6 +119,7 @@ $renderAudioPreview = function (string $headingId): void
                 <div class="alert alert-info"><?php echo Text::_('COM_AUDIOARCHIVE_UPLOAD_ORIGINAL_NOTICE'); ?></div>
                 <?php if ($this->form->getField('audio_file') !== false) : ?>
                     <?php echo $this->form->renderField('audio_file'); ?>
+                    <?php echo \Joomla\CMS\Layout\LayoutHelper::render('contribution.retention', [], JPATH_SITE . '/components/com_audioarchive/layouts'); ?>
                 <?php endif; ?>
             <?php else : ?>
                 <?php
@@ -122,7 +134,10 @@ $renderAudioPreview = function (string $headingId): void
                 $bitrate = max(0, (int) ($technicalMetadata['bitrate'] ?? 0));
                 ?>
                 <?php if ((int) $this->originalFile->is_available === 1) : ?>
-                    <div class="alert alert-success"><?php echo Text::_('COM_AUDIOARCHIVE_ORIGINAL_STORED'); ?></div>
+                    <div class="alert alert-success"><?php echo Text::_((int) $this->originalFile->preview_quality >= 0 ? 'COM_AUDIOARCHIVE_MP3_RETIRED' : 'COM_AUDIOARCHIVE_ORIGINAL_STORED'); ?></div>
+                    <?php if ($this->previewFile && (int) $this->previewFile->preview_quality >= 0) : ?>
+                        <p><?php echo Text::_('COM_AUDIOARCHIVE_MP3_TITLE') . ' · VBR ' . (int) $this->previewFile->preview_quality . ' · ' . HTMLHelper::_('number.bytes', (int) $this->previewFile->file_size); ?></p>
+                    <?php endif; ?>
                     <?php $renderAudioPreview('audioarchive-admin-preview-file-heading'); ?>
                 <?php else : ?>
                     <div class="alert alert-danger">
@@ -162,6 +177,7 @@ $renderAudioPreview = function (string $headingId): void
                         <?php echo Text::_('COM_AUDIOARCHIVE_REPLACE_ORIGINAL_NOTICE'); ?>
                     </div>
                     <?php echo $this->form->renderField('audio_file'); ?>
+                    <?php echo \Joomla\CMS\Layout\LayoutHelper::render('contribution.retention', [], JPATH_SITE . '/components/com_audioarchive/layouts'); ?>
                 <?php endif; ?>
 
                 <?php if ($this->canProcess) : ?>
@@ -169,6 +185,9 @@ $renderAudioPreview = function (string $headingId): void
                     <h3 class="h5"><?php echo Text::_('COM_AUDIOARCHIVE_TECHNICAL_ACTIONS_TITLE'); ?></h3>
                     <p class="text-muted"><?php echo Text::_('COM_AUDIOARCHIVE_TECHNICAL_ACTIONS_NOTE'); ?></p>
                     <div class="btn-toolbar gap-2" role="toolbar">
+                        <?php if ((int) $this->originalFile->preview_quality < 0 && (int) \Joomla\CMS\Component\ComponentHelper::getParams('com_audioarchive')->get('enable_mp3_preview', 0)) : ?>
+                            <button type="button" class="btn btn-secondary" onclick="Joomla.submitbutton('clip.rebuildPreview');"><?php echo Text::_('COM_AUDIOARCHIVE_MP3_REBUILD_ONE'); ?></button>
+                        <?php endif; ?>
                         <button type="button" class="btn btn-secondary" onclick="Joomla.submitbutton('clip.verify');">
                             <span class="icon-check" aria-hidden="true"></span>
                             <?php echo Text::_('COM_AUDIOARCHIVE_ACTION_VERIFY_FILE'); ?>

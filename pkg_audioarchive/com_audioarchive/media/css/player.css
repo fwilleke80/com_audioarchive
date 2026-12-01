@@ -33,7 +33,8 @@
 	box-sizing: border-box;
 }
 
-.audioarchive-custom-player-native
+.audioarchive-custom-player-native:not([hidden]),
+.audioarchive-custom-player noscript audio
 {
 	display: block;
 	width: 100%;
@@ -736,3 +737,54 @@
 		grid-template-columns: auto minmax(0, 1fr);
 	}
 }
+
+.audioarchive-global-player:not([hidden])
+{
+	position: fixed;
+	inset: auto 0 0;
+	z-index: 1020;
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: .7rem;
+	padding: .6rem max(1rem, env(safe-area-inset-right)) calc(.6rem + env(safe-area-inset-bottom));
+	color: var(--audioarchive-player-text, #212529);
+	background: var(--audioarchive-player-background, white);
+	accent-color: var(--audioarchive-player-accent);
+	border-top: 1px solid currentColor;
+	min-height: calc(4.2rem + env(safe-area-inset-bottom));
+	box-sizing: border-box;
+	box-shadow: 0 -3px 14px #0003;
+}
+.audioarchive-global-player img { width: 3rem; height: 3rem; object-fit: cover; }
+.audioarchive-global-player > a { max-width: 35vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.audioarchive-global-player > input { flex: 1; min-width: 5rem; }
+body:has(.audioarchive-global-player:not([hidden])) { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+
+.audioarchive-custom-player.audioarchive-player-tight { padding: .25rem; }
+.audioarchive-player-tight .audioarchive-custom-player-controls { gap: .25rem; }
+.audioarchive-controller-title { display: block; margin-bottom: .35rem; }
+
+.audioarchive-global-player button
+{
+	border: 0;
+	border-radius: 50%;
+	background: var(--audioarchive-player-accent);
+	color: white;
+	width: 2.5rem;
+	height: 2.5rem;
+}
+.audioarchive-global-player button svg { width: 1.4rem; fill: currentColor; }
+.audioarchive-bar-toggle[data-playing="true"] .play,
+.audioarchive-bar-toggle[data-playing="false"] .pause { display: none; }
+.audioarchive-global-player > input { max-width: 32rem; }
+.audioarchive-global-player label input { width: clamp(8rem, 17vw, 15rem); vertical-align: middle; }
+.audioarchive-global-player .audioarchive-bar-volume { max-width: 6rem; }
+.audioarchive-global-player > a { color: inherit; font-weight: 600; }
+@media (prefers-reduced-motion: no-preference)
+{
+	.audioarchive-global-player:not([hidden]) { animation: audioarchive-slide-in .18s ease-out; }
+	@keyframes audioarchive-slide-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
+}
+
+.audioarchive-global-player img[hidden] { display: block; visibility: hidden; }
