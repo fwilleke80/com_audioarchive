@@ -2,6 +2,15 @@
 
 Agreed with Frank on 15 November 2026. This is the active roadmap and supersedes the priorities in the historical project specification and earlier planning documents.
 
+## Delivered in 0.19.3
+
+- Replace the clip editor’s cover picker, removal checkbox and Undo button with one artwork area. An empty area accepts a dropped image or opens the file chooser by click or keyboard. Display the current image with an accessible × button at the upper right. Stage additions, replacements and removals locally until Save or Save & Close succeeds. Leaving without saving preserves the stored artwork.
+- Reflow the bottom player around visible controls at desktop and mobile widths. Let the seek and pitch sliders share the available space, including when rewind and volume are both enabled. Hidden controls reserve no width.
+- Match the Featured player’s snap to 1.0× in the bottom pitch slider.
+- Show the current clip’s Like and Dislike actions in the bottom player, respecting rating permissions and the dislike visibility setting. Synchronize vote state with inline controls and on playlist track changes.
+- Pair a slightly wider volume slider with a mute toggle. Hide both when volume controls are disabled and restore the previous volume on unmute.
+- Offer an optional Playlist analysis panel below the player. Reuse the Featured waveform, spectrogram and frequency profile views. Follow the selected clip through manual changes and automatic advancement, showing only available analyses.
+
 ## Delivered in 0.19.2
 
 - Fix the visible `JAUTO` translation key in Component Options → Processing for MP3 encoder effort, sample rate, channels and joint stereo. Verify that each dropdown shows “Auto” in English and “Automatisch” in German.

@@ -1,17 +1,18 @@
-/** @brief Exercise local pending cover selection, removal, Undo and resource cleanup. */
+/** @brief Exercise local pending cover selection, removal and resource cleanup. */
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 const events = new Map();
 const elements = new Map();
-for (const name of ['pending-file', 'pending-remove', 'undo', 'local-preview', 'status'])
+for (const name of ['pending-file', 'pending-remove', 'stored', 'prompt', 'clear', 'local-preview', 'status'])
 {
-    const element = {files: [], checked: false, hidden: false, addEventListener: (event, fn) => events.set(`${name}:${event}`, fn), removeAttribute: function (name)
+    const element = {files: [], focus() {}, current: "0", hidden: false, addEventListener: (event, fn) => events.set(`${name}:${event}`, fn), removeAttribute: function (name)
     {
         delete this[name];
     }};
-    Object.defineProperty(element, 'value', {set(value)
+    Object.defineProperty(element, 'value', {get() { return this.current; }, set(value)
     {
+        this.current = value;
         if (value === '')
         {
             this.files = [];
@@ -28,24 +29,23 @@ const file = elements.get('pending-file');
 const remove = elements.get('pending-remove');
 const preview = elements.get('local-preview');
 assert.equal(elements.get('status').textContent, 'Stored');
-assert.equal(elements.get('undo').hidden, true);
+assert.equal(elements.get('clear').hidden, false);
 file.files = [{}];
 events.get('pending-file:change')();
 assert.equal(preview.hidden, false);
 assert.equal(elements.get('status').textContent, 'Pending');
-remove.checked = true;
-events.get('pending-remove:change')();
+events.get('clear:click')();
+assert.equal(remove.value, '1');
+assert.equal(elements.get('stored').hidden, true);
 assert.equal(file.files.length, 0);
 assert.equal(preview.hidden, true);
 assert.equal(elements.get('status').textContent, 'Removing');
 assert.deepEqual(revoked, ['blob:1']);
-events.get('undo:click')();
-assert.equal(remove.checked, false);
-assert.equal(elements.get('status').textContent, 'Stored');
 file.files = [{}];
 events.get('pending-file:change')();
+assert.equal(remove.value, '0');
 events.get('pagehide')();
 assert.deepEqual(revoked, ['blob:1', 'blob:2']);
 events.get('pageshow')();
 assert.equal(preview.src, 'blob:3');
-console.log('Pending cover preview, removal, Undo and page lifecycle checks passed.');
+console.log('Pending cover preview, removal and page lifecycle checks passed.');

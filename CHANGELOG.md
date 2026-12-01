@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.19.5 — Cancel queued processing
+
+- Integrity & Maintenance can cancel selected pending jobs, a job type, MP3 preview jobs for MP3 originals, or the entire pending queue.
+
+## 0.19.4 — Presentation settings and clip artwork
+
+- Choose a presentation in Component Options → Player presentations to edit seek, rewind, volume, pitch, title, spacing and button size. Playlist also offers current-track analyses.
+- Bottom player and Downloads have dedicated tabs. Bottom-player pitch, seek/time and voting can each be hidden.
+- Clip Detail can display stored artwork beside the title. On upgrade its initial visibility follows the previous artwork delivery setting.
+- Menu items, module instances and the content plugin can override individual controls. Plugin attributes include `show_rewind` and `show_mute` (0 hidden, 1 mute, 2 mute and slider).
+
+## 0.19.3 — Clip artwork and player controls
+
+- Stage cover additions, replacements and removals in a single drop area and commit them with the clip form.
+- Reflow the bottom controls around enabled features, snap pitch to normal speed, and pair the volume slider with mute.
+- Vote on the current clip from the bottom player using the same rating permissions, counts and dislike visibility as inline players.
+- Enable current-track waveform, spectrogram and frequency profile under the playlist player in Component Options → Playlists or in a Playlists menu item.
+
 ## 0.19.2 — Bottom player and editor refinements
 
 - Preserve bottom-player pitch across clips, animate seek progress, link the title and add optional rewind and volume controls.

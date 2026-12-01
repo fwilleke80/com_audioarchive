@@ -125,6 +125,78 @@ class MaintenanceModel extends BaseDatabaseModel
         return $this->queueAnalysis('preview', $mode);
     }
 
+
+    /**
+     * @brief Cancel matching pending jobs and reconcile their queue status atomically.
+     * @param string $scope Job type, MP3 originals only, selected rows, or the whole queue.
+     * @param array $ids Selected job identifiers.
+     * @return int Number of cancelled jobs.
+     */
+    public function clearPendingJobs(string $scope, array $ids): int
+    {
+        $db = $this->getDatabase();
+        $types = ['preview', 'waveform', 'spectrogram', 'frequency_profile', 'remove_original', 'remove_preview'];
+        $wanted = in_array($scope, ['selected', 'all'], true) ? $types : [$scope === 'mp3_sources' ? 'preview' : $scope];
+        if (array_diff($wanted, $types)) throw new \InvalidArgumentException(Text::_('JERROR_INVALID_REQUEST'));
+
+        $filter = '';
+        if ($scope === 'selected')
+        {
+            $ids = array_filter(array_map('intval', $ids), static fn(int $id): bool => $id > 0);
+            if (!$ids) return 0;
+            $filter = ' AND j.id IN (' . implode(',', $ids) . ')';
+        }
+        elseif ($scope === 'mp3_sources')
+        {
+            $filter = " AND EXISTS (SELECT 1 FROM #__audioarchive_files f WHERE f.clip_id=j.clip_id
+                AND f.file_role='original' AND f.is_available=1 AND f.preview_quality < 0 AND LOWER(f.file_extension)='mp3')";
+        }
+
+        $count = 0;
+        $db->transactionStart();
+        try
+        {
+            foreach ($wanted as $type)
+            {
+                $jobType = $db->quote('generate_analysis_' . $type);
+                $jobs = $db->setQuery("SELECT j.id, j.clip_id FROM #__audioarchive_jobs j
+                    WHERE j.state='pending' AND j.job_type=$jobType $filter ORDER BY j.id FOR UPDATE")->loadObjectList();
+                foreach (array_chunk($jobs, 500) as $batch)
+                {
+                    $jobIds = implode(',', array_map('intval', array_column($batch, 'id')));
+                    $clips = implode(',', array_map('intval', array_column($batch, 'clip_id')));
+                    $db->setQuery("DELETE FROM #__audioarchive_jobs WHERE state='pending' AND id IN ($jobIds)")->execute();
+                    $count += $db->getAffectedRows();
+                    if (in_array($type, ['remove_original', 'remove_preview'], true)) continue;
+                    $available = "NOT EXISTS (SELECT 1 FROM #__audioarchive_jobs j WHERE j.clip_id=c.id
+                        AND j.job_type=$jobType AND j.state IN ('pending','running'))";
+                    if ($type === 'preview')
+                    {
+                        $db->setQuery("UPDATE #__audioarchive_clips c SET preview_status=CASE WHEN EXISTS
+                            (SELECT 1 FROM #__audioarchive_files f WHERE f.clip_id=c.id AND f.file_role='preview')
+                            THEN 'stale' ELSE 'missing' END WHERE c.id IN ($clips) AND preview_status='pending' AND $available")->execute();
+                        continue;
+                    }
+                    $analysis = $db->quote($type);
+                    $column = $db->quoteName($type . '_status');
+                    $db->setQuery("UPDATE #__audioarchive_analyses a JOIN #__audioarchive_clips c ON c.id=a.clip_id
+                        SET a.status=CASE WHEN a.storage_key <> '' THEN 'stale' ELSE 'missing' END
+                        WHERE c.id IN ($clips) AND a.analysis_type=$analysis AND a.status='pending' AND $available")->execute();
+                    $db->setQuery("UPDATE #__audioarchive_clips c LEFT JOIN #__audioarchive_analyses a
+                        ON a.clip_id=c.id AND a.analysis_type=$analysis SET c.$column=COALESCE(a.status,'missing')
+                        WHERE c.id IN ($clips) AND c.$column='pending' AND $available")->execute();
+                }
+            }
+            $db->transactionCommit();
+            return $count;
+        }
+        catch (\Throwable $error)
+        {
+            $db->transactionRollback();
+            throw $error;
+        }
+    }
+
     /** @brief Queue waveform jobs. */
     public function queueWaveforms(string $mode): int
 	{

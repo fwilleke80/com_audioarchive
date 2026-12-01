@@ -257,7 +257,7 @@ abstract class ClipSelectionService
 	 *
 	 * @return array<int, true> Available analysis identifiers as a lookup map.
 	 */
-	private static function getAvailableAnalysisClipIds(DatabaseInterface $database, array $clipIds, string $analysisType): array
+	public static function getAvailableAnalysisClipIds(DatabaseInterface $database, array $clipIds, string $analysisType): array
 	{
 		if ($clipIds === [])
 		{

@@ -22,6 +22,20 @@ use Punga\Component\Audioarchive\Administrator\Service\AudioUploadService;
  */
 class MaintenanceController extends BaseController
 {
+    /** @brief Cancel pending processing jobs in the administrator's selected scope. */
+    public function clearQueue(): void
+    {
+        Session::checkToken('post') or jexit(Text::_('JINVALID_TOKEN'));
+        $this->assertProcessPermission();
+        $app = Factory::getApplication();
+        $post = $app->getInput()->post;
+        $count = $this->getModel('Maintenance')->clearPendingJobs(
+            $post->getCmd('queue_scope', ''), $post->get('job_ids', [], 'array')
+        );
+        $app->enqueueMessage(Text::sprintf('COM_AUDIOARCHIVE_QUEUE_CLEARED', $count));
+        $this->setRedirect($this->maintenanceUrl());
+    }
+
     /** @var int */
     private const MAX_BATCH_SIZE = 50;
 

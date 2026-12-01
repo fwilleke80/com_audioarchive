@@ -313,97 +313,236 @@
         </fieldset>
     </fieldset>
 
-    <fieldset name="playback" label="COM_AUDIOARCHIVE_CONFIG_PLAYBACK_LABEL">
+    <fieldset name="playback" label="COM_AUDIOARCHIVE_SHARED_PLAYBACK">
         <fieldset name="playback_normalization" label="COM_AUDIOARCHIVE_NORMALIZATION_MODE">
-        <field name="normalize_playback" type="radio" layout="joomla.form.field.radio.switcher" label="COM_AUDIOARCHIVE_NORMALIZE_PLAYBACK" description="COM_AUDIOARCHIVE_NORMALIZATION_HELP" default="0"><option value="0">JNO</option><option value="1">JYES</option></field>
-<field name="normalization_target_dbfs" validate="normalizationtarget" type="number" label="COM_AUDIOARCHIVE_NORMALIZATION_TARGET" description="COM_AUDIOARCHIVE_NORMALIZATION_HELP" default="-1.0" min="-60" max="0" step="0.1" filter="float" />
+            <field name="normalize_playback" type="radio" layout="joomla.form.field.radio.switcher" label="COM_AUDIOARCHIVE_NORMALIZE_PLAYBACK" description="COM_AUDIOARCHIVE_NORMALIZATION_HELP" default="0">
+                <option value="0">JNO</option>
+                <option value="1">JYES</option>
+            </field>
+            <field name="normalization_target_dbfs" validate="normalizationtarget" type="number" label="COM_AUDIOARCHIVE_NORMALIZATION_TARGET" description="COM_AUDIOARCHIVE_NORMALIZATION_HELP" default="-1.0" min="-60" max="0" step="0.1" filter="float"/>
         </fieldset>
         <fieldset name="playback_colors" label="COM_AUDIOARCHIVE_SETTINGS_COLORS">
-            <field name="player_background_color" type="color" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_BACKGROUND_COLOR_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_BACKGROUND_COLOR_DESC" default="#f8f9fa" />
-            <field name="player_text_color" type="color" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_TEXT_COLOR_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_TEXT_COLOR_DESC" default="#212529" />
-            <field name="player_control_color" type="color" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_CONTROL_COLOR_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_CONTROL_COLOR_DESC" default="#0d6efd" />
+            <field name="player_background_color" type="color" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_BACKGROUND_COLOR_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_BACKGROUND_COLOR_DESC" default="#f8f9fa"/>
+            <field name="player_text_color" type="color" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_TEXT_COLOR_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_TEXT_COLOR_DESC" default="#212529"/>
+            <field name="player_control_color" type="color" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_CONTROL_COLOR_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_CONTROL_COLOR_DESC" default="#0d6efd"/>
         </fieldset>
         <fieldset name="playback_inline" label="COM_AUDIOARCHIVE_SETTINGS_INLINE">
-            <field
-                name="default_embed_presentation"
-                type="list"
-                label="COM_AUDIOARCHIVE_CONFIG_DEFAULT_EMBED_PRESENTATION_LABEL"
-                description="COM_AUDIOARCHIVE_CONFIG_DEFAULT_EMBED_PRESENTATION_DESC"
-                default="default"
-                validate="options"
-            >
+            <field name="default_embed_presentation" type="list" label="COM_AUDIOARCHIVE_CONFIG_DEFAULT_EMBED_PRESENTATION_LABEL" description="COM_AUDIOARCHIVE_CONFIG_DEFAULT_EMBED_PRESENTATION_DESC" default="default" validate="options">
                 <option value="minimal">COM_AUDIOARCHIVE_PRESENTATION_MINIMAL</option>
                 <option value="compact">COM_AUDIOARCHIVE_PRESENTATION_COMPACT</option>
                 <option value="default">COM_AUDIOARCHIVE_PRESENTATION_DEFAULT</option>
                 <option value="featured">COM_AUDIOARCHIVE_PRESENTATION_FEATURED</option>
             </field>
-            <field
-                name="player_preferred_data_view"
-                type="list"
-                label="COM_AUDIOARCHIVE_CONFIG_PLAYER_PREFERRED_DATA_VIEW_LABEL"
-                description="COM_AUDIOARCHIVE_CONFIG_PLAYER_PREFERRED_DATA_VIEW_DESC"
-                default="waveform"
-                validate="options"
-            >
+            <field name="player_preferred_data_view" type="list" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_PREFERRED_DATA_VIEW_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_PREFERRED_DATA_VIEW_DESC" default="waveform" validate="options">
                 <option value="waveform">COM_AUDIOARCHIVE_ANALYSIS_WAVEFORM</option>
                 <option value="spectrogram">COM_AUDIOARCHIVE_ANALYSIS_SPECTRUM</option>
                 <option value="frequency_profile">COM_AUDIOARCHIVE_ANALYSIS_FREQUENCY_PROFILE</option>
             </field>
-            <field
-                name="admin_player_presentation"
-                type="list"
-                label="COM_AUDIOARCHIVE_CONFIG_ADMIN_PLAYER_PRESENTATION_LABEL"
-                description="COM_AUDIOARCHIVE_CONFIG_ADMIN_PLAYER_PRESENTATION_DESC"
-                default="featured"
-                validate="options"
-            >
+            <field name="admin_player_presentation" type="list" label="COM_AUDIOARCHIVE_CONFIG_ADMIN_PLAYER_PRESENTATION_LABEL" description="COM_AUDIOARCHIVE_CONFIG_ADMIN_PLAYER_PRESENTATION_DESC" default="featured" validate="options">
                 <option value="minimal">COM_AUDIOARCHIVE_PRESENTATION_MINIMAL</option>
                 <option value="compact">COM_AUDIOARCHIVE_PRESENTATION_COMPACT</option>
                 <option value="default">COM_AUDIOARCHIVE_PRESENTATION_DEFAULT</option>
                 <option value="featured">COM_AUDIOARCHIVE_PRESENTATION_FEATURED</option>
             </field>
-            <field name="player_waveform_unplayed_color" type="color" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_WAVEFORM_UNPLAYED_COLOR_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_WAVEFORM_UNPLAYED_COLOR_DESC" default="#6c757d" />
-            <field name="player_waveform_played_color" type="color" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_WAVEFORM_PLAYED_COLOR_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_WAVEFORM_PLAYED_COLOR_DESC" default="#0d6efd" />
-            <field name="player_border_radius" type="number" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_BORDER_RADIUS_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_BORDER_RADIUS_DESC" default="14" min="0" max="40" step="1" />
-            <field name="player_minimal_button_size" type="number" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_MINIMAL_BUTTON_SIZE_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_BUTTON_SIZE_DESC" default="42" min="32" max="88" step="1" />
-            <field name="player_compact_button_size" type="number" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_COMPACT_BUTTON_SIZE_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_BUTTON_SIZE_DESC" default="48" min="32" max="88" step="1" />
-            <field name="player_default_button_size" type="number" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_DEFAULT_BUTTON_SIZE_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_BUTTON_SIZE_DESC" default="54" min="32" max="88" step="1" />
-            <field name="player_featured_button_size" type="number" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_FEATURED_BUTTON_SIZE_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_BUTTON_SIZE_DESC" default="54" min="32" max="88" step="1" />
-            <field name="player_featured_waveform_height" type="number" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_FEATURED_WAVEFORM_HEIGHT_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_FEATURED_WAVEFORM_HEIGHT_DESC" default="100" min="48" max="240" step="1" />
-            <field name="player_show_seek" type="list" label="COM_AUDIOARCHIVE_SHOW_SEEK" default=""><option value="">COM_AUDIOARCHIVE_PRESENTATION_DEFAULT</option><option value="1">JYES</option><option value="0">JNO</option></field>
-            <field name="player_show_mute" type="list" label="COM_AUDIOARCHIVE_SHOW_MUTE" default=""><option value="">COM_AUDIOARCHIVE_PRESENTATION_DEFAULT</option><option value="1">JYES</option><option value="0">JNO</option></field>
-            <field name="player_show_speed" type="list" label="COM_AUDIOARCHIVE_SHOW_SPEED" default=""><option value="">COM_AUDIOARCHIVE_PRESENTATION_DEFAULT</option><option value="1">JYES</option><option value="0">JNO</option></field>
-            <field name="player_tight_spacing" type="list" label="COM_AUDIOARCHIVE_TIGHT_SPACING" default=""><option value="">COM_AUDIOARCHIVE_PRESENTATION_DEFAULT</option><option value="1">JYES</option><option value="0">JNO</option></field>
-            <field name="player_show_title" type="list" label="COM_AUDIOARCHIVE_SHOW_TITLE" default=""><option value="">COM_AUDIOARCHIVE_PRESENTATION_DEFAULT</option><option value="1">JYES</option><option value="0">JNO</option></field>
+            <field name="player_waveform_unplayed_color" type="color" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_WAVEFORM_UNPLAYED_COLOR_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_WAVEFORM_UNPLAYED_COLOR_DESC" default="#6c757d"/>
+            <field name="player_waveform_played_color" type="color" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_WAVEFORM_PLAYED_COLOR_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_WAVEFORM_PLAYED_COLOR_DESC" default="#0d6efd"/>
+            <field name="player_border_radius" type="number" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_BORDER_RADIUS_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_BORDER_RADIUS_DESC" default="14" min="0" max="40" step="1"/>
             <field name="player_pause_behavior" type="list" label="COM_AUDIOARCHIVE_PAUSE_BEHAVIOR_LABEL" description="COM_AUDIOARCHIVE_PAUSE_BEHAVIOR_DESC" default="pause">
- <option value="pause">COM_AUDIOARCHIVE_PAUSE_BEHAVIOR_PAUSE</option>
- <option value="stop">COM_AUDIOARCHIVE_PAUSE_BEHAVIOR_STOP</option>
-</field>
-            <field name="player_featured_varispeed" type="radio" layout="joomla.form.field.radio.switcher" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_FEATURED_VARISPEED_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_FEATURED_VARISPEED_DESC" default="0"><option value="0">JNO</option><option value="1">JYES</option></field>
-        </fieldset>
-        <fieldset name="playback_bar" label="COM_AUDIOARCHIVE_SETTINGS_BAR">
-            <field name="player_clip_artwork" type="list" label="COM_AUDIOARCHIVE_COVER_PLAYER" default="0"><option value="0">JNO</option><option value="1">JYES</option></field>
-            <field name="player_global_bar" type="list" label="COM_AUDIOARCHIVE_GLOBAL_PLAYER" default="1"><option value="">COM_AUDIOARCHIVE_PRESENTATION_DEFAULT</option><option value="1">JYES</option><option value="0">JNO</option></field>
-            <field name="bar_volume" type="radio" layout="joomla.form.field.radio.switcher" label="COM_AUDIOARCHIVE_BAR_VOLUME" description="COM_AUDIOARCHIVE_BAR_VOLUME_HELP" default="0"><option value="0">JNO</option><option value="1">JYES</option></field>
-            <field name="bar_rewind" type="radio" layout="joomla.form.field.radio.switcher" label="COM_AUDIOARCHIVE_BAR_REWIND" description="COM_AUDIOARCHIVE_BAR_REWIND_HELP" default="0"><option value="0">JNO</option><option value="1">JYES</option></field>
-        </fieldset>
-
-		<fieldset name="frequency_profile_style" label="COM_AUDIOARCHIVE_CONFIG_FREQUENCY_PROFILE_STYLE_SECTION_LABEL">
-			<field name="player_frequency_profile_background_color" type="color" format="hex" label="COM_AUDIOARCHIVE_CONFIG_FREQUENCY_PROFILE_BACKGROUND_COLOR_LABEL" description="COM_AUDIOARCHIVE_CONFIG_FREQUENCY_PROFILE_BACKGROUND_COLOR_DESC" default="#111827" />
-			<field name="player_frequency_profile_fill_color" type="color" format="hex" label="COM_AUDIOARCHIVE_CONFIG_FREQUENCY_PROFILE_FILL_COLOR_LABEL" description="COM_AUDIOARCHIVE_CONFIG_FREQUENCY_PROFILE_FILL_COLOR_DESC" default="#0d6efd" />
-			<field name="player_frequency_profile_line_color" type="color" format="hex" label="COM_AUDIOARCHIVE_CONFIG_FREQUENCY_PROFILE_LINE_COLOR_LABEL" description="COM_AUDIOARCHIVE_CONFIG_FREQUENCY_PROFILE_LINE_COLOR_DESC" default="#8bb9fe" />
-			<field name="player_frequency_profile_grid_color" type="color" format="hex" label="COM_AUDIOARCHIVE_CONFIG_FREQUENCY_PROFILE_GRID_COLOR_LABEL" description="COM_AUDIOARCHIVE_CONFIG_FREQUENCY_PROFILE_GRID_COLOR_DESC" default="#94a3b8" />
-		</fieldset>
-
-        <fieldset name="downloads" label="COM_AUDIOARCHIVE_CONFIG_DOWNLOADS_SECTION_LABEL">
-
-            <field name="allow_original_downloads" type="radio" layout="joomla.form.field.radio.switcher" label="COM_AUDIOARCHIVE_CONFIG_ALLOW_DOWNLOADS_LABEL" description="COM_AUDIOARCHIVE_CONFIG_ALLOW_DOWNLOADS_DESC" default="1"><option value="0">JNO</option><option value="1">JYES</option></field>
-            <field name="download_mode" type="list" label="COM_AUDIOARCHIVE_DOWNLOAD_MODE" description="COM_AUDIOARCHIVE_DOWNLOAD_MODE_DESC" default="direct" validate="options" showon="allow_original_downloads:1">
-                <option value="direct">COM_AUDIOARCHIVE_DOWNLOAD_MODE_DIRECT</option>
-                <option value="ticket">COM_AUDIOARCHIVE_DOWNLOAD_MODE_TICKET</option>
+                <option value="pause">COM_AUDIOARCHIVE_PAUSE_BEHAVIOR_PAUSE</option>
+                <option value="stop">COM_AUDIOARCHIVE_PAUSE_BEHAVIOR_STOP</option>
             </field>
-            <field name="download_access_level" type="accesslevel" label="COM_AUDIOARCHIVE_CONFIG_DOWNLOAD_ACCESS_LEVEL_LABEL" description="COM_AUDIOARCHIVE_CONFIG_DOWNLOAD_ACCESS_LEVEL_DESC" default="1" showon="allow_original_downloads:1" />
         </fieldset>
+        <fieldset name="frequency_profile_style" label="COM_AUDIOARCHIVE_CONFIG_FREQUENCY_PROFILE_STYLE_SECTION_LABEL">
+            <field name="player_frequency_profile_background_color" type="color" format="hex" label="COM_AUDIOARCHIVE_CONFIG_FREQUENCY_PROFILE_BACKGROUND_COLOR_LABEL" description="COM_AUDIOARCHIVE_CONFIG_FREQUENCY_PROFILE_BACKGROUND_COLOR_DESC" default="#111827"/>
+            <field name="player_frequency_profile_fill_color" type="color" format="hex" label="COM_AUDIOARCHIVE_CONFIG_FREQUENCY_PROFILE_FILL_COLOR_LABEL" description="COM_AUDIOARCHIVE_CONFIG_FREQUENCY_PROFILE_FILL_COLOR_DESC" default="#0d6efd"/>
+            <field name="player_frequency_profile_line_color" type="color" format="hex" label="COM_AUDIOARCHIVE_CONFIG_FREQUENCY_PROFILE_LINE_COLOR_LABEL" description="COM_AUDIOARCHIVE_CONFIG_FREQUENCY_PROFILE_LINE_COLOR_DESC" default="#8bb9fe"/>
+            <field name="player_frequency_profile_grid_color" type="color" format="hex" label="COM_AUDIOARCHIVE_CONFIG_FREQUENCY_PROFILE_GRID_COLOR_LABEL" description="COM_AUDIOARCHIVE_CONFIG_FREQUENCY_PROFILE_GRID_COLOR_DESC" default="#94a3b8"/>
+        </fieldset>
+    </fieldset>
+    <fieldset name="player_presentations" label="COM_AUDIOARCHIVE_PROFILES">
+        <field name="editing_presentation" type="list" label="COM_AUDIOARCHIVE_EDIT_PRESENTATION" default="default">
+            <option value="minimal">COM_AUDIOARCHIVE_PRESENTATION_MINIMAL</option>
+            <option value="compact">COM_AUDIOARCHIVE_PRESENTATION_COMPACT</option>
+            <option value="default">COM_AUDIOARCHIVE_PRESENTATION_DEFAULT</option>
+            <option value="featured">COM_AUDIOARCHIVE_PRESENTATION_FEATURED</option>
+            <option value="playlist">COM_AUDIOARCHIVE_PLAYLIST_PLAYER</option>
+        </field>
+        <field name="profile_minimal_show_seek" type="list" label="COM_AUDIOARCHIVE_SHOW_SEEK" default="0" showon="editing_presentation:minimal">
+            <option value="1">JSHOW</option>
+            <option value="0">JHIDE</option>
+        </field>
+        <field name="profile_minimal_show_rewind" type="list" label="COM_AUDIOARCHIVE_PLAYER_REWIND" default="0" showon="editing_presentation:minimal">
+            <option value="1">JSHOW</option>
+            <option value="0">JHIDE</option>
+        </field>
+        <field name="profile_minimal_volume_mode" type="list" label="COM_AUDIOARCHIVE_PLAYER_VOLUME" default="0" showon="editing_presentation:minimal">
+            <option value="0">JHIDE</option>
+            <option value="1">COM_AUDIOARCHIVE_MUTE_ONLY</option>
+            <option value="2">COM_AUDIOARCHIVE_MUTE_SLIDER</option>
+        </field>
+        <field name="profile_minimal_show_speed" type="list" label="COM_AUDIOARCHIVE_BAR_PITCH" default="0" showon="editing_presentation:minimal">
+            <option value="1">JSHOW</option>
+            <option value="0">JHIDE</option>
+        </field>
+        <field name="profile_minimal_show_title" type="list" label="COM_AUDIOARCHIVE_SHOW_TITLE" default="0" showon="editing_presentation:minimal">
+            <option value="1">JSHOW</option>
+            <option value="0">JHIDE</option>
+        </field>
+        <field name="profile_minimal_tight_spacing" type="list" label="COM_AUDIOARCHIVE_TIGHT_SPACING" default="0" showon="editing_presentation:minimal">
+            <option value="1">JYES</option>
+            <option value="0">JNO</option>
+        </field>
+        <field name="player_minimal_button_size" type="number" label="COM_AUDIOARCHIVE_BUTTON_SIZE" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_BUTTON_SIZE_DESC" default="42" min="32" max="88" step="1" showon="editing_presentation:minimal"/>
+        <field name="profile_compact_show_seek" type="list" label="COM_AUDIOARCHIVE_SHOW_SEEK" default="1" showon="editing_presentation:compact">
+            <option value="1">JSHOW</option>
+            <option value="0">JHIDE</option>
+        </field>
+        <field name="profile_compact_show_rewind" type="list" label="COM_AUDIOARCHIVE_PLAYER_REWIND" default="0" showon="editing_presentation:compact">
+            <option value="1">JSHOW</option>
+            <option value="0">JHIDE</option>
+        </field>
+        <field name="profile_compact_volume_mode" type="list" label="COM_AUDIOARCHIVE_PLAYER_VOLUME" default="0" showon="editing_presentation:compact">
+            <option value="0">JHIDE</option>
+            <option value="1">COM_AUDIOARCHIVE_MUTE_ONLY</option>
+            <option value="2">COM_AUDIOARCHIVE_MUTE_SLIDER</option>
+        </field>
+        <field name="profile_compact_show_speed" type="list" label="COM_AUDIOARCHIVE_BAR_PITCH" default="0" showon="editing_presentation:compact">
+            <option value="1">JSHOW</option>
+            <option value="0">JHIDE</option>
+        </field>
+        <field name="profile_compact_show_title" type="list" label="COM_AUDIOARCHIVE_SHOW_TITLE" default="0" showon="editing_presentation:compact">
+            <option value="1">JSHOW</option>
+            <option value="0">JHIDE</option>
+        </field>
+        <field name="profile_compact_tight_spacing" type="list" label="COM_AUDIOARCHIVE_TIGHT_SPACING" default="0" showon="editing_presentation:compact">
+            <option value="1">JYES</option>
+            <option value="0">JNO</option>
+        </field>
+        <field name="player_compact_button_size" type="number" label="COM_AUDIOARCHIVE_BUTTON_SIZE" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_BUTTON_SIZE_DESC" default="48" min="32" max="88" step="1" showon="editing_presentation:compact"/>
+        <field name="profile_default_show_seek" type="list" label="COM_AUDIOARCHIVE_SHOW_SEEK" default="1" showon="editing_presentation:default">
+            <option value="1">JSHOW</option>
+            <option value="0">JHIDE</option>
+        </field>
+        <field name="profile_default_show_rewind" type="list" label="COM_AUDIOARCHIVE_PLAYER_REWIND" default="0" showon="editing_presentation:default">
+            <option value="1">JSHOW</option>
+            <option value="0">JHIDE</option>
+        </field>
+        <field name="profile_default_volume_mode" type="list" label="COM_AUDIOARCHIVE_PLAYER_VOLUME" default="1" showon="editing_presentation:default">
+            <option value="0">JHIDE</option>
+            <option value="1">COM_AUDIOARCHIVE_MUTE_ONLY</option>
+            <option value="2">COM_AUDIOARCHIVE_MUTE_SLIDER</option>
+        </field>
+        <field name="profile_default_show_speed" type="list" label="COM_AUDIOARCHIVE_BAR_PITCH" default="0" showon="editing_presentation:default">
+            <option value="1">JSHOW</option>
+            <option value="0">JHIDE</option>
+        </field>
+        <field name="profile_default_show_title" type="list" label="COM_AUDIOARCHIVE_SHOW_TITLE" default="0" showon="editing_presentation:default">
+            <option value="1">JSHOW</option>
+            <option value="0">JHIDE</option>
+        </field>
+        <field name="profile_default_tight_spacing" type="list" label="COM_AUDIOARCHIVE_TIGHT_SPACING" default="0" showon="editing_presentation:default">
+            <option value="1">JYES</option>
+            <option value="0">JNO</option>
+        </field>
+        <field name="player_default_button_size" type="number" label="COM_AUDIOARCHIVE_BUTTON_SIZE" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_BUTTON_SIZE_DESC" default="54" min="32" max="88" step="1" showon="editing_presentation:default"/>
+        <field name="profile_featured_show_seek" type="list" label="COM_AUDIOARCHIVE_SHOW_SEEK" default="1" showon="editing_presentation:featured">
+            <option value="1">JSHOW</option>
+            <option value="0">JHIDE</option>
+        </field>
+        <field name="profile_featured_show_rewind" type="list" label="COM_AUDIOARCHIVE_PLAYER_REWIND" default="1" showon="editing_presentation:featured">
+            <option value="1">JSHOW</option>
+            <option value="0">JHIDE</option>
+        </field>
+        <field name="profile_featured_volume_mode" type="list" label="COM_AUDIOARCHIVE_PLAYER_VOLUME" default="1" showon="editing_presentation:featured">
+            <option value="0">JHIDE</option>
+            <option value="1">COM_AUDIOARCHIVE_MUTE_ONLY</option>
+            <option value="2">COM_AUDIOARCHIVE_MUTE_SLIDER</option>
+        </field>
+        <field name="profile_featured_show_speed" type="list" label="COM_AUDIOARCHIVE_BAR_PITCH" default="0" showon="editing_presentation:featured">
+            <option value="1">JSHOW</option>
+            <option value="0">JHIDE</option>
+        </field>
+        <field name="profile_featured_show_title" type="list" label="COM_AUDIOARCHIVE_SHOW_TITLE" default="0" showon="editing_presentation:featured">
+            <option value="1">JSHOW</option>
+            <option value="0">JHIDE</option>
+        </field>
+        <field name="profile_featured_tight_spacing" type="list" label="COM_AUDIOARCHIVE_TIGHT_SPACING" default="0" showon="editing_presentation:featured">
+            <option value="1">JYES</option>
+            <option value="0">JNO</option>
+        </field>
+        <field name="player_featured_button_size" type="number" label="COM_AUDIOARCHIVE_BUTTON_SIZE" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_BUTTON_SIZE_DESC" default="54" min="32" max="88" step="1" showon="editing_presentation:featured"/>
+        <field name="player_featured_waveform_height" type="number" label="COM_AUDIOARCHIVE_CONFIG_PLAYER_FEATURED_WAVEFORM_HEIGHT_LABEL" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_FEATURED_WAVEFORM_HEIGHT_DESC" default="100" min="48" max="240" step="1" showon="editing_presentation:featured"/>
+        <field name="profile_playlist_show_seek" type="list" label="COM_AUDIOARCHIVE_SHOW_SEEK" default="1" showon="editing_presentation:playlist">
+            <option value="1">JSHOW</option>
+            <option value="0">JHIDE</option>
+        </field>
+        <field name="profile_playlist_show_rewind" type="list" label="COM_AUDIOARCHIVE_PLAYER_REWIND" default="0" showon="editing_presentation:playlist">
+            <option value="1">JSHOW</option>
+            <option value="0">JHIDE</option>
+        </field>
+        <field name="profile_playlist_volume_mode" type="list" label="COM_AUDIOARCHIVE_PLAYER_VOLUME" default="1" showon="editing_presentation:playlist">
+            <option value="0">JHIDE</option>
+            <option value="1">COM_AUDIOARCHIVE_MUTE_ONLY</option>
+            <option value="2">COM_AUDIOARCHIVE_MUTE_SLIDER</option>
+        </field>
+        <field name="profile_playlist_show_speed" type="list" label="COM_AUDIOARCHIVE_BAR_PITCH" default="0" showon="editing_presentation:playlist">
+            <option value="1">JSHOW</option>
+            <option value="0">JHIDE</option>
+        </field>
+        <field name="profile_playlist_show_title" type="list" label="COM_AUDIOARCHIVE_SHOW_TITLE" default="1" showon="editing_presentation:playlist">
+            <option value="1">JSHOW</option>
+            <option value="0">JHIDE</option>
+        </field>
+        <field name="profile_playlist_tight_spacing" type="list" label="COM_AUDIOARCHIVE_TIGHT_SPACING" default="0" showon="editing_presentation:playlist">
+            <option value="1">JYES</option>
+            <option value="0">JNO</option>
+        </field>
+        <field name="player_playlist_button_size" type="number" label="COM_AUDIOARCHIVE_BUTTON_SIZE" description="COM_AUDIOARCHIVE_CONFIG_PLAYER_BUTTON_SIZE_DESC" default="54" min="32" max="88" step="1" showon="editing_presentation:playlist"/>
+        <field name="playlist_show_analyses" type="radio" layout="joomla.form.field.radio.switcher" label="COM_AUDIOARCHIVE_PLAYLIST_ANALYSES" default="0" showon="editing_presentation:playlist">
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+    </fieldset>
+    <fieldset name="playback_bar" label="COM_AUDIOARCHIVE_SETTINGS_BAR">
+        <field name="player_clip_artwork" type="list" label="COM_AUDIOARCHIVE_COVER_PLAYER" default="0">
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="player_global_bar" type="list" label="COM_AUDIOARCHIVE_GLOBAL_PLAYER" default="1">
+            <option value="1">JYES</option>
+            <option value="0">JNO</option>
+        </field>
+        <field name="bar_volume" type="radio" layout="joomla.form.field.radio.switcher" label="COM_AUDIOARCHIVE_BAR_VOLUME" description="COM_AUDIOARCHIVE_BAR_VOLUME_HELP" default="0">
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="bar_rewind" type="radio" layout="joomla.form.field.radio.switcher" label="COM_AUDIOARCHIVE_BAR_REWIND" description="COM_AUDIOARCHIVE_BAR_REWIND_HELP" default="0">
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="bar_speed" type="list" label="COM_AUDIOARCHIVE_BAR_PITCH" default="1">
+            <option value="1">JSHOW</option>
+            <option value="0">JHIDE</option>
+        </field>
+        <field name="bar_seek" type="list" label="COM_AUDIOARCHIVE_SHOW_SEEK" default="1">
+            <option value="1">JSHOW</option>
+            <option value="0">JHIDE</option>
+        </field>
+        <field name="bar_ratings" type="list" label="COM_AUDIOARCHIVE_RATING" default="1">
+            <option value="1">JSHOW</option>
+            <option value="0">JHIDE</option>
+        </field>
+    </fieldset>
+    <fieldset name="downloads" label="COM_AUDIOARCHIVE_CONFIG_DOWNLOADS_SECTION_LABEL">
+        <field name="allow_original_downloads" type="radio" layout="joomla.form.field.radio.switcher" label="COM_AUDIOARCHIVE_CONFIG_ALLOW_DOWNLOADS_LABEL" description="COM_AUDIOARCHIVE_CONFIG_ALLOW_DOWNLOADS_DESC" default="1">
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field name="download_mode" type="list" label="COM_AUDIOARCHIVE_DOWNLOAD_MODE" description="COM_AUDIOARCHIVE_DOWNLOAD_MODE_DESC" default="direct" validate="options" showon="allow_original_downloads:1">
+            <option value="direct">COM_AUDIOARCHIVE_DOWNLOAD_MODE_DIRECT</option>
+            <option value="ticket">COM_AUDIOARCHIVE_DOWNLOAD_MODE_TICKET</option>
+        </field>
+        <field name="download_access_level" type="accesslevel" label="COM_AUDIOARCHIVE_CONFIG_DOWNLOAD_ACCESS_LEVEL_LABEL" description="COM_AUDIOARCHIVE_CONFIG_DOWNLOAD_ACCESS_LEVEL_DESC" default="1" showon="allow_original_downloads:1"/>
     </fieldset>
 
     <fieldset name="detail" label="COM_AUDIOARCHIVE_CONFIG_DETAIL_LABEL">
@@ -426,6 +565,7 @@
             <field name="detail_show_creation_year" type="radio" layout="joomla.form.field.radio.switcher" label="COM_AUDIOARCHIVE_METADATA_CREATION_YEAR" default="1"><option value="0">JHIDE</option><option value="1">JSHOW</option></field>
             <field name="detail_show_lyrics" type="radio" layout="joomla.form.field.radio.switcher" label="COM_AUDIOARCHIVE_METADATA_LYRICS" default="1"><option value="0">JHIDE</option><option value="1">JSHOW</option></field>
         </fieldset>
+        <field name="detail_show_cover" type="radio" layout="joomla.form.field.radio.switcher" label="COM_AUDIOARCHIVE_DETAIL_COVER" default="1"><option value="1">JSHOW</option><option value="0">JHIDE</option></field>
         <field name="detail_show_category" type="radio" layout="joomla.form.field.radio.switcher" label="COM_AUDIOARCHIVE_CONFIG_DETAIL_CATEGORY_LABEL" default="1"><option value="0">JHIDE</option><option value="1">JSHOW</option></field>
         <field name="detail_show_tags" type="radio" layout="joomla.form.field.radio.switcher" label="COM_AUDIOARCHIVE_CONFIG_DETAIL_TAGS_LABEL" default="1"><option value="0">JHIDE</option><option value="1">JSHOW</option></field>
         <field name="detail_show_download" type="radio" layout="joomla.form.field.radio.switcher" label="COM_AUDIOARCHIVE_CONFIG_DETAIL_DOWNLOAD_LABEL" description="COM_AUDIOARCHIVE_CONFIG_DETAIL_DOWNLOAD_DESC" default="1"><option value="0">JHIDE</option><option value="1">JSHOW</option></field>

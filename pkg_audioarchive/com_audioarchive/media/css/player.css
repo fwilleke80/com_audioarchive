@@ -718,7 +718,7 @@
 }
 
 /* Keep the 0.13.5 grid: transport, flexible position slider, mute controls. */
-.audioarchive-custom-player--featured .audioarchive-custom-player-transport
+.audioarchive-custom-player .audioarchive-custom-player-transport
 {
 	display: flex;
 	align-items: center;
@@ -759,13 +759,13 @@
 .audioarchive-global-player img { width: 3rem; height: 3rem; object-fit: cover; }
 .audioarchive-global-player > a { max-width: 35vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .audioarchive-global-player > input { flex: 1; min-width: 5rem; }
-body:has(.audioarchive-global-player:not([hidden])) { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+body:has(.audioarchive-global-player:not([hidden])) { padding-bottom: var(--audioarchive-bar-height, calc(6rem + env(safe-area-inset-bottom))); }
 
 .audioarchive-custom-player.audioarchive-player-tight { padding: .25rem; }
 .audioarchive-player-tight .audioarchive-custom-player-controls { gap: .25rem; }
 .audioarchive-controller-title { display: block; margin-bottom: .35rem; }
 
-.audioarchive-global-player button
+.audioarchive-global-player > button
 {
 	border: 0;
 	border-radius: 50%;
@@ -774,12 +774,15 @@ body:has(.audioarchive-global-player:not([hidden])) { padding-bottom: calc(6rem 
 	width: 2.5rem;
 	height: 2.5rem;
 }
-.audioarchive-global-player button svg { width: 1.4rem; fill: currentColor; }
+.audioarchive-global-player > button svg { width: 1.4rem; fill: currentColor; }
 .audioarchive-bar-toggle[data-playing="true"] .play,
 .audioarchive-bar-toggle[data-playing="false"] .pause { display: none; }
-.audioarchive-global-player > input { max-width: 32rem; }
-.audioarchive-global-player label input { width: clamp(8rem, 17vw, 15rem); vertical-align: middle; }
-.audioarchive-global-player .audioarchive-bar-volume { max-width: 6rem; }
+.audioarchive-global-player > input { flex: 3 1 12rem; }
+.audioarchive-global-player label { display: flex; flex: 1 1 12rem; align-items: center; gap: .4rem; white-space: nowrap; }
+.audioarchive-global-player label input { flex: 1; width: 6rem; min-width: 4rem; }
+.audioarchive-global-player .audioarchive-bar-volume { flex: 1 1 7rem; max-width: 9rem; }
+.audioarchive-bar-mute[data-muted="true"] .sound,
+.audioarchive-bar-mute[data-muted="false"] .silent { display: none; }
 .audioarchive-global-player > a { color: inherit; font-weight: 600; }
 @media (prefers-reduced-motion: no-preference)
 {
@@ -788,3 +791,16 @@ body:has(.audioarchive-global-player:not([hidden])) { padding-bottom: calc(6rem 
 }
 
 .audioarchive-global-player img[hidden] { display: block; visibility: hidden; }
+
+.audioarchive-global-player [hidden]:not(img) { display: none; }
+.audioarchive-custom-player input[data-player-volume] { width: 7rem; max-width: 100%; }
+.audioarchive-custom-player-controls:has([data-player-volume]),
+.audioarchive-custom-player--minimal .audioarchive-custom-player-controls:has(:nth-child(2)),
+.audioarchive-custom-player--compact .audioarchive-custom-player-controls:has([data-audioarchive-rewind])
+{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+.audioarchive-custom-player-controls:has([data-player-volume]) .audioarchive-custom-player-main { flex: 1 1 8rem; }

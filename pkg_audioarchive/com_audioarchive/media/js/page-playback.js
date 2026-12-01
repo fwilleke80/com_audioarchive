@@ -85,6 +85,12 @@ function refresh()
 	controls.rewind.hidden = settings.showRewind !== '1';
 	controls.rewind.setAttribute('aria-label', settings.barRewind);
 	controls.rewind.title = settings.barRewind;
+	controls.mute.hidden = settings.showVolume !== '1';
+	controls.mute.setAttribute('aria-label', transport.muted ? settings.barUnmute : settings.barMute);
+	controls.mute.title = transport.muted ? settings.barUnmute : settings.barMute;
+	controls.mute.dataset.muted = String(transport.muted);
+	controls.seek.hidden = controls.time.hidden = settings.showSeek === '0';
+	controls.label.hidden = settings.showSpeed === '0';
 	controls.volume.hidden = settings.showVolume !== '1';
 	controls.volume.setAttribute('aria-label', settings.barVolume);
 	controls.volume.value = transport.muted ? 0 : transport.volume;
@@ -163,6 +169,20 @@ function initialize()
 	speed.min = '-2';
 	speed.max = '2';
 	speed.step = '.01';
+	const ratings = add('div');
+	ratings.hidden = true;
+	const mute = add('button');
+	mute.type = 'button';
+	mute.className = 'audioarchive-bar-mute';
+	mute.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound" d="M15 7q6 5 0 10l-1-2q4-3 0-6z"/><path class="silent" d="m15 9 2 2 2-2 1 1-2 2 2 2-1 1-2-2-2 2-1-1 2-2-2-2z"/></svg>';
+	let lastVolume = 1;
+	mute.addEventListener('click', () =>
+	{
+		if (transport.volume > 0) lastVolume = transport.volume;
+		else transport.volume = lastVolume;
+		transport.muted = !transport.muted;
+		refresh();
+	});
 	const volume = add('input');
 	volume.type = 'range';
 	volume.className = 'audioarchive-bar-volume';
@@ -171,11 +191,20 @@ function initialize()
 	volume.step = '.01';
 	volume.addEventListener('input', () =>
 	{
-		transport.volume = Number(volume.value);
-		transport.muted = Number(volume.value) === 0;
+		const level = Number(volume.value);
+		if (transport.volume > 0) lastVolume = transport.volume;
+		transport.volume = level;
+		transport.muted = level === 0;
 	});
-	controls = {volume, rewind, cover, title, toggle, seek, time, speedLabel, speed};
+	controls = {label, ratings, mute, volume, rewind, cover, title, toggle, seek, time, speedLabel, speed};
 	document.body.append(bar);
+	if (typeof ResizeObserver !== 'undefined')
+	{
+		new ResizeObserver(() =>
+		{
+			document.body.style.setProperty('--audioarchive-bar-height', bar.offsetHeight + 'px');
+		}).observe(bar);
+	}
 	toggle.addEventListener('click', () =>
 	{
 		if (transport.paused) views.get(owner).play().catch(() => dispatch('error', activeKey));
@@ -189,7 +218,8 @@ function initialize()
 	{
 		transport.preservesPitch = false;
 		transport.webkitPreservesPitch = false;
-		bottomRate = 2 ** Number(event.target.value);
+		const octaves = Number(event.target.value);
+		bottomRate = Math.abs(octaves) <= .05 ? 1 : 2 ** octaves;
 		transport.playbackRate = bottomRate;
 		refresh();
 	});
@@ -244,6 +274,26 @@ export function playbackFor(element)
 		owner = element;
 		activeKey = key(element);
 		const presentation = element.closest('[data-global-bar]');
+		const template = document.querySelector?.('[data-bar-rating-template]');
+		if (template && controls.ratings.dataset.clipId !== element.dataset.clipId)
+		{
+			const id = element.dataset.clipId;
+			controls.ratings.dataset.clipId = id;
+			controls.ratings.hidden = !(Number(id) > 0);
+			controls.ratings.replaceChildren();
+			if (!controls.ratings.hidden)
+			{
+				const widget = template.content.firstElementChild.cloneNode(true);
+				widget.dataset.clipId = id;
+				for (const button of widget.querySelectorAll('button'))
+				{
+					button.disabled = true;
+					button.setAttribute('aria-label', button.getAttribute('aria-label').replace('{clip}', () => element.dataset.clipTitle));
+				}
+				controls.ratings.append(widget);
+				document.dispatchEvent(new CustomEvent('audioarchive:ratingadded', {detail: widget}));
+			}
+		}
 		if (bar && presentation)
 		{
 			for (const name of ['background', 'text', 'accent'])

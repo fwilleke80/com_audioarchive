@@ -1,8 +1,6 @@
-# Cover-image uploads (0.15.6)
+# Cover images
 
-Clip covers are part of the backend and frontend edit forms, including new clip uploads. Choose a JPEG, PNG or WebP file to see a local preview, then use the form's **Save** or **Apply** action to store it. Selecting a file does not send it to the server.
-
-**Remove cover** marks the cover for removal when the form is saved. **Undo cover change** clears the pending selection/removal. **Cancel** leaves the stored cover unchanged. A failed save also preserves the stored cover; after a failed submission, select the image again because browsers do not repopulate file inputs.
+Drop a JPEG, PNG or WebP image onto the clip editor’s artwork area, or activate it to choose a file. The × in the upper-right corner stages removal. Save or Save & Close applies the change. Cancel preserves the saved artwork. After a failed submission, choose the file again.
 
 Account playlists use the same pending workflow. Choose a file or mark **Remove cover**, then use the Playlists page's **Save** button to commit names, clip contents and covers together. **Cancel** discards all pending playlist edits. **Undo cover change** affects only the selected playlist's cover. Switching playlists retains pending selections; new playlists can have a cover in their first save. Failed saves preserve the pending selection for retry. Guest browser playlists do not support covers.
 

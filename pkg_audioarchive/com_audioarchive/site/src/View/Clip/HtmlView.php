@@ -34,6 +34,9 @@ class HtmlView extends BaseHtmlView
 	/** @var string */
 	public string $streamUrl = '';
 
+    /** @var string Accessible artwork URL for the detail header. */
+    public string $coverUrl = '';
+
 	/** @var string */
 	public string $downloadUrl = '';
 
@@ -142,6 +145,15 @@ class HtmlView extends BaseHtmlView
 			(array) $application->getIdentity()->getAuthorisedViewLevels()
 		);
 		$this->archiveItemId = $routeItemId;
+        if ((int) $this->params->get('detail_show_cover', 1) && (int) $item->state === 1)
+        {
+            $db = Factory::getContainer()->get(DatabaseInterface::class);
+            $id = (int) $item->id;
+            if ($db->setQuery("SELECT 1 FROM #__audioarchive_covers WHERE entity_type='clip' AND entity_id=" . $id)->loadResult())
+            {
+                $this->coverUrl = Route::_('index.php?option=com_audioarchive&task=stream.cover&format=raw&id=' . $id . '&Itemid=' . $routeItemId, false);
+            }
+        }
 
 		$this->relatedClips = $model->getRelatedClips($item);
 

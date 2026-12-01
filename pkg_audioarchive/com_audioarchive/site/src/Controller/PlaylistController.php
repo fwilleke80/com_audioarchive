@@ -105,7 +105,17 @@ class PlaylistController extends BaseController
 			$authorisedViewLevels = (array) $identity->getAuthorisedViewLevels();
 			$items = [];
 
-			foreach ($this->resolveIdsByUuid($database, $uuids) as $uuid => $id)
+			$ids = $this->resolveIdsByUuid($database, $uuids);
+			$availability = [];
+			if ($application->getInput()->getBool('analyses'))
+			{
+				foreach (['waveform', 'spectrogram', 'frequency_profile'] as $type)
+				{
+					$availability[$type] = \Punga\Component\Audioarchive\Site\Service\ClipSelectionService::getAvailableAnalysisClipIds($database, array_values($ids), $type);
+				}
+			}
+
+			foreach ($ids as $uuid => $id)
 			{
 				$clip = $mediaService->getPublicClip($id, true);
 
@@ -131,7 +141,16 @@ class PlaylistController extends BaseController
 					Route::TLS_IGNORE,
 					true
 				);
+				$analyses = [];
+				foreach ($availability as $type => $available)
+				{
+					if (isset($available[$id]))
+					{
+						$analyses[$type] = Route::_(RouteHelper::getAnalysisRoute($id, $type, $archiveItemId), false);
+					}
+				}
 				$items[$uuid] = [
+					'analyses' => $analyses,
 					'normalization_gain' => \Punga\Component\Audioarchive\Administrator\Service\PlaybackNormalizationService::forClip((int) $clip->id),
 					'uuid' => (string) $clip->uuid,
 					'id' => $id,

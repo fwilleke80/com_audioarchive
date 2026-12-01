@@ -47,9 +47,23 @@ $option = static function (string $name, bool $fallback) use ($params, $defaults
 	}
 	return in_array((string) $value, ['0', '1'], true) ? (bool) $value : $fallback;
 };
-$showSeek = $option('player_show_seek', $showSeek);
-$showMute = $option('player_show_mute', $showMute);
-$showVarispeed = $option('player_show_speed', $showVarispeed);
+/** @brief Resolve a local override against the active presentation's controls. */
+$setting = static function (string $key, int $fallback) use ($params, $defaults, $presentation): int
+{
+    $local = $params->get('player_' . $key, '');
+    if ($local !== '' && $local !== null) return (int) $local;
+    return (int) $defaults->get('profile_' . $presentation . '_' . $key, $fallback);
+};
+$showSeek = $setting('show_seek', (int) $showSeek);
+$showRewind = $setting('show_rewind', (int) ($presentation === 'featured'));
+$volumeMode = (int) $defaults->get('profile_' . $presentation . '_volume_mode', (int) $showMute);
+if ((string) $params->get('player_show_mute', '') !== '')
+{
+    $volumeMode = (int) $params->get('player_show_mute');
+}
+$showMute = $volumeMode > 0;
+$showVarispeed = $setting('show_speed', (int) $showVarispeed);
+$showTitle = $setting('show_title', (int) $isPlaylist);
 $audioId = trim((string) ($data['audioId'] ?? 'audioarchive-player'));
 $seekId = $audioId . '-seek';
 $varispeedId = $audioId . '-varispeed';
@@ -58,9 +72,10 @@ $streamUrl = trim((string) ($data['streamUrl'] ?? ''));
 $waveformUrl = $showAnalysis ? trim((string) ($data['waveformUrl'] ?? '')) : '';
 $spectrogramUrl = $showAnalysis ? trim((string) ($data['spectrogramUrl'] ?? '')) : '';
 $frequencyProfileUrl = $showAnalysis ? trim((string) ($data['frequencyProfileUrl'] ?? '')) : '';
-$hasWaveform = $waveformUrl !== '';
-$hasSpectrogram = $spectrogramUrl !== '';
-$hasFrequencyProfile = $frequencyProfileUrl !== '';
+$playlistAnalyses = $isPlaylist && $option('playlist_show_analyses', false);
+$hasWaveform = $playlistAnalyses || $waveformUrl !== '';
+$hasSpectrogram = $playlistAnalyses || $spectrogramUrl !== '';
+$hasFrequencyProfile = $playlistAnalyses || $frequencyProfileUrl !== '';
 $hasAnalysis = $hasWaveform || $hasSpectrogram || $hasFrequencyProfile;
 $preferredAnalysisView = strtolower(trim((string) (
 	$data['preferredAnalysisView']
@@ -73,7 +88,8 @@ $initialAnalysisView = match (true)
 {
 	$preferredAnalysisView === 'spectrogram' && $hasSpectrogram => 'spectrogram',
 	$preferredAnalysisView === 'frequency_profile' && $hasFrequencyProfile => 'frequency_profile',
-	$hasWaveform => 'waveform',
+	$playlistAnalyses = $isPlaylist && $option('playlist_show_analyses', false);
+$hasWaveform => 'waveform',
 	$hasSpectrogram => 'spectrogram',
 	$hasFrequencyProfile => 'frequency_profile',
 	default => '',
@@ -112,7 +128,7 @@ $buttonSizeParameter = match ($presentation)
 	'minimal' => 'player_minimal_button_size',
 	'compact' => 'player_compact_button_size',
 	'featured' => 'player_featured_button_size',
-	'playlist' => 'player_default_button_size',
+	'playlist' => 'player_playlist_button_size',
 	default => 'player_default_button_size',
 };
 $buttonSizeFallback = match ($presentation)
@@ -125,7 +141,7 @@ $className = trim(
 	'audioarchive-custom-player audioarchive-custom-player--' . $presentation . ' '
 	. (string) ($data['class'] ?? '')
 );
-$className .= $option('player_tight_spacing', false) ? ' audioarchive-player-tight' : '';
+$className .= $setting('tight_spacing', 0) ? ' audioarchive-player-tight' : '';
 $className .= $hasAnalysis ? ' has-analysis' : ' no-analysis';
 $className .= $hasWaveform ? ' has-waveform' : ' no-waveform';
 $className .= $hasSpectrogram ? ' has-spectrogram' : ' no-spectrogram';
@@ -141,7 +157,7 @@ $style = implode(';', [
 	'--audioarchive-frequency-profile-line:' . $normaliseColor($params->get('player_frequency_profile_line_color'), '#8bb9fe'),
 	'--audioarchive-frequency-profile-grid:' . $normaliseColor($params->get('player_frequency_profile_grid_color'), '#94a3b8'),
 	'--audioarchive-player-radius:' . $normaliseInteger($params->get('player_border_radius'), 14, 0, 40) . 'px',
-	'--audioarchive-player-button-size:' . $normaliseInteger($params->get($buttonSizeParameter), $buttonSizeFallback, 32, 88) . 'px',
+	'--audioarchive-player-button-size:' . $normaliseInteger($params->get($buttonSizeParameter, $defaults->get($buttonSizeParameter)), $buttonSizeFallback, 32, 88) . 'px',
 	'--audioarchive-waveform-height:' . $normaliseInteger($params->get('player_featured_waveform_height'), 100, 48, 240) . 'px',
 ]);
 ?>
@@ -150,10 +166,14 @@ $style = implode(';', [
 	style="<?php echo $escape($style); ?>"
 	data-audioarchive-custom-player
 	data-bar-label="<?php echo $escape(\Joomla\CMS\Language\Text::_('COM_AUDIOARCHIVE_GLOBAL_PLAYER')); ?>"
-	data-show-volume="<?php echo (int) $defaults->get('bar_volume', 0); ?>"
+	data-show-seek="<?php echo (int) $defaults->get('bar_seek', 1); ?>"
+    data-show-speed="<?php echo (int) $defaults->get('bar_speed', 1); ?>"
+    data-show-volume="<?php echo (int) $defaults->get('bar_volume', 0); ?>"
 	data-show-rewind="<?php echo (int) $defaults->get('bar_rewind', 0); ?>"
 	data-bar-rewind="<?php echo $escape(\Joomla\CMS\Language\Text::_('COM_AUDIOARCHIVE_PLAYER_REWIND')); ?>"
-	data-bar-volume="<?php echo $escape(\Joomla\CMS\Language\Text::_('COM_AUDIOARCHIVE_PLAYER_VOLUME')); ?>"
+	data-bar-mute="<?php echo $escape(\Joomla\CMS\Language\Text::_('COM_AUDIOARCHIVE_PLAYER_MUTE')); ?>"
+    data-bar-unmute="<?php echo $escape(\Joomla\CMS\Language\Text::_('COM_AUDIOARCHIVE_PLAYER_UNMUTE')); ?>"
+    data-bar-volume="<?php echo $escape(\Joomla\CMS\Language\Text::_('COM_AUDIOARCHIVE_PLAYER_VOLUME')); ?>"
 	data-bar-play="<?php echo $escape(\Joomla\CMS\Language\Text::_('COM_AUDIOARCHIVE_PLAYER_PLAY')); ?>"
 	data-bar-pause="<?php echo $escape(\Joomla\CMS\Language\Text::_('COM_AUDIOARCHIVE_PLAYER_PAUSE')); ?>"
 	data-bar-seek="<?php echo $escape($seekLabel); ?>" data-bar-speed="<?php echo $escape(\Joomla\CMS\Language\Text::_('COM_AUDIOARCHIVE_BAR_PITCH')); ?>"
@@ -173,12 +193,12 @@ $style = implode(';', [
 	<?php endif; ?>
 
 	<div class="audioarchive-custom-player-ui" data-audioarchive-custom-ui hidden>
-		<?php if (!$isPlaylist && $title !== '' && $option('player_show_title', false)) : ?>
+		<?php if (!$isPlaylist && $title !== '' && $showTitle) : ?>
 			<strong class="audioarchive-controller-title"><?php echo $escape($title); ?></strong>
 		<?php endif; ?>
 		<?php if ($isPlaylist) : ?>
 			<div class="audioarchive-custom-player-playlist-meta">
-				<strong data-audioarchive-playlist-player-title><?php echo $escape($title); ?></strong>
+				<strong <?php echo $showTitle ? '' : 'hidden'; ?> data-audioarchive-playlist-player-title><?php echo $escape($title); ?></strong>
 				<span data-audioarchive-playlist-player-position>0 / 0</span>
 			</div>
 		<?php endif; ?>
@@ -196,7 +216,7 @@ $style = implode(';', [
 					<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M6 5h2v14H6zm3.5 7 8.5 7V5z"/></svg>
 				</button>
 			<?php endif; ?>
-			<?php if ($presentation === 'featured') : ?>
+			<?php if ($showRewind) : ?>
 			<div class="audioarchive-custom-player-transport">
 			<?php endif; ?>
 			<button
@@ -218,7 +238,7 @@ $style = implode(';', [
 				</span>
 			</button>
 
-			<?php if ($presentation === 'featured') : ?>
+			<?php if ($showRewind) : ?>
 			<button type="button" class="audioarchive-custom-player-skip" data-audioarchive-rewind
 			 aria-label="<?php echo $escape(\Joomla\CMS\Language\Text::_('COM_AUDIOARCHIVE_PLAYER_REWIND')); ?>"
 			 title="<?php echo $escape(\Joomla\CMS\Language\Text::_('COM_AUDIOARCHIVE_PLAYER_REWIND')); ?>">
@@ -280,8 +300,11 @@ $style = implode(';', [
 							<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zm11.7 1.3-1.4 1.4 1.8 1.8-1.8 1.8 1.4 1.4 1.8-1.8 1.8 1.8 1.4-1.4-1.8-1.8 1.8-1.8-1.4-1.4-1.8 1.8z"/></svg>
 						</span>
 					</button>
-				</div>
-			<?php endif; ?>
+                    <?php if ($volumeMode === 2) : ?>
+                        <input type="range" min="0" max="1" step=".01" value="1" data-player-volume aria-label="<?php echo $escape(\Joomla\CMS\Language\Text::_('COM_AUDIOARCHIVE_PLAYER_VOLUME')); ?>">
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
 		</div>
 
 		<?php if ($showVarispeed) : ?>
@@ -317,6 +340,7 @@ $style = implode(';', [
 		<?php endif; ?>
 
 		<?php if ($hasAnalysis) : ?>
+            <?php if ($playlistAnalyses) : ?><template data-playlist-analyses><?php endif; ?>
 			<div class="audioarchive-custom-player-analysis" data-audioarchive-player-analysis>
 				<?php if (((int) $hasWaveform + (int) $hasSpectrogram + (int) $hasFrequencyProfile) > 1) : ?>
 					<div class="audioarchive-custom-player-analysis-switch" role="group" aria-label="<?php echo $escape((string) ($labels['analysisView'] ?? 'Analysis view')); ?>">
@@ -397,6 +421,24 @@ $style = implode(';', [
 					</div>
 				<?php endif; ?>
 			</div>
+            <?php if ($playlistAnalyses) : ?></template><?php endif; ?>
 		<?php endif; ?>
 	</div>
 </div>
+
+<?php
+$app = \Joomla\CMS\Factory::getApplication();
+if ($app->isClient('site') && empty($data['embedded']) && $option('player_global_bar', true)
+    && (int) $defaults->get('bar_ratings', 1) && (int) $defaults->get('enable_ratings', 1) && !$app->get('audioarchive.barRatingRendered', false)) :
+    $app->set('audioarchive.barRatingRendered', true);
+    $app->getDocument()->getWebAssetManager()->useScript('com_audioarchive.social');
+    $ratingService = new \Punga\Component\Audioarchive\Site\Service\RatingService(
+        \Joomla\CMS\Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class), $defaults, $app->getIdentity()
+    );
+?>
+<template data-bar-rating-template
+    data-audioarchive-rating-endpoint="<?php echo $escape(\Joomla\CMS\Router\Route::_(\Punga\Component\Audioarchive\Site\Helper\RouteHelper::getRatingRoute(), false)); ?>"
+    data-audioarchive-rating-token="<?php echo $escape(\Joomla\CMS\Session\Session::getFormToken()); ?>">
+    <?php echo \Joomla\CMS\Layout\LayoutHelper::render('interaction.rating', ['canVote' => $ratingService->canVote(), 'title' => '{clip}'], null, ['component' => 'com_audioarchive', 'client' => 0]); ?>
+</template>
+<?php endif; ?>

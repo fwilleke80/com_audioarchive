@@ -1,6 +1,6 @@
 import {mountPlaylistCovers} from './playlist-covers.js?v=0.18.6';
 import {openSoundboardChooser, renderSoundboardChoices} from './board-chooser.js?v=0.18.6';
-import {playbackFor, playNormalized, updateNormalization} from './page-playback.js?v=0.19.2';
+import {playbackFor, playNormalized, updateNormalization} from './page-playback.js?v=0.19.5';
 import {Collections} from './collections.js?v=0.18.6';
 const PLAYLIST_STORAGE_KEY = 'com_audioarchive.playlists.v1';
 const PLAYLIST_STORAGE_VERSION = 1;
@@ -1560,32 +1560,32 @@ async function initialisePlaylistPage()
 
 	const getCurrentPlaylist = () => temporaryPlaylist || findPlaylist(store, store.selectedId);
 	const coverControl = root.querySelector('[data-audioarchive-cover]');
-    const saveButton = root.querySelector('[data-playlist-save]');
-    const cancelButton = root.querySelector('[data-playlist-cancel]');
-    /** @brief Ignore refreshed display metadata and the currently selected playlist when detecting edits. */
-    const signature = value => JSON.stringify(value.playlists.map(list => [list.id, list.name, list.items.map(item => item.uuid)]));
-    const covers = mountPlaylistCovers(coverControl,
-        () => Collections.backend === 'server' && !temporaryPlaylist ? store.selectedId : '',
-        id => acknowledged.playlists.some(list => list.id === id),
-        () => updateDraft());
-    const dirty = () => [...covers.pending.keys()].some(id => store.playlists.some(list => list.id === id));
-    /** @brief Expose the pending state without persisting it. */
-    const updateDraft = () =>
-    {
-        const pending = covers.pending.has(store.selectedId);
-        saveButton.disabled = cancelButton.disabled = saving || !pending;
-        const group = root.querySelector('[data-playlist-cover-save]');
-        if (group) group.hidden = !pending;
-    };
-    /** @brief Ordinary playlist edits are recorded only after their immediate save succeeds. */
-    const recordEdit = (...args) => recordPlaylistInteraction(...args);
-    const coverToggle = root.querySelector('[data-playlist-cover-toggle]');
-    const coverEditor = root.querySelector('[data-playlist-cover-editor]');
-    coverToggle?.addEventListener('click', () =>
-    {
-        coverEditor.hidden = !coverEditor.hidden;
-        coverToggle.setAttribute('aria-expanded', String(!coverEditor.hidden));
-    });
+	const saveButton = root.querySelector('[data-playlist-save]');
+	const cancelButton = root.querySelector('[data-playlist-cancel]');
+	/** @brief Ignore refreshed display metadata and the currently selected playlist when detecting edits. */
+	const signature = value => JSON.stringify(value.playlists.map(list => [list.id, list.name, list.items.map(item => item.uuid)]));
+	const covers = mountPlaylistCovers(coverControl,
+		() => Collections.backend === 'server' && !temporaryPlaylist ? store.selectedId : '',
+		id => acknowledged.playlists.some(list => list.id === id),
+		() => updateDraft());
+	const dirty = () => [...covers.pending.keys()].some(id => store.playlists.some(list => list.id === id));
+	/** @brief Expose the pending state without persisting it. */
+	const updateDraft = () =>
+	{
+		const pending = covers.pending.has(store.selectedId);
+		saveButton.disabled = cancelButton.disabled = saving || !pending;
+		const group = root.querySelector('[data-playlist-cover-save]');
+		if (group) group.hidden = !pending;
+	};
+	/** @brief Ordinary playlist edits are recorded only after their immediate save succeeds. */
+	const recordEdit = (...args) => recordPlaylistInteraction(...args);
+	const coverToggle = root.querySelector('[data-playlist-cover-toggle]');
+	const coverEditor = root.querySelector('[data-playlist-cover-editor]');
+	coverToggle?.addEventListener('click', () =>
+	{
+		coverEditor.hidden = !coverEditor.hidden;
+		coverToggle.setAttribute('aria-expanded', String(!coverEditor.hidden));
+	});
 
 	const leaveSharedUrl = () =>
 	{
@@ -1595,36 +1595,36 @@ async function initialisePlaylistPage()
 		window.history.replaceState(window.history.state, '', url.toString());
 	};
 
-    /** @brief Immediately persist playlist edits, keeping pending cover files separate. */
-    const saveStore = async () =>
-    {
-        if (saving) return false;
-        if (signature(store) === signature(acknowledged) && store.selectedId === acknowledged.selectedId) return true;
-        saving = true;
-        updateDraft();
-        try
-        {
-            if (await Collections.write(PLAYLIST_STORAGE_KEY, store))
-            {
-                acknowledged = structuredClone(store);
-                for (const id of covers.pending.keys())
-                {
-                    if (!store.playlists.some(list => list.id === id)) covers.pending.delete(id);
-                }
-                return true;
-            }
-            store = structuredClone(acknowledged);
-            currentIndex = getCurrentPlaylist()?.items.findIndex(item => item.uuid === currentUuid) ?? -1;
-            updateManager();
-            renderRows();
-            return false;
-        }
-        finally
-        {
-            saving = false;
-            updateDraft();
-        }
-    };
+	/** @brief Immediately persist playlist edits, keeping pending cover files separate. */
+	const saveStore = async () =>
+	{
+		if (saving) return false;
+		if (signature(store) === signature(acknowledged) && store.selectedId === acknowledged.selectedId) return true;
+		saving = true;
+		updateDraft();
+		try
+		{
+			if (await Collections.write(PLAYLIST_STORAGE_KEY, store))
+			{
+				acknowledged = structuredClone(store);
+				for (const id of covers.pending.keys())
+				{
+					if (!store.playlists.some(list => list.id === id)) covers.pending.delete(id);
+				}
+				return true;
+			}
+			store = structuredClone(acknowledged);
+			currentIndex = getCurrentPlaylist()?.items.findIndex(item => item.uuid === currentUuid) ?? -1;
+			updateManager();
+			renderRows();
+			return false;
+		}
+		finally
+		{
+			saving = false;
+			updateDraft();
+		}
+	};
 
 	const setStatus = (message) =>
 	{
@@ -1663,9 +1663,9 @@ async function initialisePlaylistPage()
 		}
 
 		void covers.refresh();
-        updateDraft();
-        if (coverToggle) coverToggle.hidden = temporaryPlaylist !== null || Collections.backend !== 'server';
-        if (coverEditor && coverToggle?.hidden) coverEditor.hidden = true;
+		updateDraft();
+		if (coverToggle) coverToggle.hidden = temporaryPlaylist !== null || Collections.backend !== 'server';
+		if (coverEditor && coverToggle?.hidden) coverEditor.hidden = true;
 		root.querySelectorAll('[data-audioarchive-playlist-rename], [data-audioarchive-playlist-delete]').forEach((button) =>
 		{
 			button.disabled = temporaryPlaylist !== null;
@@ -2035,18 +2035,18 @@ async function initialisePlaylistPage()
 			const actionsCell = document.createElement('td');
 			actionsCell.className = 'com-audioarchive-actions-cell';
 			const menu = document.createElement('details');
-            menu.className = 'com-audioarchive-more';
-            const summary = document.createElement('summary');
-            summary.className = 'btn btn-sm btn-outline-secondary com-audioarchive-row-menu-toggle';
-            summary.textContent = '…';
-            summary.setAttribute('aria-label', `${root.dataset.audioarchiveLabelActions || 'Actions'}: ${item?.title || entry.title}`);
-            const actions = document.createElement('div');
-            actions.className = 'com-audioarchive-more-menu';
-            menu.append(summary, actions);
+			menu.className = 'com-audioarchive-more';
+			const summary = document.createElement('summary');
+			summary.className = 'btn btn-sm btn-outline-secondary com-audioarchive-row-menu-toggle';
+			summary.textContent = '…';
+			summary.setAttribute('aria-label', `${root.dataset.audioarchiveLabelActions || 'Actions'}: ${item?.title || entry.title}`);
+			const actions = document.createElement('div');
+			actions.className = 'com-audioarchive-more-menu';
+			menu.append(summary, actions);
 			if (item)
 			{
 				const share = createPlaylistRowShareMenu(root, item);
-                actions.append(...share.querySelector('.com-audioarchive-share-popover').children);
+				actions.append(...share.querySelector('.com-audioarchive-share-popover').children);
 
 				if (root.dataset.audioarchiveSoundboardEnabled === '1')
 				{
@@ -2114,6 +2114,7 @@ async function initialisePlaylistPage()
 			for (let offset = 0; offset < playlist.items.length; offset += PLAYLIST_RESOLUTION_BATCH_SIZE)
 			{
 				const body = new URLSearchParams();
+				if (player?.querySelector('[data-playlist-analyses]')) body.set('analyses', '1');
 				body.set(
 					'uuids',
 					playlist.items
@@ -2195,131 +2196,131 @@ async function initialisePlaylistPage()
 
 	root.querySelector('[data-audioarchive-playlist-load-soundboard]')?.addEventListener('click', (event) =>
 	{
-        const load = async (target = null) =>
-        {
-    		const playlist = getCurrentPlaylist();
-    		const conversionStatus = root.querySelector('[data-audioarchive-playlist-conversion-status]');
-    		const setConversionStatus = (message) =>
-    		{
-    			if (conversionStatus)
-    			{
-    				conversionStatus.textContent = message;
-    			}
-    		};
+		const load = async (target = null) =>
+		{
+			const playlist = getCurrentPlaylist();
+			const conversionStatus = root.querySelector('[data-audioarchive-playlist-conversion-status]');
+			const setConversionStatus = (message) =>
+			{
+				if (conversionStatus)
+				{
+					conversionStatus.textContent = message;
+				}
+			};
 
-    		if (!playlist || playlist.items.length === 0)
-    		{
-    			setConversionStatus(root.dataset.audioarchiveLabelLoadSoundboardEmpty || 'This playlist has no available clips.');
-    			return false;
-    		}
+			if (!playlist || playlist.items.length === 0)
+			{
+				setConversionStatus(root.dataset.audioarchiveLabelLoadSoundboardEmpty || 'This playlist has no available clips.');
+				return false;
+			}
 
-    		await refreshMetadata(true);
-    		const padCount = Math.max(4, Math.min(36, Number.parseInt(root.dataset.audioarchiveSoundboardPadCount || '12', 10)));
-    		const board = buildSoundboardFromPlaylist(playlist, resolvedItems, padCount);
+			await refreshMetadata(true);
+			const padCount = Math.max(4, Math.min(36, Number.parseInt(root.dataset.audioarchiveSoundboardPadCount || '12', 10)));
+			const board = buildSoundboardFromPlaylist(playlist, resolvedItems, padCount);
 
-    		if (board.length === 0)
-    		{
-    			setConversionStatus(root.dataset.audioarchiveLabelLoadSoundboardEmpty || 'This playlist has no available clips.');
-    			return false;
-    		}
+			if (board.length === 0)
+			{
+				setConversionStatus(root.dataset.audioarchiveLabelLoadSoundboardEmpty || 'This playlist has no available clips.');
+				return false;
+			}
 
-    		const existingBoard = target ? target.items.filter(Boolean) : readOccupiedSoundboardClips(padCount);
+			const existingBoard = target ? target.items.filter(Boolean) : readOccupiedSoundboardClips(padCount);
 
-    		if (
-    			existingBoard.length > 0
-    			&& !window.confirm(target
-                    ? (root.dataset.boardReplaceConfirm || 'Replace the clips in “%s” with this playlist?').replace('%s', target.name)
-                    : formatPlaylistSoundboardLabel(root.dataset.audioarchiveLabelLoadSoundboardConfirm, playlist.name))
-    		)
-    		{
-    			return false;
-    		}
+			if (
+				existingBoard.length > 0
+				&& !window.confirm(target
+					? (root.dataset.boardReplaceConfirm || 'Replace the clips in “%s” with this playlist?').replace('%s', target.name)
+					: formatPlaylistSoundboardLabel(root.dataset.audioarchiveLabelLoadSoundboardConfirm, playlist.name))
+			)
+			{
+				return false;
+			}
 
-    		if (target)
-    		{
-    			await Collections.replaceBoard(target.id, board);
-    		}
-            else if (!await Collections.write(SOUNDBOARD_STORAGE_KEY, board))
-    		{
-    			setConversionStatus(root.dataset.audioarchiveLabelLoadSoundboardError || 'The Sound Board could not be saved.');
-    			return false;
-    		}
+			if (target)
+			{
+				await Collections.replaceBoard(target.id, board);
+			}
+			else if (!await Collections.write(SOUNDBOARD_STORAGE_KEY, board))
+			{
+				setConversionStatus(root.dataset.audioarchiveLabelLoadSoundboardError || 'The Sound Board could not be saved.');
+				return false;
+			}
 
-    		recordEdit(
-    			root.dataset.audioarchiveInteractionUrl || '',
-    			root.dataset.audioarchiveInteractionToken || '',
-    			'audioarchive.soundboard.loaded_from_playlist',
-    			{contextId: playlist.id, contextTitle: playlist.name}
-    		);
-    		setConversionStatus(formatPlaylistSoundboardLabel(
-    			root.dataset.audioarchiveLabelLoadSoundboardSuccess || 'Loaded %d clips into the Sound Board.',
-    			'',
-    			board.length
-    		));
-            return true;
-        };
-        if (Collections.backend === 'server')
-        {
-            openSoundboardChooser(event.currentTarget, null, 36, load);
-        }
-        else void load().catch(error => window.alert(error.message));
-    });
+			recordEdit(
+				root.dataset.audioarchiveInteractionUrl || '',
+				root.dataset.audioarchiveInteractionToken || '',
+				'audioarchive.soundboard.loaded_from_playlist',
+				{contextId: playlist.id, contextTitle: playlist.name}
+			);
+			setConversionStatus(formatPlaylistSoundboardLabel(
+				root.dataset.audioarchiveLabelLoadSoundboardSuccess || 'Loaded %d clips into the Sound Board.',
+				'',
+				board.length
+			));
+			return true;
+		};
+		if (Collections.backend === 'server')
+		{
+			openSoundboardChooser(event.currentTarget, null, 36, load);
+		}
+		else void load().catch(error => window.alert(error.message));
+	});
 
-    saveButton.addEventListener('click', async () =>
-    {
-        if (saving || !covers.pending.has(store.selectedId)) return;
-        if (signature(readPlaylistStore(fallbackName, false)) !== signature(acknowledged))
-        {
-            setStatus(root.dataset.editConflict);
-            return;
-        }
-        saving = true;
-        updateDraft();
-        const controls = [...root.querySelectorAll('button, input, select')].map(element => [element, element.disabled]);
-        controls.forEach(([element]) => { element.disabled = true; });
-        try
-        {
-            const changes = [...covers.pending].filter(([id]) => id === store.selectedId).map(([id, file]) => ({id, file}));
-            if (await Collections.write(PLAYLIST_STORAGE_KEY, store, {preserveDraft: true, covers: changes}))
-            {
-                acknowledged = structuredClone(store);
-                covers.clear(store.selectedId);
-                setStatus(root.dataset.editSaved);
-            }
-        }
-        finally
-        {
-            saving = false;
-            controls.forEach(([element, disabled]) => { element.disabled = disabled; });
-            updateManager();
-            renderRows();
-        }
-    });
-    cancelButton.addEventListener('click', () =>
-    {
-        if (saving) return;
-        covers.clear(store.selectedId);
-        updateDraft();
-    });
-    for (const name of ['click', 'change'])
-    {
-        root.addEventListener(name, event =>
-        {
-            if (saving)
-            {
-                event.preventDefault();
-                event.stopImmediatePropagation();
-            }
-        }, true);
-    }
-    window.addEventListener('beforeunload', event =>
-    {
-        if (dirty())
-        {
-            event.preventDefault();
-            event.returnValue = '';
-        }
-    });
+	saveButton.addEventListener('click', async () =>
+	{
+		if (saving || !covers.pending.has(store.selectedId)) return;
+		if (signature(readPlaylistStore(fallbackName, false)) !== signature(acknowledged))
+		{
+			setStatus(root.dataset.editConflict);
+			return;
+		}
+		saving = true;
+		updateDraft();
+		const controls = [...root.querySelectorAll('button, input, select')].map(element => [element, element.disabled]);
+		controls.forEach(([element]) => { element.disabled = true; });
+		try
+		{
+			const changes = [...covers.pending].filter(([id]) => id === store.selectedId).map(([id, file]) => ({id, file}));
+			if (await Collections.write(PLAYLIST_STORAGE_KEY, store, {preserveDraft: true, covers: changes}))
+			{
+				acknowledged = structuredClone(store);
+				covers.clear(store.selectedId);
+				setStatus(root.dataset.editSaved);
+			}
+		}
+		finally
+		{
+			saving = false;
+			controls.forEach(([element, disabled]) => { element.disabled = disabled; });
+			updateManager();
+			renderRows();
+		}
+	});
+	cancelButton.addEventListener('click', () =>
+	{
+		if (saving) return;
+		covers.clear(store.selectedId);
+		updateDraft();
+	});
+	for (const name of ['click', 'change'])
+	{
+		root.addEventListener(name, event =>
+		{
+			if (saving)
+			{
+				event.preventDefault();
+				event.stopImmediatePropagation();
+			}
+		}, true);
+	}
+	window.addEventListener('beforeunload', event =>
+	{
+		if (dirty())
+		{
+			event.preventDefault();
+			event.returnValue = '';
+		}
+	});
 
 	select?.addEventListener('change', async () =>
 	{
@@ -2623,7 +2624,7 @@ async function initialisePlaylistPage()
 		try
 		{
 			const data = JSON.parse(await file.text());
-            if (saving) return;
+			if (saving) return;
 			const imported = normalisePlaylist(
 				{
 					id: createLocalId(),
@@ -2750,15 +2751,15 @@ async function initialisePlaylistPage()
 		}
 
 		store = readPlaylistStore(fallbackName, false);
-        acknowledged = structuredClone(store);
+		acknowledged = structuredClone(store);
 		void refreshMetadata(true);
 	});
 
 	Collections.mount(root, 'playlist', () => temporaryPlaylist ? '' : store.selectedId, () =>
 	{
-        if (dirty() || saving) return;
+		if (dirty() || saving) return;
 		store = readPlaylistStore(fallbackName, false);
-        acknowledged = structuredClone(store);
+		acknowledged = structuredClone(store);
 		updateManager();
 		void refreshMetadata(true);
 	}, () => !saving && !dirty());

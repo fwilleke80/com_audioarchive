@@ -3764,3 +3764,21 @@
 {
     background: color-mix(in srgb, var(--audioarchive-accent, #0d6efd) 12%, var(--audioarchive-surface, Canvas));
 }
+
+.com-audioarchive-clip-header:has(.com-audioarchive-detail-cover)
+{
+    display: flex;
+    align-items: center;
+    gap: clamp(.85rem, 3vw, 2rem);
+    overflow-wrap: anywhere;
+}
+.com-audioarchive-detail-cover
+{
+    width: clamp(4.5rem, 17vw, 8rem);
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: contain;
+    border-radius: .7rem;
+    background: var(--body-bg, #f8f9fa);
+    box-shadow: 0 .25rem .8rem #0002;
+}

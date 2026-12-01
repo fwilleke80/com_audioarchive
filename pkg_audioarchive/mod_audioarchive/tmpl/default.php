@@ -45,7 +45,7 @@ $descriptionLength = max(20, (int) $params->get('description_length', 160));
 $displayDate = (string) $params->get('display_date', 'uploaded');
 $widePlayer = $playerPresentation !== 'minimal';
 $componentParams = clone ComponentHelper::getParams('com_audioarchive');
-foreach (['player_global_bar', 'player_show_seek', 'player_show_mute', 'player_show_speed', 'player_show_title', 'player_tight_spacing'] as $key)
+foreach (['player_global_bar', 'player_show_rewind', 'player_show_seek', 'player_show_mute', 'player_show_speed', 'player_show_title', 'player_tight_spacing'] as $key)
 {
 	if ((string) $params->get($key, '') !== '')
 	{

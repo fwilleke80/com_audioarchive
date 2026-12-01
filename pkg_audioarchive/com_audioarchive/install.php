@@ -52,6 +52,39 @@ return new class () implements InstallerScriptInterface
 			&& $this->repairAdministratorMenu();
 	}
 
+    /** @brief Expand legacy shared controls into independently editable presentation settings. */
+    private function migratePlayerProfiles(): void
+    {
+        $database = Factory::getContainer()->get(DatabaseInterface::class);
+        $params = $this->loadComponentParameters($database);
+        if ($params->exists('profile_minimal_show_seek')) return;
+        foreach (['minimal', 'compact', 'default', 'featured', 'playlist'] as $type)
+        {
+            $fallbacks = [
+                'show_seek' => $type !== 'minimal',
+                'show_mute' => in_array($type, ['default', 'featured', 'playlist'], true),
+                'show_speed' => $type === 'featured' && $params->get('player_featured_varispeed', 0),
+                'tight_spacing' => false,
+                'show_title' => false,
+            ];
+            foreach ($fallbacks as $key => $fallback)
+            {
+                $value = $params->get('player_' . $key, '');
+                $enabled = $value === '' ? $fallback : (bool) $value;
+                if ($key === 'show_title' && $type === 'playlist') $enabled = true;
+                $setting = $key === 'show_mute' ? 'volume_mode' : $key;
+                $params->set('profile_' . $type . '_' . $setting, (int) $enabled);
+            }
+        }
+        foreach (array_keys($fallbacks) as $key)
+        {
+            $params->set('player_' . $key, '');
+        }
+        $params->set('detail_show_cover', (int) $params->get('player_clip_artwork', 0));
+        $params->set('player_playlist_button_size', $params->get('player_default_button_size', 54));
+        $this->storeComponentParameters($database, $params);
+    }
+
 	/**
 	 * @brief Complete a component update.
 	 *
@@ -164,7 +197,11 @@ return new class () implements InstallerScriptInterface
 			return true;
 		}
 
-		return $this->ensureDefaultCategory()
+		if ($type === 'update')
+        {
+            $this->migratePlayerProfiles();
+        }
+        return $this->ensureDefaultCategory()
 			&& $this->repairAdministratorMenu();
 	}
 

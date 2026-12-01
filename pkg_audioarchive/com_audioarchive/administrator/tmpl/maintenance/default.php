@@ -396,7 +396,7 @@ $checkUrl = static fn(string $check): string => Route::_('index.php?option=com_a
 					type="button"
 					class="btn btn-primary"
 					data-audioarchive-process-analyses
-					<?php echo ((int) ($waveforms['queued'] ?? 0) + (int) ($spectrograms['queued'] ?? 0) + (int) ($frequencyProfiles['queued'] ?? 0)) <= 0 ? 'disabled' : ''; ?>
+					<?php echo !in_array('pending', array_column($analysisQueue, 'state'), true) ? 'disabled' : ''; ?>
 				>
 					<span class="icon-play" aria-hidden="true"></span>
 					<?php echo Text::_('COM_AUDIOARCHIVE_ANALYSIS_PROCESS_QUEUE'); ?>
@@ -425,11 +425,30 @@ $checkUrl = static fn(string $check): string => Route::_('index.php?option=com_a
 				<?php if ($analysisQueue === []) : ?>
 					<p class="mb-0 text-body-secondary"><?php echo Text::_('COM_AUDIOARCHIVE_ANALYSIS_QUEUE_EMPTY'); ?></p>
 				<?php else : ?>
-					<div class="table-responsive">
+					<form method="post" action="<?php echo Route::_('index.php?option=com_audioarchive'); ?>">
+                        <input type="hidden" name="task" value="maintenance.clearQueue">
+                        <?php echo HTMLHelper::_('form.token'); ?>
+                        <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+                            <label for="queue-scope"><?php echo Text::_('COM_AUDIOARCHIVE_QUEUE_SCOPE'); ?></label>
+                            <select class="form-select w-auto" id="queue-scope" name="queue_scope">
+                                <?php foreach ([
+                                    'selected' => 'QUEUE_SELECTED', 'mp3_sources' => 'QUEUE_MP3_SOURCES',
+                                    'preview' => 'MP3_TITLE', 'waveform' => 'ANALYSIS_WAVEFORM',
+                                    'spectrogram' => 'ANALYSIS_SPECTRUM', 'frequency_profile' => 'ANALYSIS_FREQUENCY_PROFILE',
+                                    'remove_original' => 'REMOVE_ORIGINAL', 'remove_preview' => 'REMOVE_PREVIEW',
+                                    'all' => 'QUEUE_ALL',
+                                ] as $value => $key) : ?>
+                                    <option value="<?php echo $value; ?>"><?php echo Text::_('COM_AUDIOARCHIVE_' . $key); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <button type="submit" class="btn btn-outline-danger"><?php echo Text::_('COM_AUDIOARCHIVE_QUEUE_CANCEL'); ?></button>
+                        </div>
+                    <div class="table-responsive">
 						<table class="table table-striped table-hover align-middle mb-0">
 							<thead>
 								<tr>
-									<th scope="col" class="text-end"><?php echo Text::_('COM_AUDIOARCHIVE_ANALYSIS_QUEUE_COLUMN_POSITION'); ?></th>
+									<th scope="col"><?php echo Text::_('JSELECT'); ?></th>
+                                    <th scope="col" class="text-end"><?php echo Text::_('COM_AUDIOARCHIVE_ANALYSIS_QUEUE_COLUMN_POSITION'); ?></th>
 									<th scope="col"><?php echo Text::_('COM_AUDIOARCHIVE_ANALYSIS_QUEUE_COLUMN_CLIP'); ?></th>
 									<th scope="col"><?php echo Text::_('COM_AUDIOARCHIVE_ANALYSIS_QUEUE_COLUMN_FILENAME'); ?></th>
 									<th scope="col"><?php echo Text::_('COM_AUDIOARCHIVE_ANALYSIS_QUEUE_COLUMN_ANALYSIS'); ?></th>
@@ -467,7 +486,12 @@ $checkUrl = static fn(string $check): string => Route::_('index.php?option=com_a
 										data-audioarchive-analysis-job-id="<?php echo (int) ($job['id'] ?? 0); ?>"
 										data-audioarchive-analysis-job-state="<?php echo htmlspecialchars($state, ENT_QUOTES, 'UTF-8'); ?>"
 									>
-										<td class="text-end"><?php echo (int) $position + 1; ?></td>
+										<td>
+                                            <?php if ($state === 'pending') : ?>
+                                                <input type="checkbox" name="job_ids[]" value="<?php echo (int) $job['id']; ?>" aria-label="<?php echo htmlspecialchars($clipLabel . ' · ' . $analysisLabel, ENT_QUOTES, 'UTF-8'); ?>">
+                                            <?php endif; ?>
+                                        </td>
+                                        <td class="text-end"><?php echo (int) $position + 1; ?></td>
 										<td>
 											<?php if ($clipId > 0) : ?>
 												<a href="<?php echo Route::_('index.php?option=com_audioarchive&task=clip.edit&id=' . $clipId); ?>">
@@ -491,7 +515,8 @@ $checkUrl = static fn(string $check): string => Route::_('index.php?option=com_a
 							</tbody>
 						</table>
 					</div>
-				<?php endif; ?>
+				</form>
+                <?php endif; ?>
 			</section>
 		</div>
 	</div>

@@ -1,4 +1,4 @@
-import {playbackFor, playNormalized, updateNormalization, validGain} from './page-playback.js?v=0.19.2';
+import {playbackFor, playNormalized, updateNormalization, validGain} from './page-playback.js?v=0.19.5';
 /**
  * @brief Manage all shared Punga Audio Archive player presentations and legacy play buttons.
  */
@@ -106,7 +106,7 @@ const initialiseAudioArchivePlayers = () =>
 		button.style.setProperty('--audioarchive-progress', `${getProgress(audio) * 360}deg`);
 	};
 
-	const getCustomPlayerAudio = (player) => playbackFor(player.querySelector('[data-audioarchive-custom-audio]'));
+	const getCustomPlayerAudio = (player) => playbackFor(player.closest('[data-audioarchive-custom-player]')?.querySelector('[data-audioarchive-custom-audio]'));
 
 	const configureVarispeedPitch = (audio) =>
 	{
@@ -492,6 +492,7 @@ const initialiseAudioArchivePlayers = () =>
 
 		fetch(url, {
 			credentials: 'same-origin',
+			signal: player.analysisLifetime?.signal,
 			headers: {
 				'Accept': 'application/json',
 			},
@@ -507,6 +508,7 @@ const initialiseAudioArchivePlayers = () =>
 			})
 			.then((data) =>
 			{
+				if (player.analysisLifetime?.signal.aborted) return;
 				if (data?.dataFormat !== 'json-peaks-v1' || !Array.isArray(data.peaks))
 				{
 					throw new Error('Unsupported waveform data.');
@@ -551,7 +553,7 @@ const initialiseAudioArchivePlayers = () =>
 
 				if ('ResizeObserver' in window)
 				{
-					new ResizeObserver(() =>
+					const observer = new ResizeObserver(() =>
 					{
 						if (!waveform.hidden)
 						{
@@ -559,7 +561,9 @@ const initialiseAudioArchivePlayers = () =>
 							state.height = 0;
 							drawPlayerWaveform(player, audio);
 						}
-					}).observe(waveform);
+					});
+					observer.observe(waveform);
+					player.analysisLifetime?.signal.addEventListener('abort', () => observer.disconnect(), {once: true});
 				}
 				else
 				{
@@ -568,7 +572,7 @@ const initialiseAudioArchivePlayers = () =>
 						state.width = 0;
 						state.height = 0;
 						drawPlayerWaveform(player, audio);
-					});
+					}, {signal: player.analysisLifetime?.signal});
 				}
 
 				canvas.addEventListener('click', (event) =>
@@ -913,6 +917,7 @@ const initialiseAudioArchivePlayers = () =>
 
 		fetch(url, {
 			credentials: 'same-origin',
+			signal: player.analysisLifetime?.signal,
 			headers: {
 				'Accept': 'application/json',
 			},
@@ -928,6 +933,7 @@ const initialiseAudioArchivePlayers = () =>
 			})
 			.then((data) =>
 			{
+				if (player.analysisLifetime?.signal.aborted) return;
 				if (
 					data?.dataFormat !== 'json-frequency-profile-v1'
 					|| !Array.isArray(data.frequenciesHz)
@@ -999,7 +1005,7 @@ const initialiseAudioArchivePlayers = () =>
 
 				if ('ResizeObserver' in window)
 				{
-					new ResizeObserver(() =>
+					const observer = new ResizeObserver(() =>
 					{
 						if (!profile.hidden)
 						{
@@ -1007,7 +1013,9 @@ const initialiseAudioArchivePlayers = () =>
 							state.height = 0;
 							drawPlayerFrequencyProfile(player, state);
 						}
-					}).observe(profile);
+					});
+					observer.observe(profile);
+					player.analysisLifetime?.signal.addEventListener('abort', () => observer.disconnect(), {once: true});
 				}
 				else
 				{
@@ -1016,7 +1024,7 @@ const initialiseAudioArchivePlayers = () =>
 						state.width = 0;
 						state.height = 0;
 						drawPlayerFrequencyProfile(player, state);
-					});
+					}, {signal: player.analysisLifetime?.signal});
 				}
 			})
 			.catch(() =>
@@ -1132,6 +1140,8 @@ const initialiseAudioArchivePlayers = () =>
 		const volumeIcon = player.querySelector('[data-audioarchive-icon-volume]');
 		const mutedIcon = player.querySelector('[data-audioarchive-icon-muted]');
 		const isMuted = audio.muted || audio.volume <= 0;
+        const slider = player.querySelector('[data-player-volume]');
+        if (slider) slider.value = isMuted ? 0 : audio.volume;
 
 		if (mute instanceof HTMLButtonElement)
 		{
@@ -1313,7 +1323,13 @@ const initialiseAudioArchivePlayers = () =>
 		}
 
 		// @brief Rewind without changing the current playing/paused state.
-		player.querySelector('[data-audioarchive-rewind]')?.addEventListener('click', () =>
+		player.querySelector('[data-player-volume]')?.addEventListener('input', (event) =>
+        {
+            const level = Number(event.target.value);
+            audio.volume = level;
+            audio.muted = level === 0;
+        });
+        player.querySelector('[data-audioarchive-rewind]')?.addEventListener('click', () =>
 		{
 			audio.currentTime = 0;
 			updateCustomPlayerProgress(player, audio);
@@ -1384,9 +1400,49 @@ const initialiseAudioArchivePlayers = () =>
 			});
 		}
 
+		const template = player.querySelector('[data-playlist-analyses]');
+		let scope;
+		/** @brief Bind fresh Featured panels only to analyses available for this selection. */
+		const selectAnalyses = (item) =>
+		{
+			if (!template) return;
+			if (scope)
+			{
+				scope.analysisLifetime.abort();
+				scope.remove();
+				scope = null;
+			}
+			if (!Object.keys(item?.analyses || {}).length) return;
+			scope = document.createElement('div');
+			scope.analysisLifetime = new AbortController();
+			scope.dataset.preferredAnalysisView = player.dataset.preferredAnalysisView;
+			scope.dataset.normalizationGain = player.dataset.normalizationGain;
+			scope.append(template.content.cloneNode(true));
+			for (const panel of scope.querySelectorAll('[data-audioarchive-analysis-panel]'))
+			{
+				const type = panel.dataset.audioarchiveAnalysisPanel;
+				const url = item.analyses[type];
+				if (url)
+				{
+					const attribute = type.replaceAll('_', '-') + '-url';
+					panel.setAttribute('data-' + attribute, url);
+				}
+				else
+				{
+					panel.remove();
+					scope.querySelector('[data-audioarchive-analysis-switch="' + type + '"]').remove();
+				}
+			}
+			template.after(scope);
+			initialisePlayerWaveform(scope, audio);
+			initialisePlayerSpectrogram(scope, audio);
+			initialisePlayerFrequencyProfile(scope);
+			initialiseAnalysisSwitcher(scope);
+		};
 		player.addEventListener('audioarchive:sourcechanged', (event) =>
 		{
 			player.dataset.normalizationGain = String(event.detail?.item?.normalization_gain ?? 1);
+			selectAnalyses(event.detail?.item);
 			updateNormalization(audio, player.dataset.normalizationGain);
 			stopProgressAnimation(player);
 			setCustomPlayerState(player, false);

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <extension type="plugin" group="content" method="upgrade">
     <name>PLG_CONTENT_AUDIOARCHIVE</name>
-    <version>0.19.2</version>
+    <version>0.19.5</version>
     <creationDate>2026-11-15</creationDate>
     <author>Frank Willeke</author>
     <copyright>Copyright (C) 2026 Frank Willeke.</copyright>
@@ -88,11 +88,12 @@
                     <option value="remove">PLG_CONTENT_AUDIOARCHIVE_MISSING_REMOVE</option>
                 </field>
             <field name="player_global_bar" type="list" label="PLG_CONTENT_AUDIOARCHIVE_GLOBAL_PLAYER" default=""><option value="">JGLOBAL_USE_GLOBAL</option><option value="1">JYES</option><option value="0">JNO</option></field>
-            <field name="player_show_seek" type="list" label="PLG_CONTENT_AUDIOARCHIVE_SHOW_SEEK" default=""><option value="">JGLOBAL_USE_GLOBAL</option><option value="1">JYES</option><option value="0">JNO</option></field>
-            <field name="player_show_mute" type="list" label="PLG_CONTENT_AUDIOARCHIVE_SHOW_MUTE" default=""><option value="">JGLOBAL_USE_GLOBAL</option><option value="1">JYES</option><option value="0">JNO</option></field>
-            <field name="player_show_speed" type="list" label="PLG_CONTENT_AUDIOARCHIVE_SHOW_SPEED" default=""><option value="">JGLOBAL_USE_GLOBAL</option><option value="1">JYES</option><option value="0">JNO</option></field>
-            <field name="player_tight_spacing" type="list" label="PLG_CONTENT_AUDIOARCHIVE_TIGHT_SPACING" default=""><option value="">JGLOBAL_USE_GLOBAL</option><option value="1">JYES</option><option value="0">JNO</option></field>
-            <field name="player_show_title" type="list" label="PLG_CONTENT_AUDIOARCHIVE_SHOW_TITLE" default=""><option value="">JGLOBAL_USE_GLOBAL</option><option value="1">JYES</option><option value="0">JNO</option></field>
+            <field name="player_show_seek" type="list" label="PLG_CONTENT_AUDIOARCHIVE_SHOW_SEEK" default=""><option value="">PLG_CONTENT_AUDIOARCHIVE_FROM_PRESENTATION</option><option value="1">JYES</option><option value="0">JNO</option></field>
+            <field name="player_show_mute" type="list" label="PLG_CONTENT_AUDIOARCHIVE_VOLUME_MODE" default=""><option value="">PLG_CONTENT_AUDIOARCHIVE_FROM_PRESENTATION</option><option value="0">JHIDE</option><option value="1">PLG_CONTENT_AUDIOARCHIVE_MUTE_ONLY</option><option value="2">PLG_CONTENT_AUDIOARCHIVE_MUTE_SLIDER</option></field>
+            <field name="player_show_rewind" type="list" label="PLG_CONTENT_AUDIOARCHIVE_PLAYER_REWIND" default=""><option value="">PLG_CONTENT_AUDIOARCHIVE_FROM_PRESENTATION</option><option value="1">JSHOW</option><option value="0">JHIDE</option></field>
+            <field name="player_show_speed" type="list" label="PLG_CONTENT_AUDIOARCHIVE_SHOW_SPEED" default=""><option value="">PLG_CONTENT_AUDIOARCHIVE_FROM_PRESENTATION</option><option value="1">JYES</option><option value="0">JNO</option></field>
+            <field name="player_tight_spacing" type="list" label="PLG_CONTENT_AUDIOARCHIVE_TIGHT_SPACING" default=""><option value="">PLG_CONTENT_AUDIOARCHIVE_FROM_PRESENTATION</option><option value="1">JYES</option><option value="0">JNO</option></field>
+            <field name="player_show_title" type="list" label="PLG_CONTENT_AUDIOARCHIVE_SHOW_TITLE" default=""><option value="">PLG_CONTENT_AUDIOARCHIVE_FROM_PRESENTATION</option><option value="1">JYES</option><option value="0">JNO</option></field>
             <field name="player_pause_behavior" type="list" label="PLG_CONTENT_AUDIOARCHIVE_PAUSE_BEHAVIOR_LABEL" description="PLG_CONTENT_AUDIOARCHIVE_PAUSE_BEHAVIOR_DESC" default="">
  <option value="">JGLOBAL_USE_GLOBAL</option>
  <option value="pause">PLG_CONTENT_AUDIOARCHIVE_PAUSE_BEHAVIOR_PAUSE</option>

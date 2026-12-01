@@ -66,10 +66,15 @@ elseif (!empty($this->item->publish_down) && $this->item->publish_down !== '0000
 	</div>
 
 	<header class="com-audioarchive-clip-header">
+        <?php if ($this->coverUrl !== '') : ?>
+            <img class="com-audioarchive-detail-cover" src="<?php echo $this->escape($this->coverUrl); ?>" alt="" width="128" height="128" decoding="async">
+        <?php endif; ?>
+        <div>
 		<?php if ((int) $this->params->get('detail_show_category', 1) === 1 && trim((string) $this->item->category_title) !== '') : ?>
 			<p class="com-audioarchive-clip-kicker"><?php echo $this->escape((string) $this->item->category_title); ?></p>
 		<?php endif; ?>
 		<h1><?php echo $this->escape($this->item->title); ?></h1>
+        </div>
 	</header>
 
 	<?php if ($previewLabel !== '') : ?>

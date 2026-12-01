@@ -45,7 +45,7 @@ class StreamController extends BaseController
 		$db = Factory::getContainer()->get(DatabaseInterface::class);
 		$id = $app->getInput()->getInt('id');
 		$media = new PublicMediaService($db, $params, $app->getIdentity());
-		if ($this->downloadContext() !== 'site' || !(int) $params->get('player_clip_artwork', 0) || !$media->getPublicClip($id, false))
+		if ($this->downloadContext() !== 'site' || (!(int) $params->get('player_clip_artwork', 0) && !(int) $params->get('detail_show_cover', 1)) || !$media->getPublicClip($id, false))
 		{
 			$this->sendError(404, Text::_('JERROR_LAYOUT_PAGE_NOT_FOUND'));
 		}

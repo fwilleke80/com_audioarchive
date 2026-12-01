@@ -3,7 +3,8 @@ for (const root of document.querySelectorAll('[data-cover-form]'))
 {
     const file = root.querySelector('[data-cover-pending-file]');
     const remove = root.querySelector('[data-cover-pending-remove]');
-    const undo = root.querySelector('[data-cover-undo]');
+    const clear = root.querySelector('[data-cover-clear]');
+    const prompt = root.querySelector('[data-cover-prompt]');
     const preview = root.querySelector('[data-cover-local-preview]');
     const status = root.querySelector('[data-cover-status]');
     let objectUrl = null;
@@ -23,34 +24,28 @@ for (const root of document.querySelectorAll('[data-cover-form]'))
         preview.removeAttribute('src');
         const selected = file.files?.[0];
         const stored = root.querySelector('[data-cover-stored]');
-        if (stored) stored.style.display = selected || remove.checked ? 'none' : 'block';
+        if (stored) stored.hidden = Boolean(selected) || remove.value === '1';
+        prompt.hidden = Boolean(selected || (stored && !stored.hidden));
+        clear.hidden = !prompt.hidden;
         preview.hidden = !selected;
         if (selected)
         {
             objectUrl = URL.createObjectURL(selected);
             preview.src = objectUrl;
         }
-        status.textContent = selected ? root.dataset.coverPending : remove.checked ? root.dataset.coverRemoving : root.dataset.coverInitial;
-        undo.hidden = !selected && !remove.checked;
+        status.textContent = selected ? root.dataset.coverPending : remove.value === '1' ? root.dataset.coverRemoving : root.dataset.coverInitial;
     };
     file.addEventListener('change', () =>
     {
-        remove.checked = false;
+        if (file.files.length) remove.value = '0';
         refresh();
     });
-    remove.addEventListener('change', () =>
-    {
-        if (remove.checked)
-        {
-            file.value = '';
-        }
-        refresh();
-    });
-    undo.addEventListener('click', () =>
+    clear.addEventListener('click', () =>
     {
         file.value = '';
-        remove.checked = false;
+        remove.value = root.querySelector('[data-cover-stored]') ? '1' : '0';
         refresh();
+        file.focus();
     });
     root.closest('form')?.addEventListener('reset', () => setTimeout(refresh, 0));
     window.addEventListener('pagehide', release);

@@ -3,7 +3,7 @@ import {RecordingEditor, recordingSeekState, cloneRecording} from './recording-e
 import {BoardPreloader} from './board-preload.js?v=0.13.7.1';
 import {openSoundboardChooser} from './board-chooser.js?v=0.18.6';
 import {acquirePlaybackSession, releasePlaybackSession} from './audio-session.js?v=0.13.2.7';
-import {playbackFor, prepareNormalization, releaseNormalization, validGain} from './page-playback.js?v=0.19.2';
+import {playbackFor, prepareNormalization, releaseNormalization, validGain} from './page-playback.js?v=0.19.5';
 import {Collections} from './collections.js?v=0.18.6';
 const BOARD_STORAGE_KEY = 'com_audioarchive.soundboard.v1';
 const SAMPLER_POLYPHONY_STORAGE_KEY = 'com_audioarchive.soundboard.sampler_polyphony.v1';
@@ -532,91 +532,91 @@ function initialiseShareMenuKeyboard(menu)
  */
 function initialiseShareButtons()
 {
-    /** @brief Preview and copy a single-clip embed; emit creation only after successful copy. */
-    const initialiseEmbedDialog = (menu, toggle) =>
-    {
-        const dialog = menu.querySelector('[data-embed-dialog]');
-        if (!dialog)
-        {
-            return;
-        }
-        const presentation = dialog.querySelector('[data-embed-presentation]');
-        const field = dialog.querySelector('[data-embed-code]');
-        const preview = dialog.querySelector('[data-embed-preview]');
-        const feedback = dialog.querySelector('[data-embed-feedback]');
-        const linkTitle = dialog.querySelector('[data-embed-link-title]');
-        const showTitle = dialog.querySelector('[data-embed-title]');
-        const showLinks = dialog.querySelector('[data-embed-links]');
-        const heights = {minimal: 180, compact: 200, default: 220, featured: 480};
-        /** @brief Generate escaped iframe markup without including the preview-only flag. */
-        const refresh = () =>
-        {
-            const url = new URL(dialog.dataset.embedUrl, window.location.href);
-            const mode = Object.hasOwn(heights, presentation.value) ? presentation.value : 'default';
-            url.searchParams.set('presentation', mode);
-            url.searchParams.delete('link_title');
-            if (linkTitle)
-            {
-                linkTitle.disabled = !!showTitle && !showTitle.checked;
-                if (!linkTitle.checked)
-                {
-                    url.searchParams.set('link_title', '0');
-                }
-            }
-            url.searchParams.delete('title');
-            url.searchParams.delete('links');
-            if (showTitle && !showTitle.checked)
-            {
-                url.searchParams.set('title', '0');
-            }
-            if (showLinks && !showLinks.checked)
-            {
-                url.searchParams.set('links', '0');
-            }
-            const frame = document.createElement('iframe');
-            frame.src = url.toString();
-            frame.title = menu.dataset.shareTitle || 'Audio player';
-            frame.width = '100%';
-            frame.height = String(heights[mode]);
-            frame.loading = 'lazy';
-            frame.style.border = '0';
-            field.value = frame.outerHTML;
-            url.searchParams.set('preview', '1');
-            preview.src = url.toString();
-            preview.height = String(heights[mode]);
-            feedback.textContent = '';
-        };
-        menu.querySelector('[data-embed-open]')?.addEventListener('click', () =>
-        {
-            refresh();
-            setShareMenuOpen(menu, false);
-            dialog.showModal();
-            presentation.focus();
-        });
-        presentation.addEventListener('change', refresh);
-        linkTitle?.addEventListener('change', refresh);
-        showTitle?.addEventListener('change', refresh);
-        showLinks?.addEventListener('change', refresh);
-        dialog.querySelector('[data-embed-close]').addEventListener('click', () => dialog.close());
-        dialog.addEventListener('close', () =>
-        {
-            preview.removeAttribute('src');
-            toggle?.focus();
-        });
-        dialog.addEventListener('keydown', event => event.stopPropagation());
-        dialog.querySelector('[data-embed-copy]').addEventListener('click', async () =>
-        {
-            const copied = await copyText(field.value);
-            feedback.textContent = copied ? dialog.dataset.copiedLabel : menu.dataset.copyFailedLabel;
-            if (copied)
-            {
-                fetch(dialog.dataset.eventUrl, {
-                    method: 'POST', credentials: 'same-origin',
-                    body: new URLSearchParams({embed_token: dialog.dataset.eventToken}),
-                }).catch(() => {});
-            }
-        });
-    };
+	/** @brief Preview and copy a single-clip embed; emit creation only after successful copy. */
+	const initialiseEmbedDialog = (menu, toggle) =>
+	{
+		const dialog = menu.querySelector('[data-embed-dialog]');
+		if (!dialog)
+		{
+			return;
+		}
+		const presentation = dialog.querySelector('[data-embed-presentation]');
+		const field = dialog.querySelector('[data-embed-code]');
+		const preview = dialog.querySelector('[data-embed-preview]');
+		const feedback = dialog.querySelector('[data-embed-feedback]');
+		const linkTitle = dialog.querySelector('[data-embed-link-title]');
+		const showTitle = dialog.querySelector('[data-embed-title]');
+		const showLinks = dialog.querySelector('[data-embed-links]');
+		const heights = {minimal: 180, compact: 200, default: 220, featured: 480};
+		/** @brief Generate escaped iframe markup without including the preview-only flag. */
+		const refresh = () =>
+		{
+			const url = new URL(dialog.dataset.embedUrl, window.location.href);
+			const mode = Object.hasOwn(heights, presentation.value) ? presentation.value : 'default';
+			url.searchParams.set('presentation', mode);
+			url.searchParams.delete('link_title');
+			if (linkTitle)
+			{
+				linkTitle.disabled = !!showTitle && !showTitle.checked;
+				if (!linkTitle.checked)
+				{
+					url.searchParams.set('link_title', '0');
+				}
+			}
+			url.searchParams.delete('title');
+			url.searchParams.delete('links');
+			if (showTitle && !showTitle.checked)
+			{
+				url.searchParams.set('title', '0');
+			}
+			if (showLinks && !showLinks.checked)
+			{
+				url.searchParams.set('links', '0');
+			}
+			const frame = document.createElement('iframe');
+			frame.src = url.toString();
+			frame.title = menu.dataset.shareTitle || 'Audio player';
+			frame.width = '100%';
+			frame.height = String(heights[mode]);
+			frame.loading = 'lazy';
+			frame.style.border = '0';
+			field.value = frame.outerHTML;
+			url.searchParams.set('preview', '1');
+			preview.src = url.toString();
+			preview.height = String(heights[mode]);
+			feedback.textContent = '';
+		};
+		menu.querySelector('[data-embed-open]')?.addEventListener('click', () =>
+		{
+			refresh();
+			setShareMenuOpen(menu, false);
+			dialog.showModal();
+			presentation.focus();
+		});
+		presentation.addEventListener('change', refresh);
+		linkTitle?.addEventListener('change', refresh);
+		showTitle?.addEventListener('change', refresh);
+		showLinks?.addEventListener('change', refresh);
+		dialog.querySelector('[data-embed-close]').addEventListener('click', () => dialog.close());
+		dialog.addEventListener('close', () =>
+		{
+			preview.removeAttribute('src');
+			toggle?.focus();
+		});
+		dialog.addEventListener('keydown', event => event.stopPropagation());
+		dialog.querySelector('[data-embed-copy]').addEventListener('click', async () =>
+		{
+			const copied = await copyText(field.value);
+			feedback.textContent = copied ? dialog.dataset.copiedLabel : menu.dataset.copyFailedLabel;
+			if (copied)
+			{
+				fetch(dialog.dataset.eventUrl, {
+					method: 'POST', credentials: 'same-origin',
+					body: new URLSearchParams({embed_token: dialog.dataset.eventToken}),
+				}).catch(() => {});
+			}
+		});
+	};
 
 	document.querySelectorAll('[data-audioarchive-share-menu]').forEach((menu) =>
 	{
@@ -693,7 +693,7 @@ function initialiseShareButtons()
 			setShareMenuOpen(menu, open, open);
 		});
 
-        initialiseEmbedDialog(menu, toggle);
+		initialiseEmbedDialog(menu, toggle);
 		const dialog = menu.querySelector('[data-share-dialog]');
 		const startOption = dialog?.querySelector('[data-share-start]');
 		const urlField = dialog?.querySelector('[data-share-url-field]');
@@ -1316,16 +1316,16 @@ async function initialiseSoundboard()
 	const samplerAudioSessionOwner = Object.create(null);
 	let recordings = sharedRecordingMode ? [normaliseSoundboardRecording(Collections.sharedRecording?.recording, 36)].filter(Boolean) : (recordingsEnabled ? readSoundboardRecordings(padCount) : []);
 	let selectedRecordingId = sharedRecordingMode ? (recordings[0]?.id || '') : '';
-    let recordingSaving = false;
+	let recordingSaving = false;
 	let recordingSession = null;
 	let recordingTimerFrame = 0;
 	let recordingPlayback = null;
 	let recordingPlaybackFrame = 0;
 	let recordingZoom = 1;
-    let recordingFitId = null;
-    let recordingAutoFit = true;
-    const recordingFitButton = recordingsRoot?.querySelector('[data-audioarchive-recording-fit]');
-    const recordingStartButton = recordingsRoot?.querySelector('[data-audioarchive-recording-start]');
+	let recordingFitId = null;
+	let recordingAutoFit = true;
+	const recordingFitButton = recordingsRoot?.querySelector('[data-audioarchive-recording-fit]');
+	const recordingStartButton = recordingsRoot?.querySelector('[data-audioarchive-recording-start]');
 	let recordingUndo = null;
 	let recordingLiveRenderAt = 0;
 	let recordingEdit = null;
@@ -1355,21 +1355,21 @@ async function initialiseSoundboard()
 				: (button.dataset.startLabel || '');
 		}
 
-        button.title = active ? button.dataset.stopLabel : button.dataset.startLabel;
-        button.setAttribute('aria-label', button.title);
-        button.setAttribute('aria-pressed', String(active));
+		button.title = active ? button.dataset.stopLabel : button.dataset.startLabel;
+		button.setAttribute('aria-label', button.title);
+		button.setAttribute('aria-pressed', String(active));
 		button.classList.toggle('is-active', active);
 	};
 
 	const syncRecordingTransport = () =>
 	{
-        if (recordingStartButton) recordingStartButton.disabled = recordingSaving || Boolean(recordingSession || recordingPlayback?.overdub || recordingEdit?.busy) || !getSelectedRecording();
+		if (recordingStartButton) recordingStartButton.disabled = recordingSaving || Boolean(recordingSession || recordingPlayback?.overdub || recordingEdit?.busy) || !getSelectedRecording();
 		const freshRecording = Boolean(recordingSession && !recordingSession.overdub);
 		const overdubActive = Boolean(recordingPlayback?.overdub);
 		const normalPlayback = Boolean(recordingPlayback && !recordingPlayback.overdub);
-        if (recordingNewButton) recordingNewButton.disabled = recordingSaving || Boolean(recordingSession || recordingPlayback || recordingEdit?.draft);
-        const hint = recordingsRoot?.querySelector('[data-recording-overdub-hint]');
-        if (hint) hint.hidden = sharedRecordingMode || !getSelectedRecording()?.events.some(event => event.type === 'pad' || event.type === 'note');
+		if (recordingNewButton) recordingNewButton.disabled = recordingSaving || Boolean(recordingSession || recordingPlayback || recordingEdit?.draft);
+		const hint = recordingsRoot?.querySelector('[data-recording-overdub-hint]');
+		if (hint) hint.hidden = sharedRecordingMode || !getSelectedRecording()?.events.some(event => event.type === 'pad' || event.type === 'note');
 
 		setRecordingTransportState(recordingRecordButton, freshRecording || overdubActive, '●', '■');
 		setRecordingTransportState(recordingPlayButton, normalPlayback, '▶', '■');
@@ -1720,7 +1720,7 @@ async function initialiseSoundboard()
 		activeComputerRecordingNotes.clear();
 		recordingSession = {
 			id: getSelectedRecording().id,
-            name: getSelectedRecording().name,
+			name: getSelectedRecording().name,
 			startedAt: performance.now(),
 			created: new Date().toISOString(),
 			board: normaliseBoard(board, padCount),
@@ -1772,7 +1772,7 @@ async function initialiseSoundboard()
 		finishRecordingNotes(durationMs);
 
 		const session = recordingSession;
-        recordingSaving = true;
+		recordingSaving = true;
 		recordingSession = null;
 		if (session.overdub) stopSoundboardRecordingPlayback(false);
 
@@ -1879,7 +1879,7 @@ async function initialiseSoundboard()
 			}
 		}
 
-        recordingSaving = false;
+		recordingSaving = false;
 		syncRecordingTransport();
 		setRecordingMutationDisabled(false);
 		recordingsRoot?.classList.remove('is-recording');
@@ -3140,31 +3140,31 @@ async function initialiseSoundboard()
 			return;
 		}
 
-        const viewportWidth = recordingRollViewport?.clientWidth || 640;
-        const end = Math.max(1000, recording.durationMs, ...recording.events.map(event => event.t + (event.duration || 0)));
-        const fittedZoom = Math.max(0.00001, Math.min(6, (viewportWidth - 80) / (end / 1000 * 100 * 1.05)));
-        if (recordingFitId !== recording.id)
-        {
-            recordingFitId = recording.id;
-            recordingAutoFit = true;
-            recordingZoom = fittedZoom;
-            if (recordingRollViewport) recordingRollViewport.scrollLeft = 0;
-        }
-        else if (recordingSession && recordingAutoFit)
-        {
-            recordingZoom = Math.min(recordingZoom, fittedZoom);
-            if (recordingRollViewport) recordingRollViewport.scrollLeft = 0;
-        }
+		const viewportWidth = recordingRollViewport?.clientWidth || 640;
+		const end = Math.max(1000, recording.durationMs, ...recording.events.map(event => event.t + (event.duration || 0)));
+		const fittedZoom = Math.max(0.00001, Math.min(6, (viewportWidth - 80) / (end / 1000 * 100 * 1.05)));
+		if (recordingFitId !== recording.id)
+		{
+			recordingFitId = recording.id;
+			recordingAutoFit = true;
+			recordingZoom = fittedZoom;
+			if (recordingRollViewport) recordingRollViewport.scrollLeft = 0;
+		}
+		else if (recordingSession && recordingAutoFit)
+		{
+			recordingZoom = Math.min(recordingZoom, fittedZoom);
+			if (recordingRollViewport) recordingRollViewport.scrollLeft = 0;
+		}
 		const noteEvents = recording.events.filter((event) => event.type === 'note');
 		const padEvents = recording.events.filter((event) => event.type === 'pad');
 		let usedNotes = Array.from(new Set(noteEvents.map((event) => event.note))).sort((a, b) => a - b);
 		const noteRows = [];
-        if (recordingEdit?.draft)
-        {
-            const low = Math.max(0, Math.min(...usedNotes, 60) - 12);
-            const high = Math.min(127, Math.max(...usedNotes, 60) + 12);
-            usedNotes = [low, high];
-        }
+		if (recordingEdit?.draft)
+		{
+			const low = Math.max(0, Math.min(...usedNotes, 60) - 12);
+			const high = Math.min(127, Math.max(...usedNotes, 60) + 12);
+			usedNotes = [low, high];
+		}
 
 		if (usedNotes.length > 0)
 		{
@@ -3281,8 +3281,8 @@ async function initialiseSoundboard()
 			note.style.height = `${rowHeight - 4}px`;
 
 			note.dataset.eventIndex = String(recording.events.indexOf(event));
-            note.tabIndex = recordingEdit?.draft ? 0 : -1;
-            note.setAttribute('role', 'button');
+			note.tabIndex = recordingEdit?.draft ? 0 : -1;
+			note.setAttribute('role', 'button');
 			const padTitle = (recording.layerBoards?.[event.layer || 0] || recording.board)[event.pad]?.title || `Pad ${event.pad + 1}`;
 			note.title = `${recordingEdit?.labels?.layer || 'Layer'} ${(event.layer || 0) + 1} · ${getMidiNoteName(event.note)} · Pad ${event.pad + 1}: ${padTitle} · ${formatSoundboardRecordingTime(event.t)} · velocity ${event.velocity}`;
 			recordingRoll.appendChild(note);
@@ -3305,8 +3305,8 @@ async function initialiseSoundboard()
 			trigger.style.width = '7px';
 			trigger.style.height = `${rowHeight - 4}px`;
 			trigger.dataset.eventIndex = String(recording.events.indexOf(event));
-            trigger.tabIndex = recordingEdit?.draft ? 0 : -1;
-            trigger.setAttribute('role', 'button');
+			trigger.tabIndex = recordingEdit?.draft ? 0 : -1;
+			trigger.setAttribute('role', 'button');
 			trigger.title = `${recordingEdit?.labels?.layer || 'Layer'} ${(event.layer || 0) + 1} · Pad ${event.pad + 1}: ${(recording.layerBoards?.[event.layer || 0] || recording.board)[event.pad]?.title || ''} · ${formatSoundboardRecordingTime(event.t)}`;
 			recordingRoll.appendChild(trigger);
 		});
@@ -3318,8 +3318,8 @@ async function initialiseSoundboard()
 		playhead.style.top = `${rulerHeight}px`;
 		playhead.style.height = `${rows.length * rowHeight}px`;
 		recordingRoll.appendChild(playhead);
-        updateRecordingPlayhead(recordingSeekPosition);
-        recordingEdit?.paintSelection?.();
+		updateRecordingPlayhead(recordingSeekPosition);
+		recordingEdit?.paintSelection?.();
 	};
 
 	const renderSoundboardRecordings = () =>
@@ -3329,23 +3329,23 @@ async function initialiseSoundboard()
 			return;
 		}
 
-        if (!recordingEdit?.draft)
-        {
-            recordingsRoot.querySelectorAll('[data-recording-edit-locked]').forEach((button) =>
-            {
-                button.disabled = false;
-                delete button.dataset.recordingEditLocked;
-            });
-        }
-        if (sharedRecordingMode)
-        {
-            recordingsRoot.querySelectorAll('button').forEach((button) =>
-            {
-                if (button !== recordingPlayButton && button !== recordingZoomInButton && button !== recordingZoomOutButton && button !== recordingFitButton && button !== recordingStartButton) button.hidden = true;
-            });
-        }
+		if (!recordingEdit?.draft)
+		{
+			recordingsRoot.querySelectorAll('[data-recording-edit-locked]').forEach((button) =>
+			{
+				button.disabled = false;
+				delete button.dataset.recordingEditLocked;
+			});
+		}
+		if (sharedRecordingMode)
+		{
+			recordingsRoot.querySelectorAll('button').forEach((button) =>
+			{
+				if (button !== recordingPlayButton && button !== recordingZoomInButton && button !== recordingZoomOutButton && button !== recordingFitButton && button !== recordingStartButton) button.hidden = true;
+			});
+		}
 		const selected = getSelectedRecording();
-        if (recordingClock && !recordingSession && !recordingPlayback) recordingClock.textContent = `${formatSoundboardRecordingTime(recordingSeekPosition)} / ${formatSoundboardRecordingTime(selected?.durationMs || 0)}`;
+		if (recordingClock && !recordingSession && !recordingPlayback) recordingClock.textContent = `${formatSoundboardRecordingTime(recordingSeekPosition)} / ${formatSoundboardRecordingTime(selected?.durationMs || 0)}`;
 		const livePreview = getLiveRecordingPreview();
 		const displayedRecording = livePreview || selected;
 		const busy = Boolean(recordingSession || recordingPlayback || recordingEdit?.draft);
@@ -3354,9 +3354,9 @@ async function initialiseSoundboard()
 		if (recordings.length === 0)
 		{
 			const empty = document.createElement('tr');
-            const cell = document.createElement('td');
-            cell.colSpan = 4;
-            empty.append(cell);
+			const cell = document.createElement('td');
+			cell.colSpan = 4;
+			empty.append(cell);
 			empty.className = 'com-audioarchive-recording-empty-row';
 			cell.textContent = root.dataset.audioarchiveLabelRecordingEmpty || 'No recordings yet.';
 			recordingList.appendChild(empty);
@@ -3372,47 +3372,47 @@ async function initialiseSoundboard()
 				const select = document.createElement('button');
 				select.type = 'button';
 				select.className = 'com-audioarchive-recording-select btn btn-link';
-                select.setAttribute('aria-pressed', String(recording.id === selectedRecordingId));
+				select.setAttribute('aria-pressed', String(recording.id === selectedRecordingId));
 				select.dataset.recordingId = recording.id;
 				select.disabled = busy;
 
 				const name = document.createElement('strong');
 				name.textContent = recording.name;
-                select.append(name);
-                const titleCell = document.createElement('th');
-                titleCell.scope = 'row';
-                titleCell.append(select);
-                const duration = document.createElement('td');
-                duration.textContent = formatSoundboardRecordingTime(recording.durationMs);
-                const count = document.createElement('td');
-                count.textContent = String(recording.events.length);
-                const actionCell = document.createElement('td');
-                actionCell.className = 'com-audioarchive-actions-cell';
-                const menu = document.createElement('details');
-                menu.className = 'com-audioarchive-more';
-                const summary = document.createElement('summary');
-                summary.className = 'btn btn-sm btn-outline-secondary com-audioarchive-row-menu-toggle';
-                summary.setAttribute('aria-disabled', String(busy));
-                summary.tabIndex = busy ? -1 : 0;
-                summary.textContent = '…';
-                summary.setAttribute('aria-label', `${root.dataset.audioarchiveLabelRecordingActions || 'Actions'}: ${recording.name}`);
-                const actions = document.createElement('div');
-                actions.className = 'com-audioarchive-more-menu';
-                for (const action of ['rename', 'export', 'delete'])
-                {
-                    const source = recordingsRoot.querySelector(`[data-audioarchive-recording-${action}]`);
-                    const control = document.createElement('button');
-                    control.type = 'button';
-                    control.className = 'btn btn-sm btn-outline-secondary';
-                    control.textContent = source?.textContent || action;
-                    control.disabled = busy;
-                    control.dataset.recordingRowAction = action;
-                    control.dataset.recordingId = recording.id;
-                    actions.append(control);
-                }
-                menu.append(summary, actions);
-                actionCell.append(menu);
-                row.append(titleCell, duration, count, actionCell);
+				select.append(name);
+				const titleCell = document.createElement('th');
+				titleCell.scope = 'row';
+				titleCell.append(select);
+				const duration = document.createElement('td');
+				duration.textContent = formatSoundboardRecordingTime(recording.durationMs);
+				const count = document.createElement('td');
+				count.textContent = String(recording.events.length);
+				const actionCell = document.createElement('td');
+				actionCell.className = 'com-audioarchive-actions-cell';
+				const menu = document.createElement('details');
+				menu.className = 'com-audioarchive-more';
+				const summary = document.createElement('summary');
+				summary.className = 'btn btn-sm btn-outline-secondary com-audioarchive-row-menu-toggle';
+				summary.setAttribute('aria-disabled', String(busy));
+				summary.tabIndex = busy ? -1 : 0;
+				summary.textContent = '…';
+				summary.setAttribute('aria-label', `${root.dataset.audioarchiveLabelRecordingActions || 'Actions'}: ${recording.name}`);
+				const actions = document.createElement('div');
+				actions.className = 'com-audioarchive-more-menu';
+				for (const action of ['rename', 'export', 'delete'])
+				{
+					const source = recordingsRoot.querySelector(`[data-audioarchive-recording-${action}]`);
+					const control = document.createElement('button');
+					control.type = 'button';
+					control.className = 'btn btn-sm btn-outline-secondary';
+					control.textContent = source?.textContent || action;
+					control.disabled = busy;
+					control.dataset.recordingRowAction = action;
+					control.dataset.recordingId = recording.id;
+					actions.append(control);
+				}
+				menu.append(summary, actions);
+				actionCell.append(menu);
+				row.append(titleCell, duration, count, actionCell);
 				recordingList.appendChild(row);
 			});
 		}
@@ -3424,12 +3424,12 @@ async function initialiseSoundboard()
 
 		if (!displayedRecording)
 		{
-            if (recordingTitle) recordingTitle.textContent = root.dataset.recordingChoose || 'Select a recording or create a new one.';
-            if (recordingMeta) recordingMeta.textContent = '';
-            if (recordingClock) recordingClock.textContent = '00:00.000';
-            syncRecordingTransport();
-            recordingEdit?.sync();
-            if (recordingUndoButton) recordingUndoButton.hidden = true;
+			if (recordingTitle) recordingTitle.textContent = root.dataset.recordingChoose || 'Select a recording or create a new one.';
+			if (recordingMeta) recordingMeta.textContent = '';
+			if (recordingClock) recordingClock.textContent = '00:00.000';
+			syncRecordingTransport();
+			recordingEdit?.sync();
+			if (recordingUndoButton) recordingUndoButton.hidden = true;
 			renderRecordingRoll(null);
 			return;
 		}
@@ -3451,7 +3451,7 @@ async function initialiseSoundboard()
 		if (recordingUndoButton)
 		{
 			recordingUndoButton.disabled = busy || !selected || recordingUndo?.recordingId !== selected.id;
-            recordingUndoButton.hidden = !selected || recordingUndo?.recordingId !== selected.id;
+			recordingUndoButton.hidden = !selected || recordingUndo?.recordingId !== selected.id;
 		}
 
 		root.querySelectorAll('[data-audioarchive-recording-load-board], [data-audioarchive-recording-delete]').forEach((button) =>
@@ -3468,40 +3468,40 @@ async function initialiseSoundboard()
 		{
 			recordingExportButton.disabled = busy;
 		}
-        const shareButton = recordingsRoot.querySelector('[data-recording-share]');
-        const revokeButton = recordingsRoot.querySelector('[data-recording-revoke]');
-        if (shareButton)
-        {
-            shareButton.hidden = sharedRecordingMode || Collections.backend !== 'server' || !Collections.sharing;
-            shareButton.disabled = busy;
-        }
-        if (revokeButton)
-        {
-            revokeButton.hidden = sharedRecordingMode || Collections.backend !== 'server' || !Collections.recordingShares.includes(selected?.id);
-            revokeButton.disabled = busy;
-        }
-        recordingEdit?.sync();
-        const editing = Boolean(recordingEdit?.draft);
-        root.classList.toggle('is-recording-editing', editing);
-        root.querySelectorAll('details.com-audioarchive-more > summary, details.com-audioarchive-recording-actions > summary').forEach(summary =>
-        {
-            const locked = editing || (recordingList.contains(summary) && busy);
-            summary.setAttribute('aria-disabled', String(locked));
-            summary.tabIndex = locked ? -1 : 0;
-            if (locked) summary.parentElement.open = false;
-        });
-        if (recordingEdit?.draft)
-        {
-            recordingsRoot.querySelectorAll('button').forEach((button) =>
-            {
-                if (!button.disabled && !button.closest('[data-recording-edit-controls]') && button !== recordingZoomInButton && button !== recordingZoomOutButton && button !== recordingPlayButton && button !== recordingFitButton && button !== recordingStartButton && !button.matches('[data-edit-toggle], [data-edit-save]'))
-                {
-                    button.dataset.recordingEditLocked = '';
-                    button.disabled = true;
-                }
-            });
-        }
-        else if (!recordingSession && !recordingPlayback && recordingImportButton) recordingImportButton.disabled = false;
+		const shareButton = recordingsRoot.querySelector('[data-recording-share]');
+		const revokeButton = recordingsRoot.querySelector('[data-recording-revoke]');
+		if (shareButton)
+		{
+			shareButton.hidden = sharedRecordingMode || Collections.backend !== 'server' || !Collections.sharing;
+			shareButton.disabled = busy;
+		}
+		if (revokeButton)
+		{
+			revokeButton.hidden = sharedRecordingMode || Collections.backend !== 'server' || !Collections.recordingShares.includes(selected?.id);
+			revokeButton.disabled = busy;
+		}
+		recordingEdit?.sync();
+		const editing = Boolean(recordingEdit?.draft);
+		root.classList.toggle('is-recording-editing', editing);
+		root.querySelectorAll('details.com-audioarchive-more > summary, details.com-audioarchive-recording-actions > summary').forEach(summary =>
+		{
+			const locked = editing || (recordingList.contains(summary) && busy);
+			summary.setAttribute('aria-disabled', String(locked));
+			summary.tabIndex = locked ? -1 : 0;
+			if (locked) summary.parentElement.open = false;
+		});
+		if (recordingEdit?.draft)
+		{
+			recordingsRoot.querySelectorAll('button').forEach((button) =>
+			{
+				if (!button.disabled && !button.closest('[data-recording-edit-controls]') && button !== recordingZoomInButton && button !== recordingZoomOutButton && button !== recordingPlayButton && button !== recordingFitButton && button !== recordingStartButton && !button.matches('[data-edit-toggle], [data-edit-save]'))
+				{
+					button.dataset.recordingEditLocked = '';
+					button.disabled = true;
+				}
+			});
+		}
+		else if (!recordingSession && !recordingPlayback && recordingImportButton) recordingImportButton.disabled = false;
 
 	};
 
@@ -3707,7 +3707,7 @@ async function initialiseSoundboard()
 
 		recordingSeekPosition = Math.min(elapsed, recordingPlayback.recording.durationMs);
 		updateRecordingPlayhead(recordingSeekPosition);
-        if (recordingClock && !recordingPlayback.overdub) recordingClock.textContent = `${formatSoundboardRecordingTime(recordingSeekPosition)} / ${formatSoundboardRecordingTime(recordingPlayback.recording.durationMs)}`;
+		if (recordingClock && !recordingPlayback.overdub) recordingClock.textContent = `${formatSoundboardRecordingTime(recordingSeekPosition)} / ${formatSoundboardRecordingTime(recordingPlayback.recording.durationMs)}`;
 
 		if (elapsed >= recordingPlayback.recording.durationMs && !recordingPlayback.overdub)
 		{
@@ -3732,12 +3732,12 @@ async function initialiseSoundboard()
 		{
 			return;
 		}
-        if (recordingEdit?.draft)
-        {
-            // Preview a snapshot, leaving the draft and stored recording untouched.
-            recording = cloneRecording(recordingEdit.draft);
-            recordingEdit.cancelAudition();
-        }
+		if (recordingEdit?.draft)
+		{
+			// Preview a snapshot, leaving the draft and stored recording untouched.
+			recording = cloneRecording(recordingEdit.draft);
+			recordingEdit.cancelAudition();
+		}
 
 		if (recordingPlayback)
 		{
@@ -3749,9 +3749,9 @@ async function initialiseSoundboard()
 			if (recordingStatus) recordingStatus.textContent = root.dataset.audioarchiveLabelRecordingLayerLimit || 'Maximum overdub layers reached.';
 			return;
 		}
-        // Resume audio within the Play/Record gesture, before metadata or sample requests.
-        setSamplerAudioSessionActive(true);
-        unlockSamplerAudio();
+		// Resume audio within the Play/Record gesture, before metadata or sample requests.
+		setSamplerAudioSessionActive(true);
+		unlockSamplerAudio();
 		const token = createSoundboardRecordingId();
 		const preserved = {
 			board,
@@ -3820,21 +3820,21 @@ async function initialiseSoundboard()
 			return;
 		}
 
-        if (recordingEdit?.draft)
-        {
-            for (const event of recording.events)
-            {
-                if (event.type !== 'note' && event.type !== 'pad') continue;
-                const entry = (layerBoards[event.layer || 0] || resolvedBoard)[event.pad];
-                const buffer = entry && (boardPreloader?.get(entry.id) || decodedSamplerBuffers.get(entry.id));
-                const rate = event.type === 'note' ? 2 ** ((event.note - SAMPLER_ROOT_MIDI_NOTE) / 12) : 1;
-                if (buffer) recording.durationMs = Math.min(SOUNDBOARD_RECORDING_MAX_DURATION_MS, Math.max(recording.durationMs, Math.ceil(event.t + buffer.duration * 1000 / rate)));
-            }
-        }
+		if (recordingEdit?.draft)
+		{
+			for (const event of recording.events)
+			{
+				if (event.type !== 'note' && event.type !== 'pad') continue;
+				const entry = (layerBoards[event.layer || 0] || resolvedBoard)[event.pad];
+				const buffer = entry && (boardPreloader?.get(entry.id) || decodedSamplerBuffers.get(entry.id));
+				const rate = event.type === 'note' ? 2 ** ((event.note - SAMPLER_ROOT_MIDI_NOTE) / 12) : 1;
+				if (buffer) recording.durationMs = Math.min(SOUNDBOARD_RECORDING_MAX_DURATION_MS, Math.max(recording.durationMs, Math.ceil(event.t + buffer.duration * 1000 / rate)));
+			}
+		}
 		recordingPlayback.phase = 'playing';
 		recordingPlayback.startedAt = performance.now();
 		recordingPlayback.eventIndex = 0;
-        seekRecording(recordingSeekPosition, true);
+		seekRecording(recordingSeekPosition, true);
 
 		if (overdub)
 		{
@@ -3895,196 +3895,196 @@ async function initialiseSoundboard()
 	};
 
 
-    /** @brief Seek without replaying earlier triggers; restore per-layer performance state. */
-    const seekRecording = (position, initial = false) =>
-    {
-        if (!initial && (recordingSession || recordingPlayback?.overdub)) return;
-        const recording = recordingPlayback?.recording || getSelectedRecording();
-        if (!recording) return;
-        const state = recordingSeekState(recording, position);
-        recordingSeekPosition = state.time;
-        if (recordingPlayback)
-        {
-            stopRecordingVoices();
-            recordingPlayback.token = createSoundboardRecordingId();
-            recordingPlayback.polyphonyByLayer = state.polyphony;
-            recordingPlayback.eventIndex = state.index;
-            recordingPlayback.startedAt = performance.now() - state.time;
-        }
-        updateRecordingPlayhead(state.time);
-        if (recordingClock) recordingClock.textContent = formatSoundboardRecordingTime(state.time);
-    };
+	/** @brief Seek without replaying earlier triggers; restore per-layer performance state. */
+	const seekRecording = (position, initial = false) =>
+	{
+		if (!initial && (recordingSession || recordingPlayback?.overdub)) return;
+		const recording = recordingPlayback?.recording || getSelectedRecording();
+		if (!recording) return;
+		const state = recordingSeekState(recording, position);
+		recordingSeekPosition = state.time;
+		if (recordingPlayback)
+		{
+			stopRecordingVoices();
+			recordingPlayback.token = createSoundboardRecordingId();
+			recordingPlayback.polyphonyByLayer = state.polyphony;
+			recordingPlayback.eventIndex = state.index;
+			recordingPlayback.startedAt = performance.now() - state.time;
+		}
+		updateRecordingPlayhead(state.time);
+		if (recordingClock) recordingClock.textContent = formatSoundboardRecordingTime(state.time);
+	};
 
-    if (recordingsRoot && recordingRoll && !sharedRecordingMode)
-    {
-        recordingEdit = new RecordingEditor(recordingsRoot, recordingRoll,
-        {
-            selected: () => getSelectedRecording(),
-            blocked: () => Boolean(recordingSession || recordingPlayback),
-            zoom: () => recordingZoom,
-            render: () => renderSoundboardRecordings(),
-            seek: (position) =>
-            {
-                if (recordingPlayback?.phase === 'loading') return;
-                seekRecording(position);
-            },
-            stopPreview: () => stopSoundboardRecordingPlayback(false),
-            stopAudition: () =>
-            {
-                auditionGeneration++;
-                stopLiveVoices();
-            },
-            audition: async (recording, event) =>
-            {
-                if (!event) return;
-                const generation = ++auditionGeneration;
-                stopLiveVoices();
-                setSamplerAudioSessionActive(true);
-                unlockSamplerAudio();
-                try
-                {
-                    const entries = recording.layerBoards?.[event.layer || 0] || recording.board;
-                    const [context, resolved] = await Promise.all([getAudioContext(), resolveRecordingBoard({...recording, board: entries})]);
-                    const entry = resolved[event.pad];
-                    if (!entry) throw new Error('Unavailable clip');
-                    const [buffer] = await Promise.all([loadSamplerBuffer(entry), ensureClipMetadata([entry.id])]);
-                    if (generation !== auditionGeneration || !recordingEdit.draft) return;
-                    startSamplerVoice(context, buffer, entry, event.pad, event.type === 'note' ? event.note : SAMPLER_ROOT_MIDI_NOTE, event.velocity || 127, 'editor', false, event.layer || 0);
-                }
-                catch (error)
-                {
-                    if (generation === auditionGeneration) recordingStatus.textContent = root.dataset.audioarchiveLabelSamplerError || '';
-                }
-            },
-            save: async (draft) =>
-            {
-                // Extend the end to include one-shot sample tails, including pitch-dependent lengths.
-                const events = draft.events.filter((event) => event.type === 'note' || event.type === 'pad');
-                const entryFor = (event) => (draft.layerBoards?.[event.layer || 0] || draft.board)[event.pad];
-                const ids = [...new Set(events.map((event) => entryFor(event)?.id).filter(Boolean))];
-                for (let offset = 0; offset < ids.length; offset += 36)
-                {
-                    await ensureClipMetadata(ids.slice(offset, offset + 36));
-                }
-                let durationMs = draft.durationMs;
-                for (const event of events)
-                {
-                    const duration = Number(preloadMetadata.get(entryFor(event)?.id)?.duration_ms) || 0;
-                    const rate = event.type === 'note' ? 2 ** ((event.note - SAMPLER_ROOT_MIDI_NOTE) / 12) : 1;
-                    durationMs = Math.min(SOUNDBOARD_RECORDING_MAX_DURATION_MS, Math.max(durationMs, Math.ceil(event.t + duration / rate)));
-                }
-                const saved = {...draft, durationMs};
-                const candidate = recordings.map((recording) => recording.id === draft.id ? saved : recording);
-                if (!await writeSoundboardRecordings(candidate)) return false;
-                recordings = candidate;
-                recordingUndo = null;
-                return true;
-            },
-        });
-    }
+	if (recordingsRoot && recordingRoll && !sharedRecordingMode)
+	{
+		recordingEdit = new RecordingEditor(recordingsRoot, recordingRoll,
+		{
+			selected: () => getSelectedRecording(),
+			blocked: () => Boolean(recordingSession || recordingPlayback),
+			zoom: () => recordingZoom,
+			render: () => renderSoundboardRecordings(),
+			seek: (position) =>
+			{
+				if (recordingPlayback?.phase === 'loading') return;
+				seekRecording(position);
+			},
+			stopPreview: () => stopSoundboardRecordingPlayback(false),
+			stopAudition: () =>
+			{
+				auditionGeneration++;
+				stopLiveVoices();
+			},
+			audition: async (recording, event) =>
+			{
+				if (!event) return;
+				const generation = ++auditionGeneration;
+				stopLiveVoices();
+				setSamplerAudioSessionActive(true);
+				unlockSamplerAudio();
+				try
+				{
+					const entries = recording.layerBoards?.[event.layer || 0] || recording.board;
+					const [context, resolved] = await Promise.all([getAudioContext(), resolveRecordingBoard({...recording, board: entries})]);
+					const entry = resolved[event.pad];
+					if (!entry) throw new Error('Unavailable clip');
+					const [buffer] = await Promise.all([loadSamplerBuffer(entry), ensureClipMetadata([entry.id])]);
+					if (generation !== auditionGeneration || !recordingEdit.draft) return;
+					startSamplerVoice(context, buffer, entry, event.pad, event.type === 'note' ? event.note : SAMPLER_ROOT_MIDI_NOTE, event.velocity || 127, 'editor', false, event.layer || 0);
+				}
+				catch (error)
+				{
+					if (generation === auditionGeneration) recordingStatus.textContent = root.dataset.audioarchiveLabelSamplerError || '';
+				}
+			},
+			save: async (draft) =>
+			{
+				// Extend the end to include one-shot sample tails, including pitch-dependent lengths.
+				const events = draft.events.filter((event) => event.type === 'note' || event.type === 'pad');
+				const entryFor = (event) => (draft.layerBoards?.[event.layer || 0] || draft.board)[event.pad];
+				const ids = [...new Set(events.map((event) => entryFor(event)?.id).filter(Boolean))];
+				for (let offset = 0; offset < ids.length; offset += 36)
+				{
+					await ensureClipMetadata(ids.slice(offset, offset + 36));
+				}
+				let durationMs = draft.durationMs;
+				for (const event of events)
+				{
+					const duration = Number(preloadMetadata.get(entryFor(event)?.id)?.duration_ms) || 0;
+					const rate = event.type === 'note' ? 2 ** ((event.note - SAMPLER_ROOT_MIDI_NOTE) / 12) : 1;
+					durationMs = Math.min(SOUNDBOARD_RECORDING_MAX_DURATION_MS, Math.max(durationMs, Math.ceil(event.t + duration / rate)));
+				}
+				const saved = {...draft, durationMs};
+				const candidate = recordings.map((recording) => recording.id === draft.id ? saved : recording);
+				if (!await writeSoundboardRecordings(candidate)) return false;
+				recordings = candidate;
+				recordingUndo = null;
+				return true;
+			},
+		});
+	}
 
-    if (sharedRecordingMode)
-    {
-        recordingRoll?.addEventListener('click', (event) =>
-        {
-            if (recordingPlayback?.phase === 'loading') return;
-            const x = event.clientX - recordingRoll.getBoundingClientRect().left - 64;
-            if (x >= 0) seekRecording(x * 10 / recordingZoom);
-        });
-        const summary = recorderDisclosure?.querySelector('summary');
-        if (summary && recordings[0]) summary.textContent = recordings[0].name;
-        const notice = document.createElement('p');
-        notice.className = 'alert alert-info';
-        notice.textContent = recordings.length ? (Collections.sharedRecording?.unavailable ? root.dataset.recordingSharePartial : '') : root.dataset.recordingShareUnavailable;
-        notice.hidden = !notice.textContent;
-        recordingsRoot?.prepend(notice);
-    }
-    let sharingRecording = false;
-    const setRecordingShare = async (revoke) =>
-    {
-        if (sharedRecordingMode || sharingRecording || recordingSession || recordingPlayback || recordingEdit?.draft || Collections.backend !== 'server') return;
-        const selected = getSelectedRecording();
-        if (!selected) return;
-        sharingRecording = true;
-        const buttons = recordingsRoot.querySelectorAll('button');
-        const previousDisabled = Array.from(buttons, (button) => button.disabled);
-        buttons.forEach((button) => { button.disabled = true; });
-        try
-        {
-            const url = await Collections.recordingShareUrl(selected.id, revoke);
-            const panel = recordingsRoot.querySelector('[data-recording-share-result]');
-            const input = recordingsRoot.querySelector('[data-recording-share-link]');
-            input.value = url;
-            panel.hidden = revoke;
-            if (!revoke)
-            {
-                input.focus();
-                input.select();
-                try { await navigator.clipboard.writeText(url); } catch { /* Selected text remains available to copy. */ }
-            }
-        }
-        catch (error)
-        {
-            if (recordingStatus) recordingStatus.textContent = error.message;
-        }
-        finally
-        {
-            sharingRecording = false;
-            buttons.forEach((button, index) => { button.disabled = previousDisabled[index]; });
-            renderSoundboardRecordings();
-        }
-    };
-    recordingsRoot?.querySelector('[data-recording-share]')?.addEventListener('click', () => setRecordingShare(false));
-    recordingsRoot?.querySelector('[data-recording-revoke]')?.addEventListener('click', () => setRecordingShare(true));
+	if (sharedRecordingMode)
+	{
+		recordingRoll?.addEventListener('click', (event) =>
+		{
+			if (recordingPlayback?.phase === 'loading') return;
+			const x = event.clientX - recordingRoll.getBoundingClientRect().left - 64;
+			if (x >= 0) seekRecording(x * 10 / recordingZoom);
+		});
+		const summary = recorderDisclosure?.querySelector('summary');
+		if (summary && recordings[0]) summary.textContent = recordings[0].name;
+		const notice = document.createElement('p');
+		notice.className = 'alert alert-info';
+		notice.textContent = recordings.length ? (Collections.sharedRecording?.unavailable ? root.dataset.recordingSharePartial : '') : root.dataset.recordingShareUnavailable;
+		notice.hidden = !notice.textContent;
+		recordingsRoot?.prepend(notice);
+	}
+	let sharingRecording = false;
+	const setRecordingShare = async (revoke) =>
+	{
+		if (sharedRecordingMode || sharingRecording || recordingSession || recordingPlayback || recordingEdit?.draft || Collections.backend !== 'server') return;
+		const selected = getSelectedRecording();
+		if (!selected) return;
+		sharingRecording = true;
+		const buttons = recordingsRoot.querySelectorAll('button');
+		const previousDisabled = Array.from(buttons, (button) => button.disabled);
+		buttons.forEach((button) => { button.disabled = true; });
+		try
+		{
+			const url = await Collections.recordingShareUrl(selected.id, revoke);
+			const panel = recordingsRoot.querySelector('[data-recording-share-result]');
+			const input = recordingsRoot.querySelector('[data-recording-share-link]');
+			input.value = url;
+			panel.hidden = revoke;
+			if (!revoke)
+			{
+				input.focus();
+				input.select();
+				try { await navigator.clipboard.writeText(url); } catch { /* Selected text remains available to copy. */ }
+			}
+		}
+		catch (error)
+		{
+			if (recordingStatus) recordingStatus.textContent = error.message;
+		}
+		finally
+		{
+			sharingRecording = false;
+			buttons.forEach((button, index) => { button.disabled = previousDisabled[index]; });
+			renderSoundboardRecordings();
+		}
+	};
+	recordingsRoot?.querySelector('[data-recording-share]')?.addEventListener('click', () => setRecordingShare(false));
+	recordingsRoot?.querySelector('[data-recording-revoke]')?.addEventListener('click', () => setRecordingShare(true));
 
-    /** @brief Create and select a named empty recording without starting audio capture. */
-    recordingNewButton?.addEventListener('click', async () =>
-    {
-        if (sharedRecordingMode || recordingSaving || recordingSession || recordingPlayback || recordingEdit?.draft) return;
-        if (recordings.length >= 100)
-        {
-            window.alert(root.dataset.recordingLimit);
-            return;
-        }
-        const name = window.prompt(root.dataset.audioarchiveLabelRecordingNamePrompt, formatSoundboardLabel(root.dataset.audioarchiveLabelRecordingDefaultName || 'Recording %d', recordings.length + 1));
-        if (!name?.trim()) return;
-        const recording = normaliseSoundboardRecording(
-        {
-            id: createSoundboardRecordingId(), format: SOUNDBOARD_RECORDING_FORMAT, version: SOUNDBOARD_RECORDING_VERSION,
-            name: name.trim(), created: new Date().toISOString(), durationMs: 0, board: [],
-            initialState: {mode: 'pad', polyphony: soundboardPolyphonic}, events: [],
-        }, padCount);
-        recordingSaving = true;
-        syncRecordingTransport();
-        const candidate = [recording, ...recordings];
-        try
-        {
-            if (await writeSoundboardRecordings(candidate))
-            {
-                recordings = candidate;
-                selectedRecordingId = recording.id;
-                recordingSeekPosition = 0;
-                recordingUndo = null;
-            }
-        }
-        finally
-        {
-            recordingSaving = false;
-            renderSoundboardRecordings();
-            syncRecordingTransport();
-        }
-    });
-    recordingRecordButton?.addEventListener('click', async () =>
-    {
-        if (sharedRecordingMode || recordingSaving || recordingEdit?.draft) return;
-        if (recordingSession) await stopSoundboardRecording();
-        else if (recordingPlayback?.overdub) stopSoundboardRecordingPlayback(false);
-        else if (getSelectedRecording()?.events.some(event => event.type === 'pad' || event.type === 'note'))
-        {
-            await startSoundboardRecordingPlayback(getSelectedRecording(), true);
-        }
-        else startSoundboardRecording();
-    });
+	/** @brief Create and select a named empty recording without starting audio capture. */
+	recordingNewButton?.addEventListener('click', async () =>
+	{
+		if (sharedRecordingMode || recordingSaving || recordingSession || recordingPlayback || recordingEdit?.draft) return;
+		if (recordings.length >= 100)
+		{
+			window.alert(root.dataset.recordingLimit);
+			return;
+		}
+		const name = window.prompt(root.dataset.audioarchiveLabelRecordingNamePrompt, formatSoundboardLabel(root.dataset.audioarchiveLabelRecordingDefaultName || 'Recording %d', recordings.length + 1));
+		if (!name?.trim()) return;
+		const recording = normaliseSoundboardRecording(
+		{
+			id: createSoundboardRecordingId(), format: SOUNDBOARD_RECORDING_FORMAT, version: SOUNDBOARD_RECORDING_VERSION,
+			name: name.trim(), created: new Date().toISOString(), durationMs: 0, board: [],
+			initialState: {mode: 'pad', polyphony: soundboardPolyphonic}, events: [],
+		}, padCount);
+		recordingSaving = true;
+		syncRecordingTransport();
+		const candidate = [recording, ...recordings];
+		try
+		{
+			if (await writeSoundboardRecordings(candidate))
+			{
+				recordings = candidate;
+				selectedRecordingId = recording.id;
+				recordingSeekPosition = 0;
+				recordingUndo = null;
+			}
+		}
+		finally
+		{
+			recordingSaving = false;
+			renderSoundboardRecordings();
+			syncRecordingTransport();
+		}
+	});
+	recordingRecordButton?.addEventListener('click', async () =>
+	{
+		if (sharedRecordingMode || recordingSaving || recordingEdit?.draft) return;
+		if (recordingSession) await stopSoundboardRecording();
+		else if (recordingPlayback?.overdub) stopSoundboardRecordingPlayback(false);
+		else if (getSelectedRecording()?.events.some(event => event.type === 'pad' || event.type === 'note'))
+		{
+			await startSoundboardRecordingPlayback(getSelectedRecording(), true);
+		}
+		else startSoundboardRecording();
+	});
 	recordingPlayButton?.addEventListener('click', async () =>
 	{
 		if (recordingPlayback && !recordingPlayback.overdub)
@@ -4266,23 +4266,23 @@ async function initialiseSoundboard()
 
 	recordingExportButton?.addEventListener('click', async () => exportSoundboardRecording(getSelectedRecording()));
 
-    recordingFitButton?.addEventListener('click', () =>
-    {
-        recordingFitId = null;
-        renderRecordingRoll(getLiveRecordingPreview() || getSelectedRecording());
-    });
-    recordingStartButton?.addEventListener('click', () => seekRecording(0));
-    if (typeof ResizeObserver !== 'undefined' && recordingRollViewport)
-    {
-        new ResizeObserver(() =>
-        {
-            if (recordingAutoFit)
-            {
-                recordingFitId = null;
-                renderRecordingRoll(getLiveRecordingPreview() || getSelectedRecording());
-            }
-        }).observe(recordingRollViewport);
-    }
+	recordingFitButton?.addEventListener('click', () =>
+	{
+		recordingFitId = null;
+		renderRecordingRoll(getLiveRecordingPreview() || getSelectedRecording());
+	});
+	recordingStartButton?.addEventListener('click', () => seekRecording(0));
+	if (typeof ResizeObserver !== 'undefined' && recordingRollViewport)
+	{
+		new ResizeObserver(() =>
+		{
+			if (recordingAutoFit)
+			{
+				recordingFitId = null;
+				renderRecordingRoll(getLiveRecordingPreview() || getSelectedRecording());
+			}
+		}).observe(recordingRollViewport);
+	}
 	recordingZoomOutButton?.addEventListener('click', async () =>
 	{
 		recordingAutoFit = false;
@@ -4299,16 +4299,16 @@ async function initialiseSoundboard()
 
 	recordingsRoot?.addEventListener('click', async (event) =>
 	{
-        const rowAction = event.target.closest('[data-recording-row-action]');
-        if (rowAction)
-        {
-            if (recordingSession || recordingPlayback || recordingEdit?.draft || sharedRecordingMode) return;
-            selectedRecordingId = rowAction.dataset.recordingId;
-            recordingSeekPosition = 0;
-            renderSoundboardRecordings();
-            recordingsRoot.querySelector(`[data-audioarchive-recording-${rowAction.dataset.recordingRowAction}]`)?.click();
-            return;
-        }
+		const rowAction = event.target.closest('[data-recording-row-action]');
+		if (rowAction)
+		{
+			if (recordingSession || recordingPlayback || recordingEdit?.draft || sharedRecordingMode) return;
+			selectedRecordingId = rowAction.dataset.recordingId;
+			recordingSeekPosition = 0;
+			renderSoundboardRecordings();
+			recordingsRoot.querySelector(`[data-audioarchive-recording-${rowAction.dataset.recordingRowAction}]`)?.click();
+			return;
+		}
 		const deleteButton = event.target.closest('[data-audioarchive-recording-delete]');
 
 		if (deleteButton)
@@ -4343,7 +4343,7 @@ async function initialiseSoundboard()
 			}
 
 			selectedRecordingId = '';
-            recordingSeekPosition = 0;
+			recordingSeekPosition = 0;
 
 			if (!await writeSoundboardRecordings(recordings) && recordingStatus)
 			{
@@ -4358,16 +4358,16 @@ async function initialiseSoundboard()
 
 		if (selectButton)
 		{
-            if (recordingSession || recordingEdit?.draft) return;
+			if (recordingSession || recordingEdit?.draft) return;
 			if (recordingPlayback)
 			{
 				stopSoundboardRecordingPlayback(false);
 			}
 
 			selectedRecordingId = String(selectButton.dataset.recordingId || '');
-            const shareResult = recordingsRoot.querySelector('[data-recording-share-result]');
-            if (shareResult) shareResult.hidden = true;
-            recordingSeekPosition = 0;
+			const shareResult = recordingsRoot.querySelector('[data-recording-share-result]');
+			if (shareResult) shareResult.hidden = true;
+			recordingSeekPosition = 0;
 			recordingFitId = null;
 			renderSoundboardRecordings();
 		}
@@ -4944,58 +4944,67 @@ async function initialiseRatings()
 	const errorLabel = container.dataset.audioarchiveRatingError || 'The rating could not be saved.';
 	const votes = {};
 	let account = false;
-	const widgets = Array.from(document.querySelectorAll('[data-audioarchive-rating]'));
-	widgets.forEach((widget) => widget.querySelectorAll('[data-audioarchive-rating-vote]').forEach((button) =>
+	const ratings = new Map();
+	const inFlight = new Set();
+	let pending = Promise.resolve();
+
+	/** @brief Apply one authoritative snapshot to all presentations of its clip. */
+	const paint = (widget) =>
 	{
-		button.disabled = true;
-	}));
-	try
-	{
-		const form = new FormData();
-		form.set('operation', 'sync');
-		form.set('ids', [...new Set(widgets.map((widget) => widget.dataset.clipId))].join(','));
-		form.set('client_id', getRatingClientId());
-		form.set(tokenName, '1');
-		const response = await fetch(endpoint, {method: 'POST', body: form, credentials: 'same-origin'});
-		const data = await response.json();
-		if (!response.ok || !data.success) throw new Error('Rating sync failed');
-		account = data.account;
-		Object.entries(data.ratings).forEach(([id, rating]) => { votes[id] = rating.vote; });
-		if (data.imported) writeStorage(RATING_VOTES_KEY, {});
-		widgets.forEach((widget) =>
+		const id = widget.dataset.clipId;
+		const state = ratings.get(id);
+		if (!state) return;
+		widget.querySelector('[data-audioarchive-rating-up]').textContent = String(state.up);
+		const down = widget.querySelector('[data-audioarchive-rating-down]');
+		if (down) down.textContent = String(state.down);
+		for (const button of widget.querySelectorAll('[data-audioarchive-rating-vote]'))
 		{
-			const rating = data.ratings[widget.dataset.clipId];
-			if (!rating) return;
-			widget.querySelector('[data-audioarchive-rating-up]').textContent = String(rating.up);
-			const downCount = widget.querySelector('[data-audioarchive-rating-down]');
-			if (downCount)
+			const selected = Number(button.dataset.audioarchiveRatingVote) === Number(state.vote);
+			button.disabled = inFlight.has(id) || widget.dataset.audioarchiveRatingCanVote !== '1';
+			button.setAttribute('aria-pressed', String(selected));
+			button.classList.toggle('is-selected', selected);
+		}
+	};
+	const widgets = () => Array.from(document.querySelectorAll('[data-audioarchive-rating]'));
+	/** @brief Resolve previously unseen clips, including newly selected playlist entries. */
+	const sync = async (group) =>
+	{
+		const missing = group.filter(widget => !ratings.has(widget.dataset.clipId));
+		if (missing.length)
+		{
+			const form = new FormData();
+			form.set('operation', 'sync');
+			form.set('ids', [...new Set(missing.map(widget => widget.dataset.clipId))].join(','));
+			form.set('client_id', getRatingClientId());
+			form.set(tokenName, '1');
+			try
 			{
-				downCount.textContent = String(rating.down);
+				const response = await fetch(endpoint, {method: 'POST', body: form, credentials: 'same-origin'});
+				const data = await response.json();
+				if (!response.ok || !data.success) throw new Error('Rating sync failed');
+				account = data.account;
+				for (const [id, state] of Object.entries(data.ratings))
+				{
+					ratings.set(id, state);
+					votes[id] = state.vote;
+				}
+				if (data.imported) writeStorage(RATING_VOTES_KEY, {});
 			}
-			widget.querySelectorAll('[data-audioarchive-rating-vote]').forEach((button) =>
+			catch
 			{
-				button.disabled = widget.dataset.audioarchiveRatingCanVote !== '1';
-			});
-		});
-	}
-	catch (error)
+				missing.forEach(widget => widget.querySelector('[data-audioarchive-rating-status]').textContent = errorLabel);
+			}
+		}
+		group.forEach(paint);
+	};
+	const enqueueSync = (group) =>
 	{
-		widgets.forEach((widget) => { widget.querySelector('[data-audioarchive-rating-status]').textContent = errorLabel; });
-		return;
-	}
-
-	document.querySelectorAll('[data-audioarchive-rating]').forEach((rating) =>
-	{
-		const clipId = Number.parseInt(rating.dataset.clipId || '0', 10);
-		const currentVote = Number.parseInt(votes[String(clipId)] || '0', 10);
-		rating.querySelectorAll('[data-audioarchive-rating-vote]').forEach((button) =>
-		{
-			const value = Number.parseInt(button.dataset.audioarchiveRatingVote || '0', 10);
-			button.setAttribute('aria-pressed', value === currentVote ? 'true' : 'false');
-			button.classList.toggle('is-selected', value === currentVote);
-		});
-	});
-
+		group.forEach(widget => widget.querySelectorAll('[data-audioarchive-rating-vote]').forEach(button => { button.disabled = true; }));
+		pending = pending.then(() => sync(group));
+		return pending;
+	};
+	document.addEventListener('audioarchive:ratingadded', event => enqueueSync([event.detail]));
+	const initial = enqueueSync(widgets());
 	document.addEventListener('click', async (event) =>
 	{
 		const button = event.target.closest('[data-audioarchive-rating-vote]');
@@ -5007,9 +5016,10 @@ async function initialiseRatings()
 
 		const rating = button.closest('[data-audioarchive-rating]');
 		const clipId = Number.parseInt(rating.dataset.clipId || '0', 10);
-		const ratingWidgets = Array.from(document.querySelectorAll('[data-audioarchive-rating]')).filter(
-			(widget) => Number.parseInt(widget.dataset.clipId || '0', 10) === clipId
-		);
+		const id = String(clipId);
+		if (inFlight.has(id) || !ratings.has(id)) return;
+		inFlight.add(id);
+		const matching = () => widgets().filter(widget => widget.dataset.clipId === id);
 		const requestedVote = Number.parseInt(button.dataset.audioarchiveRatingVote || '0', 10);
 		const existingVote = Number.parseInt(votes[String(clipId)] || '0', 10);
 		const vote = requestedVote === existingVote ? 0 : requestedVote;
@@ -5019,7 +5029,7 @@ async function initialiseRatings()
 		form.set('button_vote', String(requestedVote));
 		form.set('client_id', getRatingClientId());
 		form.set(tokenName, '1');
-		ratingWidgets.forEach((widget) => widget.querySelectorAll('[data-audioarchive-rating-vote]').forEach((choice) => { choice.disabled = true; }));
+		matching().forEach(paint);
 
 		try
 		{
@@ -5038,32 +5048,20 @@ async function initialiseRatings()
 
 			votes[String(clipId)] = vote;
 			if (!account) writeStorage(RATING_VOTES_KEY, votes);
-			ratingWidgets.forEach((widget) =>
-			{
-				widget.querySelector('[data-audioarchive-rating-up]').textContent = String(data.up);
-				const downCount = widget.querySelector('[data-audioarchive-rating-down]');
-				if (downCount)
-				{
-					downCount.textContent = String(data.down);
-				}
-				widget.querySelectorAll('[data-audioarchive-rating-vote]').forEach((choice) =>
-				{
-					const value = Number.parseInt(choice.dataset.audioarchiveRatingVote || '0', 10);
-					choice.setAttribute('aria-pressed', value === vote ? 'true' : 'false');
-					choice.classList.toggle('is-selected', value === vote);
-				});
-				widget.querySelector('[data-audioarchive-rating-status]').textContent = successLabel;
-			});
+			ratings.set(id, {vote, up: data.up, down: data.down});
+			matching().forEach(widget => widget.querySelector('[data-audioarchive-rating-status]').textContent = successLabel);
 		}
-		catch (error)
+		catch
 		{
-			ratingWidgets.forEach((widget) => { widget.querySelector('[data-audioarchive-rating-status]').textContent = errorLabel; });
+			matching().forEach(widget => widget.querySelector('[data-audioarchive-rating-status]').textContent = errorLabel);
 		}
 		finally
 		{
-			ratingWidgets.forEach((widget) => widget.querySelectorAll('[data-audioarchive-rating-vote]').forEach((choice) => { choice.disabled = false; }));
+			inFlight.delete(id);
+			matching().forEach(paint);
 		}
 	});
+	await initial;
 }
 
 initialiseReturnNavigation();
