@@ -10,6 +10,9 @@ export function createPadPicker(dialog, streamTemplate)
 	const retry = dialog.querySelector('[data-retry]');
 	const close = dialog.querySelector('[data-close]');
 	const labels = dialog.dataset;
+	const range = dialog.querySelector('[data-range-label]');
+	const numbers = new Intl.NumberFormat(document.documentElement.lang || undefined);
+	let pageSize;
 	let offset = 0;
 	let timer;
 	let request;
@@ -28,7 +31,7 @@ export function createPadPicker(dialog, streamTemplate)
 		voice.pause();
 		voice.removeAttribute('src');
 		voice.load();
-		auditionButton.textContent = '▶';
+		auditionButton.dataset.playing = 'false';
 		auditionButton.setAttribute('aria-label', auditionButton.title = auditionButton.dataset.listen);
 		voice = null;
 	}
@@ -42,12 +45,13 @@ export function createPadPicker(dialog, streamTemplate)
 		const title = document.createElement('span');
 		const duration = document.createElement('small');
 		listen.type = use.type = 'button';
-		listen.className = 'btn btn-outline-secondary';
+		listen.className = 'btn btn-outline-secondary aa-picker-audition';
 		use.className = 'btn btn-outline-primary';
 		title.textContent = item.title;
 		duration.textContent = new Intl.NumberFormat(document.documentElement.lang || undefined,
 			{style: 'unit', unit: 'second', maximumFractionDigits: 2}).format(Number(item.duration_ms) / 1000);
-		listen.textContent = '▶';
+		listen.dataset.playing = 'false';
+		listen.innerHTML = '<svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><path class="play" d="M4 3l14 7-14 7z"/><path class="stop" d="M3 3h14v14H3z"/></svg>';
 		listen.dataset.listen = labels.listen + ' · ' + item.title;
 		listen.setAttribute('aria-label', listen.title = listen.dataset.listen);
 		use.textContent = labels.use;
@@ -60,7 +64,7 @@ export function createPadPicker(dialog, streamTemplate)
 			const audio = new Audio(streamTemplate.replace('987654321', String(item.id)));
 			voice = audio;
 			auditionButton = listen;
-			listen.textContent = '■';
+			listen.dataset.playing = 'true';
 			listen.setAttribute('aria-label', listen.title = labels.stop + ' · ' + item.title);
 			audio.onended = stopAudition;
 			audio.onerror = () =>
@@ -104,6 +108,7 @@ export function createPadPicker(dialog, streamTemplate)
 		clearTimeout(timer);
 		stopAudition();
 		results.replaceChildren();
+		range.textContent = '';
 		previous.disabled = next.disabled = true;
 		retry.hidden = true;
 		feedback.textContent = labels.loading;
@@ -129,6 +134,12 @@ export function createPadPicker(dialog, streamTemplate)
 				}
 				results.replaceChildren(...data.items.map(row));
 				feedback.textContent = data.items.length ? '' : labels.empty;
+				offset = data.offset;
+				pageSize = data.limit;
+				const values = {first: offset + 1, last: offset + data.items.length, total: data.total};
+				range.textContent = data.items.length
+					? labels.range.replace(/\{(first|last|total)\}/g, (_, key) => numbers.format(values[key]))
+					: labels.zero;
 				next.disabled = !data.more;
 			}
 			catch
@@ -147,8 +158,8 @@ export function createPadPicker(dialog, streamTemplate)
 		load(200);
 	};
 	tag.onchange = () => { offset = 0; load(); };
-	previous.onclick = () => { offset = Math.max(0, offset - 12); load(); };
-	next.onclick = () => { offset += 12; load(); };
+	previous.onclick = () => { offset = Math.max(0, offset - pageSize); load(); };
+	next.onclick = () => { offset += pageSize; load(); };
 	retry.onclick = () => load();
 	close.onclick = () => dialog.close();
 	dialog.oncancel = event => { if (saving) event.preventDefault(); };

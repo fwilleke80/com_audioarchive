@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.19.11 — Sound Board picker colours and pagination
+
+- The picker uses archive, filter and pad colours with theme fallbacks. Previous page and Next page show the matching range and total for pages of 20 clips.
+
+- Audition Play and Stop share a fixed-size button and matching icon dimensions.
+
 ## 0.19.10 — Sound Board clip picker
 
 - Choose a clip directly on an empty pad. Search the archive, filter by tag, page through results and audition clips before assigning one.

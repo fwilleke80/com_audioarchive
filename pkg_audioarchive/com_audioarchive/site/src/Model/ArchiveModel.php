@@ -173,8 +173,12 @@ class ArchiveModel extends ListModel
 		$query = $this->getListQuery()->clear('select')->select([
 			$db->quoteName('a.id'), $db->quoteName('a.uuid'), $db->quoteName('a.title'), $db->quoteName('a.duration_ms'),
 		]);
-		$items = $db->setQuery($query, $offset, $limit + 1)->loadObjectList();
-		return ['items' => array_slice($items, 0, $limit), 'more' => count($items) > $limit];
+		$total = (int) $this->getTotal();
+		$lastOffset = intdiv(max(0, $total - 1), $limit) * $limit;
+		$offset = min(intdiv(max(0, $offset), $limit) * $limit, $lastOffset);
+		$items = $total ? $db->setQuery($query, $offset, $limit)->loadObjectList() : [];
+		return ['items' => $items, 'total' => $total, 'offset' => $offset, 'limit' => $limit,
+			'more' => $offset + $limit < $total];
 	}
 
 	/**

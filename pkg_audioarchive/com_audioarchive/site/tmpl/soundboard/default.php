@@ -242,6 +242,9 @@ data-audioarchive-recordings-enabled="<?php echo $this->recordingsEnabled ? '1' 
 	<?php endif; ?>
 
 	<dialog class="aa-pad-picker" aria-labelledby="aa-pad-picker-heading"
+		style="<?php echo $this->escape($recordingsStyle . ';' . StyleHelper::buildArchiveFilterVariables($this->params)); ?>"
+		data-range="<?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_PAD_RANGE')); ?>"
+		data-zero="<?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_PAD_ZERO')); ?>"
 		data-url="<?php echo $this->escape($this->pickerUrl); ?>"
 		data-choose="<?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_PAD_CHOOSE')); ?>"
 		data-replacing="<?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_PAD_REPLACING')); ?>"
@@ -260,9 +263,10 @@ data-audioarchive-recordings-enabled="<?php echo $this->recordingsEnabled ? '1' 
 		</div>
 		<p role="status" data-feedback></p>
 		<ul data-results></ul>
-		<footer><button type="button" class="btn btn-secondary" data-prev><?php echo $this->escape(Text::_('JPREV')); ?></button>
+		<footer><button type="button" class="btn btn-secondary" data-prev><?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_PAD_PREVIOUS_PAGE')); ?></button>
+			<span data-range-label role="status"></span>
 			<button type="button" class="btn btn-secondary" data-retry hidden><?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_PAD_RETRY')); ?></button>
-			<button type="button" class="btn btn-secondary" data-next><?php echo $this->escape(Text::_('JNEXT')); ?></button></footer>
+			<button type="button" class="btn btn-secondary" data-next><?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_PAD_NEXT_PAGE')); ?></button></footer>
 	</dialog>
 
 	<div class="com-audioarchive-soundboard-grid">

@@ -2075,9 +2075,12 @@
 	width: min(38rem, 95vw);
 	max-height: 85dvh;
 	padding: 1rem;
-	background: Canvas;
-	color: CanvasText;
-	border: 1px solid GrayText;
+	--aa-picker-accent: var(--audioarchive-filter-accent, var(--audioarchive-list-link, var(--bs-link-color, var(--audioarchive-accent))));
+	--aa-picker-bg: var(--audioarchive-list-background, var(--bs-body-bg, var(--body-bg, Canvas)));
+	--aa-picker-border: var(--audioarchive-list-border, var(--bs-border-color, color-mix(in srgb, currentColor 25%, transparent)));
+	background: var(--aa-picker-bg);
+	color: var(--audioarchive-list-text, var(--bs-body-color, var(--body-color, inherit)));
+	border: 1px solid var(--aa-picker-border);
 	border-radius: .8rem;
 }
 .aa-pad-picker::backdrop { background: #0007; }
@@ -2087,6 +2090,46 @@
 	align-items: center;
 	gap: .6rem;
 	justify-content: space-between;
+}
+.aa-pad-picker header
+{
+	background: var(--audioarchive-list-header-background, var(--audioarchive-soundboard-button-background, color-mix(in srgb, var(--aa-picker-accent) 12%, var(--aa-picker-bg))));
+	color: var(--audioarchive-list-header-text, var(--audioarchive-soundboard-button-text, inherit));
+	border-block-end: 2px solid var(--aa-picker-accent);
+	border-radius: .45rem .45rem 0 0;
+	padding: .55rem .75rem;
+}
+.aa-picker-filters
+{
+	padding: .65rem .75rem;
+	background: var(--audioarchive-filter-background, var(--aa-picker-bg));
+	color: var(--audioarchive-filter-text, inherit);
+}
+.aa-picker-filters :is(input, select)
+{
+	color: var(--audioarchive-filter-field-text, var(--bs-body-color, inherit));
+	border-color: var(--audioarchive-filter-field-border, var(--aa-picker-border));
+}
+.aa-picker-filters input { background-color: var(--audioarchive-filter-text-field-background, var(--bs-body-bg, var(--aa-picker-bg))); }
+.aa-picker-filters select { background-color: var(--audioarchive-filter-select-field-background, var(--bs-body-bg, var(--aa-picker-bg))); }
+.aa-pad-picker li:nth-child(even) { background: var(--audioarchive-list-alternate-row-background, color-mix(in srgb, var(--aa-picker-accent) 5%, var(--aa-picker-bg))); }
+.aa-pad-picker li:hover, .aa-pad-picker li:focus-within { background: var(--audioarchive-list-hover-background, color-mix(in srgb, var(--aa-picker-accent) 10%, var(--aa-picker-bg))); }
+.aa-pad-picker li button, .aa-pad-picker footer button
+{
+	background-color: var(--audioarchive-soundboard-button-background, var(--aa-picker-bg));
+	color: var(--audioarchive-soundboard-button-text, var(--aa-picker-accent));
+	border: 1px solid var(--audioarchive-soundboard-button-border, currentColor);
+}
+.aa-pad-picker button:not(:disabled):hover { text-decoration: underline; }
+.aa-pad-picker :focus-visible { outline: 2px solid var(--aa-picker-accent); outline-offset: 2px; }
+.aa-pad-picker footer { display: grid; grid-template-columns: 1fr auto 1fr; }
+.aa-pad-picker footer [data-prev] { justify-self: start; }
+.aa-pad-picker footer [data-next] { grid-column: 3; grid-row: 1; justify-self: end; }
+.aa-pad-picker footer :is([data-range-label], [data-retry]) { grid-column: 2; grid-row: 1; text-align: center; font-variant-numeric: tabular-nums; }
+@media (max-width: 29rem)
+{
+	.aa-pad-picker footer { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr); gap: .3rem; }
+	.aa-pad-picker footer button { white-space: normal; max-width: 100%; padding-inline: .35rem; }
 }
 .aa-pad-picker h2 { font-size: 1.25rem; overflow-wrap: anywhere; }
 .aa-pad-picker header button { border: 0; background: transparent; color: inherit; font-size: 1.6rem; }
@@ -2098,9 +2141,21 @@
 	grid-template-columns: auto minmax(0, 1fr) auto auto;
 	align-items: center;
 	gap: .5rem;
-	padding-block: .35rem;
-	border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+	padding: .35rem .5rem;
+	border-bottom: 1px solid var(--aa-picker-border);
 }
+.aa-pad-picker .aa-picker-audition
+{
+	box-sizing: border-box;
+	inline-size: 2.5rem;
+	block-size: 2.5rem;
+	display: inline-grid;
+	place-items: center;
+	padding: 0;
+}
+.aa-picker-audition svg { width: 1.25rem; height: 1.25rem; fill: currentColor; }
+.aa-picker-audition[data-playing="true"] .play,
+.aa-picker-audition[data-playing="false"] .stop { display: none; }
 .aa-pad-picker li span { overflow-wrap: anywhere; }
 .aa-pad-picker [role="status"]:empty { margin: 0; }
 @media (max-width: 36rem)

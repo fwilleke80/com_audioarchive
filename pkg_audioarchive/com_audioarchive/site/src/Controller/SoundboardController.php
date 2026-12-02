@@ -32,7 +32,7 @@ class SoundboardController extends BaseController
 			'tags' => $input->getInt('tag') > 0 ? (string) $input->getInt('tag') : '',
 		]);
 		$offset = max(0, $input->getInt('offset'));
-		$results = $model->getPadChoices($offset, 12);
+		$results = $model->getPadChoices($offset, 20);
 		if ($input->getInt('include_tags'))
 		{
 			$results['tags'] = array_map(static fn(object $tag): array => [

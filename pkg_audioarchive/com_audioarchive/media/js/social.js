@@ -1,4 +1,4 @@
-import {createPadPicker} from './pad-picker.js?v=0.19.10';
+import {createPadPicker} from './pad-picker.js?v=0.19.11';
 import {initialiseCollectionMenus} from './collection-ui.js?v=0.18.6';
 import {RecordingEditor, recordingSeekState, cloneRecording} from './recording-editor.js?v=0.18.6';
 import {BoardPreloader} from './board-preload.js?v=0.13.7.1';
