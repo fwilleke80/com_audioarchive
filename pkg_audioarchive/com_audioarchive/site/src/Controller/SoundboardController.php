@@ -18,6 +18,30 @@ use Punga\Component\Audioarchive\Site\Service\PublicMediaService;
  */
 class SoundboardController extends BaseController
 {
+	/** @brief Search a bounded page of playable clips for the pad assignment dialog. */
+	public function clips(): void
+	{
+		if (!(int) ComponentHelper::getParams('com_audioarchive')->get('enable_soundboard', 1))
+		{
+			$this->sendJson(404, ['success' => false]);
+		}
+		$input = Factory::getApplication()->getInput();
+		$model = $this->getModel('Archive', 'Site', ['ignore_request' => true]);
+		$model->configureEmbed([
+			'search' => mb_substr($input->getString('search', ''), 0, 250),
+			'tags' => $input->getInt('tag') > 0 ? (string) $input->getInt('tag') : '',
+		]);
+		$offset = max(0, $input->getInt('offset'));
+		$results = $model->getPadChoices($offset, 12);
+		if ($input->getInt('include_tags'))
+		{
+			$results['tags'] = array_map(static fn(object $tag): array => [
+				'id' => (int) $tag->id, 'title' => (string) $tag->title,
+			], $model->getTagOptions());
+		}
+		$this->sendJson(200, $results);
+	}
+
 	/**
 	 * @brief Return routed detail URLs for accessible public clips.
 	 *

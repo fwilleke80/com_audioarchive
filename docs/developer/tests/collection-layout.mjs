@@ -27,7 +27,8 @@ const song={id:'song',format:'punga-audioarchive-soundboard-recording',version:1
  const editor=fs.readFileSync(base+'recording-editor.js','utf8').replace(/export /g,'');
  const adapter=fs.readFileSync(base+'collections.js','utf8').replace('export const Collections','const Collections');
  const social=fs.readFileSync(base+'social.js','utf8').replace(/^import .*;\n/gm,'').split('\ninitialiseReturnNavigation();')[0];
- vm.runInContext(editor+'\n'+adapter+'\n'+social,c);
+ vm.runInContext(fs.readFileSync(base + 'pad-picker.js', 'utf8').replace('export function', 'function'), c);
+vm.runInContext(editor+'\n'+adapter+'\n'+social,c);
  await vm.runInContext('Collections.ready().then(()=>initialiseSoundboard())',c);
  vm.runInContext(fs.readFileSync(base+'collection-ui.js','utf8').replaceAll('export function','function')+';initialiseCollectionMenus();',c);
  assert.equal(doc.querySelectorAll('[data-edit-toggle]').length,1);

@@ -30,6 +30,9 @@ class HtmlView extends BaseHtmlView
 	/** @var string */
 	public string $routesUrl = '';
 
+	/** @var string Routed archive search for the pad picker. */
+	public string $pickerUrl = '';
+
 	/** @var string */
 	public string $canonicalUrl = '';
 
@@ -127,6 +130,7 @@ class HtmlView extends BaseHtmlView
 
 		$this->interactionUrl = Route::_(RouteHelper::getInteractionRecordRoute($itemId));
 		$this->interactionToken = Session::getFormToken();
+		$this->pickerUrl = Route::_('index.php?option=com_audioarchive&task=soundboard.clips&format=json&Itemid=' . $itemId, false);
 		$this->routesUrl = Route::_(RouteHelper::getSoundboardRoutesRoute($itemId));
 		$this->canonicalUrl = Route::_(
 			RouteHelper::getSoundboardRoute($itemId),

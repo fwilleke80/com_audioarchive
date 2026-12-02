@@ -2,7 +2,11 @@
 
 Create a menu item of type **Punga Audio Archive → Sound Board**.
 
-The Sound Board stores pad assignments in the current browser. It does not require user accounts or server-side personal storage.
+## Assigning clips
+
+Click **＋ Add clip** on an empty pad. Search the archive by text or choose a tag, then use the play icon to audition a result. **Use clip** assigns it to the selected pad. Closing the picker discards the selection and stops the audition.
+
+An occupied pad plays immediately in pad mode. Its **…** menu contains **Replace clip**, **Open clip details** and **Remove from pad**. Replacement uses the same picker and takes effect when the board is saved. The board uses the existing account or browser storage settings.
 
 ## Features
 

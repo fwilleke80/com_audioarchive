@@ -51,6 +51,7 @@ doc.querySelector('[data-audioarchive-stream-template]').dataset.audioarchiveStr
 doc.querySelector('[data-audioarchive-stream-template]').dataset.audioarchiveRoutesUrl = '/routes';
 const editor = fs.readFileSync(new URL('recording-editor.js', base), 'utf8').replace(/export /g, '');
 const social = fs.readFileSync(new URL('social.js', base), 'utf8').replace(/^import .*;\n/gm, '').split('\ninitialiseReturnNavigation();')[0];
+vm.runInContext(fs.readFileSync(new URL('pad-picker.js', base), 'utf8').replace('export function', 'function'), c);
 vm.runInContext(editor + '\n' + social, c);
 await vm.runInContext('initialiseSoundboard()', c);
 const find = suffix => doc.querySelector(`[data-audioarchive-recording-${suffix}]`);

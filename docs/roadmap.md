@@ -2,6 +2,15 @@
 
 Agreed with Frank on 15 November 2026. This is the active roadmap and supersedes the priorities in the historical project specification and earlier planning documents.
 
+## Delivered in 0.19.10
+
+### Choose clips directly from Sound Board pads
+
+- On an editable board, show **+ Add clip** on empty pads. Clicking or tapping the pad opens a searchable clip picker for that slot.
+- Keep the face of an occupied pad dedicated to playback. A single **…** actions button offers **Replace clip**, **Open clip details**, and **Remove from pad**. Pad actions must also be keyboard accessible.
+- Use a compact dialog on desktop and a full-width sheet on phones. Show the target pad number, archive search, optional tag filters, and paged results with title, duration, an audition button, and an explicit assignment action. Apply the archive’s visibility and access rules.
+- Auditioning should never trigger a pad or record a note. Assign only on explicit selection, preserve the current assignment on cancellation or save failure, and return focus to the pad.
+
 ## Delivered in 0.19.9
 
 - Put the bottom player’s linked clip title on a single row above the controls. Keep the transport buttons in a stable position across track changes, including changes in title length and cover availability. Truncate long titles visually on narrow screens.

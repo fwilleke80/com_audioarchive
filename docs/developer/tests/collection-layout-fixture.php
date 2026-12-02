@@ -74,7 +74,7 @@ namespace
     $view = new class
     {
         public object $params;
-        public string $pageHeading = 'Sound Board', $returnTitle = 'Sound Board', $canonicalUrl = '/soundboard', $streamTemplate = '', $routesUrl = '', $interactionUrl = '', $interactionToken = '', $playCountUrl = '', $playCountToken = '';
+        public string $pageHeading = 'Sound Board', $returnTitle = 'Sound Board', $canonicalUrl = '/soundboard', $streamTemplate = '', $pickerUrl = '/index.php?task=soundboard.clips', $routesUrl = '', $interactionUrl = '', $interactionToken = '', $playCountUrl = '', $playCountToken = '';
         public int $padCount = 12;
         public bool $samplerEnabled = true, $polyphonic = true, $recordingsEnabled = true, $playlistsEnabled = true, $soundboardEnabled = true;
         public function escape(mixed $value): string { return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8'); }

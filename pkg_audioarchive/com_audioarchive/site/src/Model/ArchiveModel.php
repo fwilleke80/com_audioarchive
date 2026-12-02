@@ -166,6 +166,17 @@ class ArchiveModel extends ListModel
 		}
 	}
 
+	/** @brief Fetch lightweight identities using the same access, search and ordering rules as the archive. */
+	public function getPadChoices(int $offset, int $limit): array
+	{
+		$db = $this->getDatabase();
+		$query = $this->getListQuery()->clear('select')->select([
+			$db->quoteName('a.id'), $db->quoteName('a.uuid'), $db->quoteName('a.title'), $db->quoteName('a.duration_ms'),
+		]);
+		$items = $db->setQuery($query, $offset, $limit + 1)->loadObjectList();
+		return ['items' => array_slice($items, 0, $limit), 'more' => count($items) > $limit];
+	}
+
 	/**
 	 * @brief Fetch one page within the author's total result cap.
 	 * @param int $page Requested one-based page; out-of-range pages are clamped.

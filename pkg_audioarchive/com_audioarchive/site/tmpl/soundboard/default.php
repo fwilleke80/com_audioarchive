@@ -241,6 +241,30 @@ data-audioarchive-recordings-enabled="<?php echo $this->recordingsEnabled ? '1' 
 	</div>
 	<?php endif; ?>
 
+	<dialog class="aa-pad-picker" aria-labelledby="aa-pad-picker-heading"
+		data-url="<?php echo $this->escape($this->pickerUrl); ?>"
+		data-choose="<?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_PAD_CHOOSE')); ?>"
+		data-replacing="<?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_PAD_REPLACING')); ?>"
+		data-add="<?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_PAD_ADD')); ?>"
+		data-listen="<?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_PAD_LISTEN')); ?>"
+		data-stop="<?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_PAD_STOP')); ?>"
+		data-use="<?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_PAD_USE')); ?>"
+		data-loading="<?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_PAD_LOADING')); ?>"
+		data-error="<?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_PAD_ERROR')); ?>"
+		data-audio-error="<?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_PAD_AUDIO_ERROR')); ?>"
+		data-empty="<?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_NO_RESULTS')); ?>" data-save-error="<?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_COLLECTION_ERROR')); ?>">
+		<header><h2 id="aa-pad-picker-heading"></h2><button type="button" data-close aria-label="<?php echo $this->escape(Text::_('JCLOSE')); ?>">×</button></header>
+		<div class="aa-picker-filters">
+			<label><?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_FILTER_SEARCH')); ?><input type="search" class="form-control" maxlength="250"></label>
+			<label><?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_FILTER_TAGS')); ?><select class="form-select"><option value=""><?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_PAD_ALL')); ?></option></select></label>
+		</div>
+		<p role="status" data-feedback></p>
+		<ul data-results></ul>
+		<footer><button type="button" class="btn btn-secondary" data-prev><?php echo $this->escape(Text::_('JPREV')); ?></button>
+			<button type="button" class="btn btn-secondary" data-retry hidden><?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_PAD_RETRY')); ?></button>
+			<button type="button" class="btn btn-secondary" data-next><?php echo $this->escape(Text::_('JNEXT')); ?></button></footer>
+	</dialog>
+
 	<div class="com-audioarchive-soundboard-grid">
 		<?php for ($index = 0; $index < $this->padCount; $index++) : ?>
 			<?php $key = (string) ($keys[$index] ?? ($index + 1)); ?>
@@ -258,27 +282,14 @@ data-audioarchive-recordings-enabled="<?php echo $this->recordingsEnabled ? '1' 
 <?php echo Text::_('COM_AUDIOARCHIVE_SOUNDBOARD_EMPTY_PAD'); ?>
 </span>
 				</button>
-				<a
-					class="com-audioarchive-soundboard-detail"
-					data-audioarchive-soundboard-detail
-					data-audioarchive-detail-link
-					href="#"
-					aria-label="<?php echo Text::sprintf('COM_AUDIOARCHIVE_SOUNDBOARD_DETAIL_PAD', $index + 1); ?>"
-					title="<?php echo Text::_('COM_AUDIOARCHIVE_SOUNDBOARD_DETAIL'); ?>"
-					hidden
-				>
-					<span class="icon-eye" aria-hidden="true">
-</span>
-				</a>
-				<button
-					type="button"
-					class="com-audioarchive-soundboard-remove"
-					data-audioarchive-soundboard-remove
-					aria-label="<?php echo Text::sprintf('COM_AUDIOARCHIVE_SOUNDBOARD_REMOVE_PAD', $index + 1); ?>"
-					title="<?php echo Text::_('COM_AUDIOARCHIVE_SOUNDBOARD_REMOVE'); ?>"
-				>
-					<span aria-hidden="true">×</span>
-				</button>
+				<details class="aa-pad-actions" hidden>
+					<summary aria-label="<?php echo $this->escape(Text::sprintf('COM_AUDIOARCHIVE_PAD_ACTIONS', $index + 1)); ?>">…</summary>
+					<div>
+						<button type="button" data-pad-replace><?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_PAD_REPLACE')); ?></button>
+						<a data-audioarchive-soundboard-detail data-audioarchive-detail-link hidden><?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_SOUNDBOARD_DETAIL')); ?></a>
+						<button type="button" data-audioarchive-soundboard-remove><?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_PAD_REMOVE')); ?></button>
+					</div>
+				</details>
 			</div>
 		<?php endfor; ?>
 	</div>

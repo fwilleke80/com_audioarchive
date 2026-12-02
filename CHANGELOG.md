@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.19.10 — Sound Board clip picker
+
+- Choose a clip directly on an empty pad. Search the archive, filter by tag, page through results and audition clips before assigning one.
+- Use the actions menu on a populated pad to replace its clip, open clip details or remove the assignment.
+
 ## 0.19.9 — Bottom player and playlist titles
 
 - The linked clip title and artwork occupy their own row above the bottom transport controls. Long titles truncate on narrow screens.

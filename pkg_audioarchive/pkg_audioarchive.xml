@@ -2,7 +2,7 @@
 <extension type="package" method="upgrade">
     <name>Punga Audio Archive Package</name>
     <packagename>audioarchive</packagename>
-    <version>0.19.9</version>
+    <version>0.19.10</version>
     <creationDate>2026-12-01</creationDate>
     <author>Frank Willeke</author>
     <authorEmail>joomla-plugins@frankwilleke.de</authorEmail>

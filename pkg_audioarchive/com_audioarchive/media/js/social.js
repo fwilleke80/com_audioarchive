@@ -1,3 +1,4 @@
+import {createPadPicker} from './pad-picker.js?v=0.19.10';
 import {initialiseCollectionMenus} from './collection-ui.js?v=0.18.6';
 import {RecordingEditor, recordingSeekState, cloneRecording} from './recording-editor.js?v=0.18.6';
 import {BoardPreloader} from './board-preload.js?v=0.13.7.1';
@@ -1453,7 +1454,7 @@ async function initialiseSoundboard()
 		window.history.replaceState(window.history.state, '', url.toString());
 	};
 
-	const saveCurrentBoard = async () =>
+	const saveCurrentBoard = async (candidate = board) =>
 	{
 		if (recordingPlayback !== null || temporarySharedBoard)
 		{
@@ -1461,15 +1462,15 @@ async function initialiseSoundboard()
 		}
 		// A menu exposing fewer pads must not erase saved pads beyond its visible range.
 		const saved = readBoard();
-		if (board.length > 0 && saved.length > padCount && board.length <= padCount)
+		if (candidate.length > 0 && saved.length > padCount && candidate.length <= padCount)
 		{
-			while (board.length < padCount)
+			while (candidate.length < padCount)
 			{
-				board.push(null);
+				candidate.push(null);
 			}
-			board.push(...saved.slice(padCount));
+			candidate.push(...saved.slice(padCount));
 		}
-		return await Collections.write(BOARD_STORAGE_KEY, board);
+		return await Collections.write(BOARD_STORAGE_KEY, candidate);
 	};
 
 	const getRecordingElapsed = () =>
@@ -1566,7 +1567,9 @@ async function initialiseSoundboard()
 
 	const setRecordingMutationDisabled = (disabled) =>
 	{
+		refreshPadActions();
 		[
+			'[data-pad-replace]',
 			'[data-audioarchive-soundboard-remove]',
 			'[data-audioarchive-soundboard-clear]',
 			'[data-audioarchive-soundboard-import]',
@@ -1954,6 +1957,8 @@ async function initialiseSoundboard()
 			if (detail)
 			{
 				detail.hidden = route === '';
+				const menu = detail.closest('.aa-pad-actions');
+				if (menu) menu.hidden = !entry || (!canEditPads() && !route);
 				detail.href = route !== '' ? route : '#';
 			}
 		});
@@ -2099,16 +2104,40 @@ async function initialiseSoundboard()
 		});
 	};
 
-	const render = () =>
+	const picker = root.querySelector('.aa-pad-picker');
+	const openPicker = picker ? createPadPicker(picker, streamTemplate) : null;
+	const canEditPads = () => Boolean(openPicker && !temporarySharedBoard && !sharedRecordingMode
+		&& !recordingPlayback && !recordingSession && Collections.backend !== 'disabled');
+
+	/** @brief Keep edit controls and empty-pad labels in sync with recording and board ownership. */
+	const refreshPadActions = () =>
 	{
+		const editable = canEditPads();
 		pads.forEach((pad, index) =>
 		{
-			const entry = board[index] || null;
+			const entry = board[index];
 			const title = pad.querySelector('[data-audioarchive-soundboard-title]');
-			pad.classList.toggle('is-empty', !entry);
+			title.textContent = entry ? entry.title : editable ? picker.dataset.add : root.dataset.audioarchiveLabelEmpty;
+			const actions = pad.querySelector('.aa-pad-actions');
+			if (!actions) return;
+			actions.open = false;
+			actions.hidden = !entry || (!editable && !detailRoutes.has(entry.id));
+			pad.querySelector('[data-pad-replace]').hidden = !editable;
+			pad.querySelector('[data-audioarchive-soundboard-remove]').hidden = !editable;
+			const trigger = pad.querySelector('[data-audioarchive-soundboard-trigger]');
+			trigger.disabled = !entry && !editable;
+			if (!entry && editable) trigger.setAttribute('aria-label', formatSoundboardLabel(picker.dataset.choose, index + 1));
+		});
+	};
+
+	const render = () =>
+	{
+		refreshPadActions();
+		pads.forEach((pad, index) =>
+		{
+			pad.classList.toggle('is-empty', !board[index]);
 			pad.classList.remove('is-preloading');
 			pad.setAttribute('aria-busy', 'false');
-			title.textContent = entry ? entry.title : root.dataset.audioarchiveLabelEmpty;
 			updatePadPlayingState(index);
 		});
 
@@ -2424,7 +2453,7 @@ async function initialiseSoundboard()
 				trigger.setAttribute(
 					'aria-label',
 					formatSoundboardLabel(
-						samplerMode
+						!board[index] && canEditPads() ? picker.dataset.choose : samplerMode
 							? root.dataset.audioarchiveLabelSamplerSelectPad
 							: root.dataset.audioarchiveLabelPlayPad,
 						index + 1
@@ -4426,10 +4455,70 @@ async function initialiseSoundboard()
 		}
 	});
 
+	let changingPad = false;
+	/** @brief Commit a pad change only after storage acknowledges it, preserving other slots. */
+	const changePad = async (index, item) =>
+	{
+		if (!canEditPads() || changingPad) return false;
+		changingPad = true;
+		const originalBoard = board;
+		const candidate = board.slice();
+		candidate[index] = item ? {id: Number(item.id), uuid: item.uuid, title: item.title} : null;
+		try
+		{
+			if (!await saveCurrentBoard(candidate)) return false;
+			if (board === originalBoard)
+			{
+				stopPadVoices(index);
+				board = candidate;
+				render();
+			}
+			return true;
+		}
+		finally
+		{
+			changingPad = false;
+		}
+	};
+
+	document.addEventListener('click', event =>
+	{
+		for (const menu of root.querySelectorAll('.aa-pad-actions[open]'))
+		{
+			if (!menu.contains(event.target)) menu.open = false;
+		}
+	});
+
 	pads.forEach((pad, index) =>
 	{
-		pad.querySelector('[data-audioarchive-soundboard-trigger]')?.addEventListener('click', async () =>
+		const trigger = pad.querySelector('[data-audioarchive-soundboard-trigger]');
+		const actions = pad.querySelector('.aa-pad-actions');
+		const choose = () =>
 		{
+			if (!canEditPads()) return;
+			const initialBoard = board;
+			const entry = board[index];
+			if (actions) actions.open = false;
+			openPicker(index, entry, trigger, item =>
+				board === initialBoard && board[index] === entry && changePad(index, item));
+		};
+		actions?.addEventListener('keydown', event =>
+		{
+			event.stopPropagation();
+			if (event.key === 'Escape')
+			{
+				actions.open = false;
+				actions.querySelector('summary').focus();
+			}
+		});
+		pad.querySelector('[data-pad-replace]')?.addEventListener('click', choose);
+		trigger?.addEventListener('click', async () =>
+		{
+			if (!board[index])
+			{
+				choose();
+				return;
+			}
 			if (samplerMode)
 			{
 				void selectSamplerPad(index, false);
@@ -4440,10 +4529,7 @@ async function initialiseSoundboard()
 		});
 		pad.querySelector('[data-audioarchive-soundboard-remove]')?.addEventListener('click', async () =>
 		{
-			stopPadVoices(index);
-			board[index] = null;
-			await saveCurrentBoard();
-			render();
+			if (await changePad(index, null)) trigger.focus();
 		});
 	});
 
