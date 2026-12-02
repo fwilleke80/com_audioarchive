@@ -16,6 +16,7 @@
 			<field name="show_page_heading" type="list" label="JGLOBAL_SHOW_PAGE_HEADING_LABEL" default="1"><option value="0">JHIDE</option><option value="1">JSHOW</option></field>
 			<field name="page_heading" type="text" label="JGLOBAL_PAGE_HEADING_LABEL" />
 		<field name="playlist_show_analyses" type="list" label="COM_AUDIOARCHIVE_PLAYLIST_ANALYSES" default=""><option value="">JGLOBAL_USE_GLOBAL</option><option value="1">JYES</option><option value="0">JNO</option></field>
+            <field name="player_previous_threshold" type="number" label="COM_AUDIOARCHIVE_PREVIOUS_THRESHOLD" min="0" max="60" step="any" default="" hint="JGLOBAL_USE_GLOBAL" description="COM_AUDIOARCHIVE_THRESHOLD_OVERRIDE"/>
             <field name="player_global_bar" type="list" label="COM_AUDIOARCHIVE_GLOBAL_PLAYER" default=""><option value="">JGLOBAL_USE_GLOBAL</option><option value="1">JYES</option><option value="0">JNO</option></field>
             <field name="player_show_seek" type="list" label="COM_AUDIOARCHIVE_SHOW_SEEK" default=""><option value="">COM_AUDIOARCHIVE_FROM_PRESENTATION</option><option value="1">JYES</option><option value="0">JNO</option></field>
             <field name="player_show_mute" type="list" label="COM_AUDIOARCHIVE_VOLUME_MODE" default=""><option value="">COM_AUDIOARCHIVE_FROM_PRESENTATION</option><option value="0">JHIDE</option><option value="1">COM_AUDIOARCHIVE_MUTE_ONLY</option><option value="2">COM_AUDIOARCHIVE_MUTE_SLIDER</option></field>

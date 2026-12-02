@@ -55,7 +55,7 @@ $setting = static function (string $key, int $fallback) use ($params, $defaults,
     return (int) $defaults->get('profile_' . $presentation . '_' . $key, $fallback);
 };
 $showSeek = $setting('show_seek', (int) $showSeek);
-$showRewind = $setting('show_rewind', (int) ($presentation === 'featured'));
+$showRewind = !$isPlaylist && $setting('show_rewind', (int) ($presentation === 'featured'));
 $volumeMode = (int) $defaults->get('profile_' . $presentation . '_volume_mode', (int) $showMute);
 if ((string) $params->get('player_show_mute', '') !== '')
 {
@@ -88,8 +88,7 @@ $initialAnalysisView = match (true)
 {
 	$preferredAnalysisView === 'spectrogram' && $hasSpectrogram => 'spectrogram',
 	$preferredAnalysisView === 'frequency_profile' && $hasFrequencyProfile => 'frequency_profile',
-	$playlistAnalyses = $isPlaylist && $option('playlist_show_analyses', false);
-$hasWaveform => 'waveform',
+	$hasWaveform => 'waveform',
 	$hasSpectrogram => 'spectrogram',
 	$hasFrequencyProfile => 'frequency_profile',
 	default => '',
@@ -165,11 +164,17 @@ $style = implode(';', [
 	class="<?php echo $escape($className); ?>"
 	style="<?php echo $escape($style); ?>"
 	data-audioarchive-custom-player
+	data-bar-byline="<?php echo $escape(\Joomla\CMS\Language\Text::_('COM_AUDIOARCHIVE_BAR_BYLINE')); ?>"
 	data-bar-label="<?php echo $escape(\Joomla\CMS\Language\Text::_('COM_AUDIOARCHIVE_GLOBAL_PLAYER')); ?>"
 	data-show-seek="<?php echo (int) $defaults->get('bar_seek', 1); ?>"
     data-show-speed="<?php echo (int) $defaults->get('bar_speed', 1); ?>"
     data-show-volume="<?php echo (int) $defaults->get('bar_volume', 0); ?>"
-	data-show-rewind="<?php echo (int) $defaults->get('bar_rewind', 0); ?>"
+	data-previous-threshold="<?php echo $escape((string) $params->get('player_previous_threshold', $defaults->get('player_previous_threshold', 0.75))); ?>"
+    data-bar-navigation="<?php echo (int) $defaults->get('bar_navigation', 0); ?>"
+    data-bar-previous="<?php echo $escape(\Joomla\CMS\Language\Text::_('COM_AUDIOARCHIVE_PLAYLIST_PREVIOUS')); ?>"
+    data-bar-next="<?php echo $escape(\Joomla\CMS\Language\Text::_('COM_AUDIOARCHIVE_PLAYLIST_NEXT')); ?>"
+    data-bar-back="<?php echo $escape(\Joomla\CMS\Language\Text::_('COM_AUDIOARCHIVE_SMART_BACK')); ?>"
+    data-show-rewind="<?php echo (int) $defaults->get('bar_rewind', 0); ?>"
 	data-bar-rewind="<?php echo $escape(\Joomla\CMS\Language\Text::_('COM_AUDIOARCHIVE_PLAYER_REWIND')); ?>"
 	data-bar-mute="<?php echo $escape(\Joomla\CMS\Language\Text::_('COM_AUDIOARCHIVE_PLAYER_MUTE')); ?>"
     data-bar-unmute="<?php echo $escape(\Joomla\CMS\Language\Text::_('COM_AUDIOARCHIVE_PLAYER_UNMUTE')); ?>"
@@ -187,7 +192,7 @@ $style = implode(';', [
 >
 	<span hidden id="<?php echo $escape($audioId); ?>" data-audioarchive-custom-audio
 		data-stream="<?php echo $escape($streamUrl); ?>" data-clip-id="<?php echo $clipId; ?>"
-		data-detail-url="<?php echo $clipId ? $escape(\Joomla\CMS\Router\Route::_(\Punga\Component\Audioarchive\Site\Helper\RouteHelper::getClipRoute($clipId), false)) : ''; ?>" data-clip-title="<?php echo $escape($title); ?>" data-cover-base="<?php echo empty($data['embedded']) && (int) $defaults->get('player_clip_artwork', 0) ? $escape(\Joomla\CMS\Uri\Uri::root() . 'index.php?option=com_audioarchive&task=stream.cover&format=raw&id=') : ''; ?>"></span>
+		data-detail-url="<?php echo $clipId ? $escape(\Joomla\CMS\Router\Route::_(\Punga\Component\Audioarchive\Site\Helper\RouteHelper::getClipRoute($clipId), false)) : ''; ?>" data-owner-name="<?php echo (int) $defaults->get('bar_owner', 0) && empty($data['embedded']) ? $escape((string) ($data['ownerName'] ?? '')) : ''; ?>" data-clip-title="<?php echo $escape($title); ?>" data-cover-base="<?php echo empty($data['embedded']) && (int) $defaults->get('player_clip_artwork', 0) ? $escape(\Joomla\CMS\Uri\Uri::root() . 'index.php?option=com_audioarchive&task=stream.cover&format=raw&id=') : ''; ?>"></span>
 	<?php if ($streamUrl !== '') : ?>
 	<noscript><audio controls preload="none" src="<?php echo $escape($streamUrl); ?>"><?php echo $escape($fallbackLabel); ?></audio></noscript>
 	<?php endif; ?>

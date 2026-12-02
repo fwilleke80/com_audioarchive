@@ -62,11 +62,11 @@ try
     assert.equal(await page.locator('#audioarchive-bulk-upload-clear').isVisible(), false);
     await page.locator('#audioarchive-bulk-upload-files').setInputFiles(['first.wav', 'second.wav', 'failed.wav'].map((name) => ({name, mimeType: 'audio/wav', buffer: Buffer.from('fixture')})));
     assert.equal(await page.locator('#audioarchive-bulk-upload-dropzone tbody tr').count(), 3);
-    const controls = await page.locator('#audioarchive-bulk-upload-select').boundingBox();
+    const controls = await page.locator('#audioarchive-bulk-upload-start').boundingBox();
     const drop = await page.locator('#audioarchive-bulk-upload-dropzone').boundingBox();
     assert.ok(controls.y < drop.y, 'controls precede combined queue');
     await page.locator('#audioarchive-bulk-upload-start').click();
-    await page.waitForFunction(() => !document.getElementById('audioarchive-bulk-upload-select').disabled);
+    await page.waitForFunction(() => !document.getElementById('audioarchive-bulk-upload-files').disabled);
     assert.deepEqual(calls, ['1', '1', '2']);
     const rows = page.locator('#audioarchive-bulk-upload-queue tr');
     assert.match(await rows.nth(0).innerText(), /2 processed, 0 failed/);

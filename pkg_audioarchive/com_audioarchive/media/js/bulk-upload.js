@@ -14,7 +14,6 @@
 
     const fileInput = document.getElementById('audioarchive-bulk-upload-files');
     const dropzone = document.getElementById('audioarchive-bulk-upload-dropzone');
-    const selectButton = document.getElementById('audioarchive-bulk-upload-select');
     const startButton = document.getElementById('audioarchive-bulk-upload-start');
     const clearButton = document.getElementById('audioarchive-bulk-upload-clear');
     const summary = document.getElementById('audioarchive-bulk-upload-summary');
@@ -130,12 +129,10 @@
         
         const total = jobs.length;
 
-        emptyMessage.classList.toggle('d-none', total > 0);
         tableWrapper.classList.toggle('d-none', total === 0);
         startButton.disabled = running || pending === 0;
         clearButton.hidden = !jobs.some((job) => job.state === 'complete' && job.analysisFinished);
         clearButton.disabled = running || clearButton.hidden;
-        selectButton.disabled = running;
         fileInput.disabled = running;
         dropzone.classList.toggle('is-disabled', running);
         ['jform_catid', 'jform_tags', 'jform_access', 'jform_state', 'jform_recorded_at'].forEach((id) =>
@@ -652,7 +649,6 @@
         updateControls();
     };
 
-    selectButton.addEventListener('click', () => fileInput.click());
     fileInput.addEventListener('change', () => addFiles(fileInput.files));
     startButton.addEventListener('click', startQueue);
     clearButton.addEventListener('click', () =>

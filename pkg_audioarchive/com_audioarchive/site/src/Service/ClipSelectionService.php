@@ -116,7 +116,7 @@ abstract class ClipSelectionService
 		$query = $database->getQuery(true)
 			->select([
 				$database->quoteName('a.id'), $database->quoteName('a.title'), $database->quoteName('a.alias'),
-				$database->quoteName('a.description'), $database->quoteName('a.duration_ms'),
+				$database->quoteName('owner.name', 'owner_name'), $database->quoteName('a.description'), $database->quoteName('a.duration_ms'),
 				$database->quoteName('a.recorded_at'), $database->quoteName('a.uploaded_at'),
 				$database->quoteName('a.publish_up'), $database->quoteName('a.catid'),
 				$database->quoteName('a.language'), $database->quoteName('a.play_count'),
@@ -125,6 +125,7 @@ abstract class ClipSelectionService
 				$database->quoteName('a.preview_status'), $database->quoteName('f.preview_quality'), $database->quoteName('f.mime_type'), $database->quoteName('f.file_extension'),
 			])
 			->from($database->quoteName('#__audioarchive_clips', 'a'))
+			->leftJoin($database->quoteName('#__users', 'owner') . ' ON owner.id = a.created_by')
 			->innerJoin($database->quoteName('#__categories', 'c') . ' ON ' . $database->quoteName('c.id') . ' = ' . $database->quoteName('a.catid'))
 			->innerJoin(
 				$database->quoteName('#__audioarchive_files', 'f')

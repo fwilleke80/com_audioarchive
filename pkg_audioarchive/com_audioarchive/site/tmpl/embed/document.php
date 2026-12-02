@@ -9,10 +9,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title><?php echo $escape((string) $clip->title); ?></title>
-<link rel="stylesheet" href="<?php echo $escape($assetRoot . 'css/player.css?v=0.19.5'); ?>">
+<link rel="stylesheet" href="<?php echo $escape($assetRoot . 'css/player.css?v=0.19.9'); ?>">
 <link rel="stylesheet" href="<?php echo $escape($assetRoot . 'css/embed.css?v=0.15.5'); ?>">
-<script type="module" src="<?php echo $escape($assetRoot . 'js/player.js?v=0.19.5'); ?>"></script>
-<script type="module" src="<?php echo $escape($assetRoot . 'js/embed.js?v=0.19.5'); ?>"></script>
+<script type="module" src="<?php echo $escape($assetRoot . 'js/player.js?v=0.19.9'); ?>"></script>
+<script type="module" src="<?php echo $escape($assetRoot . 'js/embed.js?v=0.19.9'); ?>"></script>
 </head>
 <body style="--embed-background:<?php echo $escape($appearance['background']); ?>;--embed-text:<?php echo $escape($appearance['text']); ?>;--embed-link:<?php echo $escape($appearance['link']); ?>;--embed-title:<?php echo $escape($appearance['title']); ?>">
 <main class="com-audioarchive audioarchive-embed" data-embed-event-url="<?php echo $escape($eventUrl); ?>" data-embed-token="<?php echo $escape($eventToken); ?>">

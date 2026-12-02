@@ -35,6 +35,7 @@ class MyclipsModel extends ListModel
 		$db = $this->getDatabase();
 		$id = (int) Factory::getApplication()->getIdentity()->id;
 		$query = $db->getQuery(true)->select('a.*, c.title AS category_title, v.title AS access_title, f.file_size, f.is_available, f.mime_type')
+			->select($db->quote(Factory::getApplication()->getIdentity()->name) . ' AS owner_name')
 			->from($db->quoteName('#__audioarchive_clips', 'a'))
 			->leftJoin($db->quoteName('#__categories', 'c') . ' ON c.id=a.catid')
 			->leftJoin($db->quoteName('#__viewlevels', 'v') . ' ON v.id=a.access')

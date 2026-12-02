@@ -22,22 +22,23 @@ return new class () implements InstallerScriptInterface
 
 	private const DEFAULT_CATEGORY_SEEDED_PARAM = '_uncategorised_seeded';
 
-	/** @var string[] */
+	/** @var string[] Component tables in uninstall order, with children before their parents. */
 	private const REQUIRED_TABLES = [
-        'audioarchive_covers',
-        'audioarchive_recording_shares',
-        'audioarchive_download_tickets',
-		'audioarchive_clips',
-        'audioarchive_group_quotas',
-        'audioarchive_user_profiles',
-        'audioarchive_collections',
-        'audioarchive_collection_items',
-        'audioarchive_collection_state',
-		'audioarchive_files',
-		'audioarchive_waveforms',
-		'audioarchive_analyses',
-		'audioarchive_jobs',
+		'audioarchive_recording_shares',
+		'audioarchive_collection_items',
+		'audioarchive_collections',
+		'audioarchive_collection_state',
 		'audioarchive_ratings',
+		'audioarchive_jobs',
+		'audioarchive_analyses',
+		'audioarchive_waveforms',
+		'audioarchive_files',
+		'audioarchive_clips',
+		'audioarchive_group_quotas',
+		'audioarchive_user_profiles',
+		'audioarchive_recordings',
+		'audioarchive_download_tickets',
+		'audioarchive_covers',
 	];
 
 	/**
@@ -1131,7 +1132,7 @@ return new class () implements InstallerScriptInterface
 	 */
 	private function dropComponentTables(DatabaseInterface $database): void
 	{
-		foreach (['audioarchive_covers', 'audioarchive_download_tickets', 'audioarchive_ratings', 'audioarchive_jobs', 'audioarchive_analyses', 'audioarchive_waveforms', 'audioarchive_files', 'audioarchive_clips'] as $tableName)
+		foreach (self::REQUIRED_TABLES as $tableName)
 		{
 			$database->setQuery(
 				'DROP TABLE IF EXISTS ' . $database->quoteName('#__' . $tableName)

@@ -25,6 +25,7 @@ $hasMetadata = $columns['owner'] || $columns['category'] || $columns['duration']
 						'audioId' => $audioId,
 						'clipId' => (int) $item->id,
 						'durationMs' => (int) ($item->duration_ms ?? 0),
+						'ownerName' => $item->owner_name ?? '',
 						'title' => (string) $item->title,
 						'streamUrl' => (string) $item->stream_url,
 						'waveformUrl' => '',

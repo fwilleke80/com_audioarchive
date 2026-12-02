@@ -1,4 +1,4 @@
-import {playbackFor, playNormalized, updateNormalization, validGain} from './page-playback.js?v=0.19.5';
+import {setPlayerPitch, shouldRestart, playbackFor, playNormalized, updateNormalization, validGain} from './page-playback.js?v=0.19.9';
 /**
  * @brief Manage all shared Punga Audio Archive player presentations and legacy play buttons.
  */
@@ -26,7 +26,7 @@ const initialiseAudioArchivePlayers = () =>
 		}
 
 		const template = root.dataset[`audioarchiveStatus${type}`] || '';
-		status.textContent = template.replace('%s', title);
+		if (template) status.textContent = template.replace('%s', () => title);
 	};
 
 	const recordPlay = (element, clipId) =>
@@ -141,7 +141,7 @@ const initialiseAudioArchivePlayers = () =>
 		const normalLabel = range.dataset.normalLabel || 'Normal';
 		const octaveLabel = range.dataset.octaveLabel || 'oct';
 
-		const apply = (requestedOctaves, write = true) =>
+		const apply = (requestedOctaves, write = true, explicit = true) =>
 		{
 			let octaves = Math.max(-2, Math.min(2, requestedOctaves));
 
@@ -153,7 +153,8 @@ const initialiseAudioArchivePlayers = () =>
 			const rate = 2 ** octaves;
 			range.value = octaves.toFixed(3);
 			configureVarispeedPitch(audio);
-			if (write) audio.playbackRate = rate;
+			if (write && explicit) setPlayerPitch(audio, rate);
+            else if (write) audio.playbackRate = rate;
 
 			if (octaves === 0)
 			{
@@ -177,7 +178,7 @@ const initialiseAudioArchivePlayers = () =>
 
 		reset.addEventListener('click', () => apply(0));
 		audio.addEventListener('ratechange', () => apply(Math.log2(audio.playbackRate), false));
-		apply(audio.isSelected ? Math.log2(audio.playbackRate) : initialOctaves, !audio.isSelected);
+		apply(audio.isSelected ? Math.log2(audio.playbackRate) : initialOctaves, !audio.isSelected, false);
 	};
 
 	const getClipDetailUrlState = () =>
@@ -1284,6 +1285,120 @@ const initialiseAudioArchivePlayers = () =>
 		});
 	});
 
+    const archivePages = new WeakMap();
+    const remotePlayers = new WeakMap();
+
+    /** @brief Read playable rows in rendered order, combining responsive duplicates. */
+    const readPage = (root) =>
+    {
+        if (archivePages.has(root)) return archivePages.get(root);
+        const rows = new Map();
+        for (const marker of root.querySelectorAll('[data-audioarchive-custom-audio]'))
+        {
+            if (marker.dataset.stream && !rows.has(marker.dataset.clipId))
+                rows.set(marker.dataset.clipId, marker.closest('[data-audioarchive-custom-player]'));
+        }
+        const page = {rows: Array.from(rows.values()), previous: root.dataset.prevPage, next: root.dataset.nextPage};
+        archivePages.set(root, page);
+        return page;
+    };
+
+    /** @brief Reuse one hidden controller for a clip beyond the displayed archive page. */
+    const playArchiveRow = (root, page, row) =>
+    {
+        const source = row.querySelector('[data-audioarchive-custom-audio]');
+        const local = readPage(root).rows.find(entry => entry.querySelector('[data-audioarchive-custom-audio]').dataset.clipId === source.dataset.clipId);
+        if (local)
+        {
+            initializeCustomPlayer(local);
+            local.querySelector('[data-audioarchive-custom-toggle]').click();
+            return;
+        }
+        let remote = remotePlayers.get(root);
+        if (!remote)
+        {
+            const host = document.createElement('div');
+            host.hidden = true;
+            Object.assign(host.dataset, row.dataset);
+            host.style.cssText = row.style.cssText;
+            const marker = document.createElement('span');
+            marker.setAttribute('data-audioarchive-custom-audio', '');
+            host.append(marker);
+            root.append(host);
+            remote = {host, marker, audio: playbackFor(marker)};
+            marker.addEventListener('play', () => recordPlay(host, marker.dataset.clipId));
+            remotePlayers.set(root, remote);
+        }
+        remote.page = page;
+        remote.audio.src = source.dataset.stream;
+        Object.assign(remote.marker.dataset, source.dataset);
+        remote.host.dataset.durationSeconds = row.dataset.durationSeconds;
+        remote.audio.load();
+        void playNormalized(remote.audio, row.dataset.normalizationGain).catch(() => announce(root, 'Error', source.dataset.clipTitle));
+    };
+
+    /** @brief Follow the archive's routed pagination only on an explicit skip. */
+    const archiveNavigation = (player) =>
+    {
+        const root = player.closest('[data-player-archive]');
+        if (!root) return null;
+        const remote = remotePlayers.get(root);
+        const page = remote?.host === player ? remote.page : readPage(root);
+        const marker = player.querySelector('[data-audioarchive-custom-audio]');
+        const index = page.rows.findIndex(row => row.querySelector('[data-audioarchive-custom-audio]').dataset.clipId === marker.dataset.clipId);
+        if (index < 0) return null;
+        const url = direction => direction < 0 ? page.previous : page.next;
+        return {
+            canMove: direction => Boolean(page.rows[index + direction] || url(direction)),
+            async move(direction)
+            {
+                const request = {};
+                root.navigationRequest = request;
+                let target = page;
+                let row = page.rows[index + direction];
+                if (!row && url(direction))
+                {
+                    const clipId = marker.dataset.clipId;
+                    const audio = playbackFor(marker);
+                    const wasOwner = audio.isPlaybackOwner;
+                    try
+                    {
+                        const response = await fetch(url(direction), {credentials: 'same-origin'});
+                        if (!response.ok) throw new Error();
+                        const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+                        const archive = html.querySelector('[data-player-archive]');
+                        if (!archive) throw new Error();
+                        target = readPage(archive);
+                        row = direction < 0 ? target.rows.at(-1) : target.rows[0];
+                    }
+                    catch
+                    {
+                        announce(root, 'Error', marker.dataset.clipTitle);
+                        return;
+                    }
+                    if (root.navigationRequest !== request || marker.dataset.clipId !== clipId || (wasOwner && !audio.isPlaybackOwner)) return;
+                }
+                if (row) playArchiveRow(root, target, row);
+            },
+        };
+    };
+
+    document.addEventListener('audioarchive:navigation', event =>
+    {
+        const player = event.target.closest('[data-global-bar]');
+        if (!player) return;
+        const previous = player.querySelector('[data-audioarchive-playlist-previous]');
+        const next = player.querySelector('[data-audioarchive-playlist-next]');
+        if (previous && next)
+        {
+            event.detail.register({
+                canMove: direction => direction < 0 ? previous.dataset.hasPrevious === '1' : !next.disabled,
+                move: direction => (direction < 0 ? previous : next).click(),
+            });
+        }
+        else event.detail.register(archiveNavigation(player));
+    });
+
 	const initializedPlayers = new WeakSet();
 	/** @brief Initialize each player once, including after responsive layout changes. */
 	const initializeCustomPlayer = (player) =>
@@ -1329,11 +1444,22 @@ const initialiseAudioArchivePlayers = () =>
             audio.volume = level;
             audio.muted = level === 0;
         });
-        player.querySelector('[data-audioarchive-rewind]')?.addEventListener('click', () =>
-		{
-			audio.currentTime = 0;
-			updateCustomPlayerProgress(player, audio);
-		});
+        const back = player.querySelector('[data-audioarchive-rewind]');
+        if (back && player.closest('[data-player-archive]'))
+        {
+            back.title = player.dataset.barBack;
+            back.setAttribute('aria-label', back.title);
+        }
+        back?.addEventListener('click', () =>
+        {
+            const nav = archiveNavigation(player);
+            if (nav && !shouldRestart(audio.currentTime, player.dataset.previousThreshold) && nav.canMove(-1)) nav.move(-1);
+            else
+            {
+                audio.currentTime = 0;
+                updateCustomPlayerProgress(player, audio);
+            }
+        });
 
 		toggle.addEventListener('click', async () =>
 		{

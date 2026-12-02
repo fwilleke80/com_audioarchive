@@ -155,6 +155,7 @@ class PlaylistController extends BaseController
 					'uuid' => (string) $clip->uuid,
 					'id' => $id,
 					'title' => (string) $clip->title,
+					'owner_name' => (int) $params->get('bar_owner', 0) ? (string) ($clip->author_name ?? '') : '',
 					'duration_ms' => max(0, (int) $clip->duration_ms),
 					'mime_type' => trim((string) $clip->mime_type) ?: 'application/octet-stream',
 					'stream_url' => Route::_(RouteHelper::getPlaybackRoute($id, $archiveItemId)),

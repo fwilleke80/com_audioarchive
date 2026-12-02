@@ -199,6 +199,7 @@ class PublicMediaService
 				$database->quoteName('a.language'),
 				$database->quoteName('c.title', 'category_title'),
 				$database->quoteName('f.mime_type'),
+				$database->quoteName('owner.name', 'owner_name'),
 				'COUNT(DISTINCT ' . $database->quoteName('candidateMap.tag_id') . ') AS ' . $database->quoteName('shared_tag_count'),
 				'SUM(1.0 / GREATEST(1, ' . $frequencyExpression . ')) AS ' . $database->quoteName('rare_tag_score'),
 			])
@@ -232,7 +233,9 @@ class PublicMediaService
 			->whereIn($database->quoteName('c.access'), $levels, ParameterType::INTEGER)
 			->extendWhere('AND', [$database->quoteName('a.publish_up') . ' IS NULL', $database->quoteName('a.publish_up') . ' <= :relatedPublishNow'], 'OR')
 			->extendWhere('AND', [$database->quoteName('a.publish_down') . ' IS NULL', $database->quoteName('a.publish_down') . ' >= :relatedUnpublishNow'], 'OR')
+			->leftJoin($database->quoteName('#__users', 'owner') . ' ON owner.id = a.created_by')
 			->group([
+				$database->quoteName('owner.name'),
 				$database->quoteName('a.id'), $database->quoteName('a.uuid'), $database->quoteName('a.title'),
 				$database->quoteName('a.alias'), $database->quoteName('a.duration_ms'), $database->quoteName('a.catid'),
 				$database->quoteName('a.language'), $database->quoteName('c.title'), $database->quoteName('f.mime_type'),

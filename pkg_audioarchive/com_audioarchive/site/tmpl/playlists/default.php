@@ -59,8 +59,6 @@ $playlistStyle = StyleHelper::buildPlaylistListVariables($this->params);
 	data-audioarchive-label-load-soundboard-empty="<?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_PLAYLIST_LOAD_SOUNDBOARD_EMPTY')); ?>"
 	data-audioarchive-label-load-soundboard-success="<?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_PLAYLIST_LOAD_SOUNDBOARD_SUCCESS')); ?>"
 	data-audioarchive-label-load-soundboard-error="<?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_PLAYLIST_LOAD_SOUNDBOARD_ERROR')); ?>"
-	data-audioarchive-status-playing="<?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_PLAYER_STATUS_PLAYING')); ?>"
-	data-audioarchive-status-paused="<?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_PLAYER_STATUS_PAUSED')); ?>"
 	data-audioarchive-status-error="<?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_PLAYER_STATUS_ERROR')); ?>"
 >
 	<header class="com-audioarchive-page-header">

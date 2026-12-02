@@ -1,6 +1,6 @@
 import {mountPlaylistCovers} from './playlist-covers.js?v=0.18.6';
 import {openSoundboardChooser, renderSoundboardChoices} from './board-chooser.js?v=0.18.6';
-import {playbackFor, playNormalized, updateNormalization} from './page-playback.js?v=0.19.5';
+import {shouldRestart, playbackFor, playNormalized, updateNormalization} from './page-playback.js?v=0.19.9';
 import {Collections} from './collections.js?v=0.18.6';
 const PLAYLIST_STORAGE_KEY = 'com_audioarchive.playlists.v1';
 const PLAYLIST_STORAGE_VERSION = 1;
@@ -1685,6 +1685,7 @@ async function initialisePlaylistPage()
 			audio.removeAttribute('src');
 			audio.dataset.clipId = '0';
 			audio.dataset.clipTitle = '';
+			audio.dataset.ownerName = '';
 			audio.load();
 			currentIndex = -1;
 			currentUuid = '';
@@ -1699,7 +1700,8 @@ async function initialisePlaylistPage()
 			}
 			if (previousButton instanceof HTMLButtonElement)
 			{
-				previousButton.disabled = true;
+				previousButton.dataset.hasPrevious = '0';
+                previousButton.disabled = true;
 			}
 			if (nextButton instanceof HTMLButtonElement)
 			{
@@ -1715,6 +1717,7 @@ async function initialisePlaylistPage()
 		audio.src = item.stream_url;
 		audio.dataset.clipId = String(item.id);
 		audio.dataset.clipTitle = item.title;
+		audio.dataset.ownerName = item.owner_name || '';
 		audio.dataset.detailUrl = item.detail_url;
 		player.dataset.durationSeconds = String(Number(item.duration_ms || 0) / 1000);
 		audio.load();
@@ -2078,7 +2081,8 @@ async function initialisePlaylistPage()
 
 		if (previousButton instanceof HTMLButtonElement)
 		{
-			previousButton.disabled = findPlayableIndex(currentIndex - 1, -1) < 0;
+			previousButton.dataset.hasPrevious = findPlayableIndex(currentIndex - 1, -1) >= 0 ? '1' : '0';
+            previousButton.disabled = previousButton.dataset.hasPrevious !== '1' && !(audio.currentTime > 0);
 		}
 		if (nextButton instanceof HTMLButtonElement)
 		{
@@ -2488,9 +2492,23 @@ async function initialisePlaylistPage()
 		}
 	});
 
-	previousButton?.addEventListener('click', async () =>
+	if (previousButton)
+    {
+        previousButton.title = player.dataset.barBack;
+        previousButton.setAttribute('aria-label', previousButton.title);
+        audio?.addEventListener('timeupdate', () =>
+        {
+            previousButton.disabled = previousButton.dataset.hasPrevious !== '1' && !(audio.currentTime > 0);
+        });
+    }
+    previousButton?.addEventListener('click', async () =>
 	{
-		const index = findPlayableIndex(currentIndex - 1, -1);
+		if (shouldRestart(audio.currentTime, player.dataset.previousThreshold) || previousButton.dataset.hasPrevious !== '1')
+        {
+            audio.currentTime = 0;
+            return;
+        }
+        const index = findPlayableIndex(currentIndex - 1, -1);
 		if (index >= 0)
 		{
 			void loadIndex(index, true);

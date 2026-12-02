@@ -3,7 +3,7 @@ import {RecordingEditor, recordingSeekState, cloneRecording} from './recording-e
 import {BoardPreloader} from './board-preload.js?v=0.13.7.1';
 import {openSoundboardChooser} from './board-chooser.js?v=0.18.6';
 import {acquirePlaybackSession, releasePlaybackSession} from './audio-session.js?v=0.13.2.7';
-import {playbackFor, prepareNormalization, releaseNormalization, validGain} from './page-playback.js?v=0.19.5';
+import {playbackFor, prepareNormalization, releaseNormalization, validGain} from './page-playback.js?v=0.19.9';
 import {Collections} from './collections.js?v=0.18.6';
 const BOARD_STORAGE_KEY = 'com_audioarchive.soundboard.v1';
 const SAMPLER_POLYPHONY_STORAGE_KEY = 'com_audioarchive.soundboard.sampler_polyphony.v1';

@@ -105,6 +105,7 @@ if (in_array((string) $params->get('player_pause_behavior', ''), ['pause', 'stop
 								'audioId' => $audioId,
 								'clipId' => (int) $item->id,
 								'durationMs' => (int) ($item->duration_ms ?? 0),
+								'ownerName' => $item->owner_name ?? '',
 								'title' => (string) $item->title,
 								'streamUrl' => (string) $item->stream_url,
 								'waveformUrl' => (string) ($item->waveform_url ?? ''),

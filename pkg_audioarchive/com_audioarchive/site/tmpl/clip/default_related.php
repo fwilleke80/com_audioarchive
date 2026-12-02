@@ -30,6 +30,7 @@ $renderPlayer = function(object $relatedClip, string $audioId): string
 			'audioId' => $audioId,
 			'clipId' => (int) $relatedClip->id,
 			'durationMs' => (int) ($relatedClip->duration_ms ?? 0),
+			'ownerName' => $relatedClip->owner_name ?? '',
 			'title' => (string) $relatedClip->title,
 			'streamUrl' => (string) $relatedClip->stream_url,
 			'waveformUrl' => '',

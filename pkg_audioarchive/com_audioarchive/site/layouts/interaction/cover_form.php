@@ -13,7 +13,7 @@ $cover = $id > 0 ? $db->setQuery("SELECT width, height, image_data, mime_type FR
 $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 $status = $cover ? Text::_('COM_AUDIOARCHIVE_COVER_SAVED') . ' (' . $cover->width . ' × ' . $cover->height . ')' : Text::_('COM_AUDIOARCHIVE_COVER_EMPTY');
 ?>
-<link rel="stylesheet" href="<?php echo $escape(Uri::root() . 'media/com_audioarchive/css/cover-form.css?v=0.19.5'); ?>">
+<link rel="stylesheet" href="<?php echo $escape(Uri::root() . 'media/com_audioarchive/css/cover-form.css?v=0.19.6'); ?>">
 <fieldset class="mt-4 mb-4" data-cover-form
     data-cover-initial="<?php echo $escape($status); ?>"
     data-cover-pending="<?php echo $escape(Text::_('COM_AUDIOARCHIVE_COVER_PENDING')); ?>"
@@ -34,4 +34,4 @@ $status = $cover ? Text::_('COM_AUDIOARCHIVE_COVER_SAVED') . ' (' . $cover->widt
     </div>
     <p role="status" aria-live="polite" data-cover-status><?php echo $escape($status); ?></p>
 </fieldset>
-<script type="module" src="<?php echo $escape(Uri::root() . 'media/com_audioarchive/js/cover-form.js?v=0.19.5'); ?>"></script>
+<script type="module" src="<?php echo $escape(Uri::root() . 'media/com_audioarchive/js/cover-form.js?v=0.19.6'); ?>"></script>

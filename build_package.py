@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import xml.etree.ElementTree as ElementTree
@@ -334,6 +335,37 @@ def collect_source_files(source_directory: Path) -> tuple[Path, ...]:
     )
 
 
+def validate_php_syntax(package_directory: Path) -> None:
+    """
+    @brief Reject invalid PHP before creating any installation archives.
+    @param package_directory Package source directory.
+    @throws BuildError If PHP CLI is unavailable or a source file fails linting.
+    """
+
+    php = shutil.which("php")
+    if php is None:
+        raise BuildError("PHP CLI is required for syntax validation; install PHP 8.3 or newer and add it to PATH.")
+
+    php_files = tuple(
+        path for path in collect_source_files(package_directory)
+        if path.suffix.lower() == ".php"
+    )
+    print("Validating PHP syntax (%d files)..." % len(php_files), flush=True)
+    failures: list[str] = []
+    for path in php_files:
+        result = subprocess.run(
+            [php, "-l", str(path)], capture_output=True, text=True, check=False
+        )
+        if result.returncode != 0:
+            failures.append("%s: %s" % (
+                path.relative_to(package_directory),
+                (result.stderr + result.stdout).strip(),
+            ))
+
+    if failures:
+        raise BuildError("PHP syntax validation failed:\n" + "\n".join(failures))
+
+
 def collect_package_language_files(
     package_directory: Path,
 ) -> tuple[Path, ...]:
@@ -608,6 +640,7 @@ def build_package(
     version, extension_archive_names = parse_package_manifest(manifest_path)
     validate_component_schema_version(package_directory, version)
     validate_release_documentation(package_directory, version)
+    validate_php_syntax(package_directory)
     package_language_files = collect_package_language_files(
         package_directory
     )

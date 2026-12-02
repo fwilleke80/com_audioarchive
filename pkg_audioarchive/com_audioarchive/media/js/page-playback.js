@@ -11,8 +11,23 @@ let owner;
 let activeKey;
 let bar;
 let controls;
-let bottomRate = null;
+let preferredRate = null;
 let frame = 0;
+let navigation;
+
+/** @brief Treat a back press within the first three quarters of a second as Previous. */
+export function shouldRestart(seconds, threshold)
+{
+    const value = threshold === '' || threshold == null ? 0.75 : Number(threshold);
+    return seconds > (Number.isFinite(value) ? Math.min(60, Math.max(0, value)) : 0.75);
+}
+
+/** @brief Store an explicit pitch adjustment separately from presentation initialization. */
+export function setPlayerPitch(audio, value)
+{
+    if (bindings.has(audio)) preferredRate = value;
+    audio.playbackRate = value;
+}
 
 /** @brief Paint only the seek position each frame using the actual playback clock. */
 function animate()
@@ -76,15 +91,29 @@ function refresh()
 	bar.hidden = settings?.globalBar !== '1';
 	if (bar.hidden) return;
 	bar.setAttribute('aria-label', settings.barLabel);
-	controls.title.textContent = owner.dataset.clipTitle;
+	const title = owner.dataset.clipTitle || '';
+	const name = owner.dataset.ownerName?.trim();
+	const byline = name && settings.barByline ? settings.barByline.replace('%s', () => name) : '';
+	const caption = byline ? title + ' ' + byline : title;
+	if (controls.title.textContent !== caption)
+	{
+		controls.title.textContent = caption;
+		controls.title.title = caption;
+	}
 	const playing = !transport.paused && !transport.ended;
 	controls.toggle.setAttribute('aria-label', playing ? settings.barPause : settings.barPlay);
 	controls.toggle.title = playing ? settings.barPause : settings.barPlay;
 	controls.toggle.dataset.playing = String(playing);
 	controls.title.href = owner.dataset.detailUrl;
-	controls.rewind.hidden = settings.showRewind !== '1';
-	controls.rewind.setAttribute('aria-label', settings.barRewind);
-	controls.rewind.title = settings.barRewind;
+	const skip = settings.barNavigation === '1' && navigation;
+    controls.next.hidden = !skip;
+    controls.rewind.hidden = !skip && settings.showRewind !== '1';
+    controls.next.disabled = !skip || !navigation.canMove(1);
+    controls.rewind.disabled = Boolean(skip && !navigation.canMove(-1) && transport.currentTime <= 0);
+    controls.next.title = settings.barNext || '';
+    controls.next.setAttribute('aria-label', controls.next.title);
+	controls.rewind.title = navigation ? settings.barBack : settings.barRewind;
+    controls.rewind.setAttribute('aria-label', controls.rewind.title);
 	controls.mute.hidden = settings.showVolume !== '1';
 	controls.mute.setAttribute('aria-label', transport.muted ? settings.barUnmute : settings.barMute);
 	controls.mute.title = transport.muted ? settings.barUnmute : settings.barMute;
@@ -143,11 +172,13 @@ function initialize()
 	bar.className = 'audioarchive-global-player';
 	bar.hidden = true;
 	const add = (tag, parent = bar) => parent.appendChild(document.createElement(tag));
-	const cover = add('img');
+	const header = add('div');
+	header.className = 'audioarchive-bar-heading';
+	const cover = add('img', header);
 	cover.hidden = true;
 	cover.alt = '';
 	cover.addEventListener('load', () => { cover.hidden = false; });
-	const title = add('a');
+	const title = add('a', header);
 	const toggle = add('button');
 	toggle.type = 'button';
 	toggle.className = 'audioarchive-bar-toggle';
@@ -156,7 +187,15 @@ function initialize()
 	rewind.type = 'button';
 	rewind.className = 'audioarchive-bar-rewind';
 	rewind.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h2v14H5zm3 7 11 7V5z"/></svg>';
-	rewind.addEventListener('click', () => { transport.currentTime = 0; });
+	rewind.addEventListener('click', () =>
+    {
+        if (navigation && !shouldRestart(transport.currentTime, owner.closest('[data-global-bar]')?.dataset.previousThreshold) && navigation.canMove(-1)) navigation.move(-1);
+        else transport.currentTime = 0;
+    });
+    const next = add('button');
+    next.type = 'button';
+    next.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M17 5h2v14h-2zm-1 7L5 19V5z"/></svg>';
+    next.addEventListener('click', () => navigation?.move(1));
 	const seek = add('input');
 	seek.type = 'range';
 	seek.min = '0';
@@ -196,7 +235,7 @@ function initialize()
 		transport.volume = level;
 		transport.muted = level === 0;
 	});
-	controls = {label, ratings, mute, volume, rewind, cover, title, toggle, seek, time, speedLabel, speed};
+	controls = {next, label, ratings, mute, volume, rewind, cover, title, toggle, seek, time, speedLabel, speed};
 	document.body.append(bar);
 	if (typeof ResizeObserver !== 'undefined')
 	{
@@ -219,8 +258,8 @@ function initialize()
 		transport.preservesPitch = false;
 		transport.webkitPreservesPitch = false;
 		const octaves = Number(event.target.value);
-		bottomRate = Math.abs(octaves) <= .05 ? 1 : 2 ** octaves;
-		transport.playbackRate = bottomRate;
+		preferredRate = Math.abs(octaves) <= .05 ? 1 : 2 ** octaves;
+		transport.playbackRate = preferredRate;
 		refresh();
 	});
 }
@@ -267,14 +306,24 @@ export function playbackFor(element)
 			transport.load();
 			transport.preservesPitch = false;
 			transport.webkitPreservesPitch = false;
-			transport.playbackRate = bottomRate ?? local.playbackRate;
+			transport.playbackRate = preferredRate ?? local.playbackRate;
 			transport.currentTime = local.currentTime;
 			local.currentTime = 0;
 		}
 		owner = element;
 		activeKey = key(element);
 		const presentation = element.closest('[data-global-bar]');
-		const template = document.querySelector?.('[data-bar-rating-template]');
+		navigation = null;
+        if (presentation?.dataset.barNavigation === '1' || presentation?.dataset.showRewind === '1')
+        {
+            element.dispatchEvent(new CustomEvent('audioarchive:navigation', {bubbles: true, detail: {
+                register(context)
+                {
+                    navigation = context;
+                },
+            }}));
+        }
+        const template = document.querySelector?.('[data-bar-rating-template]');
 		if (template && controls.ratings.dataset.clipId !== element.dataset.clipId)
 		{
 			const id = element.dataset.clipId;

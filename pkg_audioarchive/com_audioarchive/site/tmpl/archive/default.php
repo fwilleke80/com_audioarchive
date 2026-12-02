@@ -16,7 +16,12 @@ $archiveStyle = implode(';', array_filter([
 	<?php if ($this->embedKey !== '') : ?>id="<?php echo $this->escape($this->embedKey); ?>"<?php endif; ?>
 	class="com-audioarchive com-audioarchive-archive<?php echo $archiveFilterClasses !== '' ? ' ' . $this->escape($archiveFilterClasses) : ''; ?>"
 	<?php if ($archiveStyle !== '') : ?>style="<?php echo $this->escape($archiveStyle); ?>"<?php endif; ?>
-	data-audioarchive-return-origin
+	<?php if ($this->embedKey === '') : ?>
+    data-player-archive
+    data-prev-page="<?php echo $this->pagination->pagesCurrent > 1 ? $this->getPaginationPageUrl($this->pagination->pagesCurrent - 1) : ''; ?>"
+    data-next-page="<?php echo $this->pagination->pagesCurrent < $this->pagination->pagesTotal ? $this->getPaginationPageUrl($this->pagination->pagesCurrent + 1) : ''; ?>"
+    <?php endif; ?>
+    data-audioarchive-return-origin
 	data-audioarchive-return-title="<?php echo $this->escape($this->returnTitle); ?>"
 	data-audioarchive-status-playing="<?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_PLAYER_STATUS_PLAYING')); ?>"
 	data-audioarchive-status-paused="<?php echo $this->escape(Text::_('COM_AUDIOARCHIVE_PLAYER_STATUS_PAUSED')); ?>"

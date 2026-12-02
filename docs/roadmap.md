@@ -2,6 +2,26 @@
 
 Agreed with Frank on 15 November 2026. This is the active roadmap and supersedes the priorities in the historical project specification and earlier planning documents.
 
+## Delivered in 0.19.9
+
+- Put the bottom player’s linked clip title on a single row above the controls. Keep the transport buttons in a stable position across track changes, including changes in title length and cover availability. Truncate long titles visually on narrow screens.
+- Add an optional localized “by {owner_name}” after the bottom player title, using the clip owner’s public display name when available. Put the option under Players → Bottom player and default it to off.
+- Remove the visible “Now playing” message above the playlist selector. Use the existing title inside the Playlist player when its Show title option is enabled. Keep the active row highlighted and retain status feedback for playlist actions and errors.
+
+## Delivered in 0.19.8
+
+- Add **MP3 previews** to the Dashboard’s **Managed storage** breakdown and include their bytes in the total. Count by stored file role so uploaded MP3 originals count under Clips and generated previews count under MP3 previews, including when only the preview is retained.
+
+- Fix playlist pitch persistence. The last pitch explicitly chosen in the Playlist player or bottom player should update both sliders and carry over on automatic advance and manual Previous/Next. Test changes from either slider, including resetting to 1.0×.
+
+- Rename the **Player presentations** tab to **Players**. Replace the presentation selector with labeled subgroups for Minimal, Compact, Default, Featured, Playlist player, and Bottom player. Move the existing Bottom player tab into its subgroup. Keep saved settings and overrides, and group controls and appearance consistently within each presentation.
+
+- Consolidate the 18 component-options tabs into ten, ordered General, Public Archive, Clip Detail, Players, Playlists & Sound Boards, Downloads & Embeds, Users & Contributions, Upload & Storage, Processing, Permissions. In Players, put playback normalization and shared behavior under Shared playback, and player colors and analysis styling under Shared appearance. Retain the six named presentation groups. Put ratings policy under General, frontend contributions and quotas under Users & Contributions, and uninstall media cleanup at the bottom of Upload & Storage. Keep Joomla inline help and preserve existing configuration keys and overrides.
+
+- Simplify Bulk Upload to one keyboard-accessible drop area. Remove the separate **Select files** button and show “Drop audio files here or click to choose files.” inside the area, with a German translation. Keep multi-file selection and drag and drop.
+
+- Add optional Previous and Next buttons under Players → Bottom player, off by default. Follow the playlist order for playlist playback. For archive playback, follow the filtered and sorted result set that launched the clip, including across pagination. Skip only on an explicit button press in archive mode. Use the back button to restart after the configured threshold (initially 0.75 seconds), or go to the previous clip within the threshold. Allow menu items to override this threshold. Disable unavailable navigation at a boundary and hide navigation when there is no ordered source.
+
 ## Delivered in 0.19.3
 
 - Replace the clip editor’s cover picker, removal checkbox and Undo button with one artwork area. An empty area accepts a dropped image or opens the file chooser by click or keyboard. Display the current image with an accessible × button at the upper right. Stage additions, replacements and removals locally until Save or Save & Close succeeds. Leaving without saving preserves the stored artwork.

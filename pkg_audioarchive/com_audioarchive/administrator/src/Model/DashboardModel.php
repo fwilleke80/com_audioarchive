@@ -38,14 +38,14 @@ class DashboardModel extends BaseDatabaseModel
 
         $row = $db->setQuery($query)->loadAssoc() ?: [];
 
-        $originalRole = 'original';
         $query = $db->getQuery(true)
-            ->select('COALESCE(SUM(' . $db->quoteName('file_size') . '), 0)')
+            ->select("SUM(CASE WHEN file_role='original' AND preview_quality < 0 THEN file_size ELSE 0 END) AS clips")
+            ->select("SUM(CASE WHEN file_role='preview' OR (file_role='original' AND preview_quality >= 0) THEN file_size ELSE 0 END) AS previews")
             ->from($db->quoteName('#__audioarchive_files'))
-            ->where($db->quoteName('file_role') . ' = :originalRole')
-            ->where($db->quoteName('storage_key') . ' <> ' . $db->quote(''))
-            ->bind(':originalRole', $originalRole, ParameterType::STRING);
-        $clipStorage = (int) $db->setQuery($query)->loadResult();
+            ->where($db->quoteName('storage_key') . ' <> ' . $db->quote(''));
+        $storage = $db->setQuery($query)->loadAssoc();
+        $clipStorage = (int) ($storage['clips'] ?? 0);
+        $previewStorage = (int) ($storage['previews'] ?? 0);
 
         $query = $db->getQuery(true)
             ->select([
@@ -79,7 +79,8 @@ class DashboardModel extends BaseDatabaseModel
             'waveform_storage' => $waveformStorage,
             'spectrogram_storage' => $spectrogramStorage,
             'frequency_profile_storage' => $frequencyProfileStorage,
-            'total_storage' => $clipStorage + $waveformStorage + $spectrogramStorage + $frequencyProfileStorage,
+            'preview_storage' => $previewStorage,
+            'total_storage' => $previewStorage + $clipStorage + $waveformStorage + $spectrogramStorage + $frequencyProfileStorage,
         ];
     }
 

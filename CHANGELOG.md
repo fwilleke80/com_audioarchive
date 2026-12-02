@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.19.9 — Bottom player and playlist titles
+
+- The linked clip title and artwork occupy their own row above the bottom transport controls. Long titles truncate on narrow screens.
+- Players → Bottom player now includes an optional clip owner byline. It defaults to hidden.
+- The playlist selector retains action and error messages. During playback the selected row and the configurable title inside the Playlist player identify the current clip.
+
+## 0.19.8 — Playback controls and component options
+
+- Consolidate component options into ten tabs and group the presentation settings under Players. Existing option values retain their keys.
+- Use the latest explicit pitch choice when changing clips. Back restarts after the configured previous-clip threshold and skips near the start. Archive navigation follows the filtered list across page boundaries. Enable the bottom navigation buttons under Players → Bottom player.
+- Show generated MP3 preview bytes in the dashboard total and breakdown, including preview-only clips.
+- Choose or drop multiple audio files directly in the Bulk Upload area.
+
+## 0.19.7 — Uninstall cleanup
+
+- Drop collection items before the clips and collections they reference. The PHP cleanup now covers every component table in the same order as the SQL uninstall script.
+
+## 0.19.6 — Shared player syntax hotfix
+
+- Remove a duplicate assignment from the unified player analysis-selection match expression, restoring clip editing, clip details, Archive and Playlists rendering.
+- Require PHP syntax validation before building the installer and add a standalone regression test for all five player presentations and analysis selection.
+
 ## 0.19.5 — Cancel queued processing
 
 - Integrity & Maintenance can cancel selected pending jobs, a job type, MP3 preview jobs for MP3 originals, or the entire pending queue.

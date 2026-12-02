@@ -1,6 +1,6 @@
 /** @brief Exercise two presentations of a clip and a playlist on one transport. */
 import assert from 'node:assert/strict';
-import {playbackFor, playNormalized} from '../../../pkg_audioarchive/com_audioarchive/media/js/page-playback.js';
+import {playbackFor, playNormalized, setPlayerPitch, shouldRestart} from '../../../pkg_audioarchive/com_audioarchive/media/js/page-playback.js';
 
 const elements = [];
 class Media extends EventTarget
@@ -132,4 +132,13 @@ assert.equal(playlist.paused, true);
 await playNormalized(playlist, 1);
 assert.equal(elements[0].src, '/play/3');
 assert.equal(elements.length, 1);
+setPlayerPitch(playlist, .8);
+playlist.src = '/play/4';
+playlist.dataset.clipId = '4';
+await playNormalized(playlist, 1);
+assert.equal(playlist.playbackRate, .8);
+assert.equal(shouldRestart(.75), false);
+assert.equal(shouldRestart(.751), true);
+assert.equal(shouldRestart(1.5, '2'), false);
+assert.equal(shouldRestart(.01, '0'), true);
 console.log('Single transport, synchronized controls, independent inactive clips and playlist replacement passed.');

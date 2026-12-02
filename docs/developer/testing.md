@@ -89,3 +89,7 @@ Release validation: all PHP regression scripts and syntax checks pass; XML/JSON,
 - `JOOMLA_ROUTER_RULES=/path/to/joomla/libraries/src/Component/Router/Rules php docs/developer/tests/embed-routing.php`: native Joomla StandardRules/NomenuRules build and parse. Verified using Joomla 6.0.0 routing-rule sources.
 - PHP syntax, XML/JSON, relevant access/pagination/player/share regression checks and package integrity passed.
 - Chromium remains unable to start in the build environment (process socket restriction). Live Joomla installation, menu creation, SEF configuration and browser appearance need verification on the site.
+
+## Version 0.19.6
+
+Run `php docs/developer/tests/unified-player.php` to render all five production player presentations and verify analysis preferences, fallbacks and the optional playlist analysis template. The build script now rejects PHP syntax errors before packaging.

@@ -4,7 +4,7 @@ Drop a JPEG, PNG or WebP image onto the clip editor’s artwork area, or activat
 
 Account playlists use the same pending workflow. Choose a file or mark **Remove cover**, then use the Playlists page's **Save** button to commit names, clip contents and covers together. **Cancel** discards all pending playlist edits. **Undo cover change** affects only the selected playlist's cover. Switching playlists retains pending selections; new playlists can have a cover in their first save. Failed saves preserve the pending selection for retry. Guest browser playlists do not support covers.
 
-Enable clip artwork in Playback and Downloads to show the selected clip’s cover in the bottom player. The clip’s viewing permissions apply to its artwork.
+Enable clip artwork under **Players → Bottom player** to show the selected clip’s cover in the bottom player. The clip’s viewing permissions apply to its artwork.
 
 Limits: 2 MiB per image, at most 4096 pixels per side and 8,388,608 pixels total. File content is checked server-side; SVG, GIF and other formats are rejected. Covers count toward the entity owner's storage quota. Replacing a cover releases the old image; deleting the clip or playlist permanently removes its cover. Trash retains it.
 

@@ -13,6 +13,7 @@ echo LayoutHelper::render(
 		'clipId' => (int) $item->id,
 		'deferInitialization' => true,
 		'durationMs' => (int) ($item->duration_ms ?? 0),
+		'ownerName' => $item->owner_name ?? '',
 		'title' => (string) $item->title,
 		'streamUrl' => (string) $item->stream_url,
 		'waveformUrl' => '',

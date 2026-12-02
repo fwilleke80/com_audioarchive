@@ -757,7 +757,18 @@
 	box-shadow: 0 -3px 14px #0003;
 }
 .audioarchive-global-player img { width: 3rem; height: 3rem; object-fit: cover; }
-.audioarchive-global-player > a { max-width: 35vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.audioarchive-bar-heading
+{
+	display: flex;
+	flex: 0 0 100%;
+	min-height: 3rem;
+	min-width: 0;
+	align-items: center;
+	gap: .7rem;
+}
+
+.audioarchive-bar-heading img { flex: none; }
+.audioarchive-bar-heading a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .audioarchive-global-player > input { flex: 1; min-width: 5rem; }
 body:has(.audioarchive-global-player:not([hidden])) { padding-bottom: var(--audioarchive-bar-height, calc(6rem + env(safe-area-inset-bottom))); }
 
@@ -783,14 +794,15 @@ body:has(.audioarchive-global-player:not([hidden])) { padding-bottom: var(--audi
 .audioarchive-global-player .audioarchive-bar-volume { flex: 1 1 7rem; max-width: 9rem; }
 .audioarchive-bar-mute[data-muted="true"] .sound,
 .audioarchive-bar-mute[data-muted="false"] .silent { display: none; }
-.audioarchive-global-player > a { color: inherit; font-weight: 600; }
+.audioarchive-bar-heading a { color: inherit; font-weight: 600; }
 @media (prefers-reduced-motion: no-preference)
 {
 	.audioarchive-global-player:not([hidden]) { animation: audioarchive-slide-in .18s ease-out; }
 	@keyframes audioarchive-slide-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
 }
 
-.audioarchive-global-player img[hidden] { display: block; visibility: hidden; }
+.audioarchive-bar-heading img[hidden] { display: block; visibility: hidden; }
+.audioarchive-bar-heading img:not([src]) { display: none; }
 
 .audioarchive-global-player [hidden]:not(img) { display: none; }
 .audioarchive-custom-player input[data-player-volume] { width: 7rem; max-width: 100%; }

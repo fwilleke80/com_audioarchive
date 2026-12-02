@@ -76,16 +76,12 @@ $tokenName = Session::getFormToken();
             <p class="text-body-secondary"><?php echo Text::_('COM_AUDIOARCHIVE_BULK_UPLOAD_FILES_DESC'); ?></p>
             <input
                 type="file"
-                id="audioarchive-bulk-upload-files"
+                id="audioarchive-bulk-upload-files" tabindex="-1"
                 class="visually-hidden"
                 multiple
                 accept="audio/*,.m4a,.mp4,.aac,.mp3,.ogg,.oga,.opus,.wav,.flac,.webm"
             >
             <div class="com-audioarchive-action-bar d-flex flex-wrap align-items-center gap-2 mb-3">
-                <button type="button" class="btn btn-primary" id="audioarchive-bulk-upload-select">
-                    <span class="icon-folder-open" aria-hidden="true"></span>
-                    <?php echo Text::_('COM_AUDIOARCHIVE_BULK_UPLOAD_SELECT_FILES'); ?>
-                </button>
                 <button type="button" class="btn btn-success" id="audioarchive-bulk-upload-start" disabled>
                     <span class="icon-play" aria-hidden="true"></span>
                     <?php echo Text::_('COM_AUDIOARCHIVE_BULK_UPLOAD_START'); ?>
@@ -95,7 +91,7 @@ $tokenName = Session::getFormToken();
                 </button>
                 <span id="audioarchive-bulk-upload-summary" class="ms-lg-auto text-body-secondary" aria-live="polite"></span>
             </div>
-            <div id="audioarchive-bulk-upload-dropzone" class="com-audioarchive-upload-dropzone" tabindex="0" role="region" aria-label="<?php echo Text::_('COM_AUDIOARCHIVE_BULK_UPLOAD_QUEUE_TITLE'); ?>">
+            <div id="audioarchive-bulk-upload-dropzone" class="com-audioarchive-upload-dropzone" tabindex="0" role="region" aria-label="<?php echo Text::_('COM_AUDIOARCHIVE_BULK_UPLOAD_DROP_TITLE'); ?>">
             <div id="audioarchive-bulk-upload-empty" class="p-4 text-center text-body-secondary">
                 <span class="icon-upload" aria-hidden="true"></span>
                 <strong><?php echo Text::_('COM_AUDIOARCHIVE_BULK_UPLOAD_DROP_TITLE'); ?></strong>

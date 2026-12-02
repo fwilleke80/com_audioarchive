@@ -58,11 +58,11 @@ byId('files').files = ['first.wav','second.wav','failed.wav'].map((name) => ({na
 byId('files').dispatchEvent(new window.Event('change'));
 assert.equal(byId('dropzone').querySelectorAll('tbody tr').length, 3);
 byId('start').dispatchEvent(new window.Event('click'));
-for (let step = 0; step < 100 && byId('select').disabled; step++)
+for (let step = 0; step < 100 && byId('files').disabled; step++)
 {
     await new Promise((resolve) => setImmediate(resolve));
 }
-assert.equal(byId('select').disabled, false);
+assert.equal(byId('files').disabled, false);
 assert.deepEqual(calls, ['1','1','2']);
 const rows = byId('queue').querySelectorAll('tr');
 assert.match(rows[0].textContent, /2 processed, 0 failed/);
